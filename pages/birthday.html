@@ -721,7 +721,7 @@
             body.candles-out .smoke, body.candles-out .wick-ember { animation: none; }
         }
     </style>
-    <link rel="stylesheet" href="../assets/css/birthday-gifts.css?v=20261104-gift-lid-space">
+    <link rel="stylesheet" href="../assets/css/birthday-gifts.css?v=20261207-wheel">
 </head>
 <body>
     <canvas id="fallingHearts" aria-hidden="true"></canvas>
@@ -912,27 +912,31 @@
             <div class="gift-content">
                 <header class="gift-heading">
                     <p class="gift-kicker">A LITTLE SURPRISE FOR YOU</p>
-                    <h2 id="giftTitle" class="gift-title">拆一份生日惊喜</h2>
+                    <h2 id="giftTitle" class="gift-title">转一份生日好运</h2>
                 </header>
-                <div class="gift-showcase">
-                    <div class="gift-hero" aria-hidden="true">
-                        <span class="gift-box">
-                            <span class="gift-box-body"></span>
-                            <span class="gift-box-lid"><i class="gift-bow"></i></span>
-                            <i class="gift-box-tag">♥</i>
-                        </span>
+                <section id="giftPool" class="gift-wheel-stage" aria-label="九格生日转盘，六份礼物和三个下次好运">
+                    <svg id="giftWheel" class="gift-wheel" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+                        <circle cx="200" cy="200" r="188" fill="#fffaf0" stroke="#e1c58a" stroke-width="2"/>
+                        <g id="giftSectors"></g>
+                        <circle cx="200" cy="200" r="181" fill="none" stroke="#d8b874" stroke-width="2"/>
+                        <circle cx="200" cy="200" r="188" fill="none" stroke="#d3ac60" stroke-width="4" stroke-dasharray="1 32" stroke-linecap="round"/>
+                    </svg>
+                    <span class="gift-wheel-pointer" aria-hidden="true"></span>
+                    <span id="giftWheelCenter" class="gift-wheel-hub" aria-hidden="true">♥</span>
+                    <div id="giftJackpot" class="gift-jackpot" aria-hidden="true" hidden>
+                        <span>✦ ✦ ✦</span>
+                        <strong>以上全部选项</strong>
                     </div>
+                </section>
+                <div class="gift-result-slot">
                     <div id="giftResult" class="gift-result" hidden>
                         <h3 id="giftResultName"></h3>
                     </div>
                 </div>
-                <section class="gift-pool-section" aria-label="可抽取的礼物">
-                    <ul id="giftPool" class="gift-pool"></ul>
-                </section>
             </div>
             <div class="gift-footer">
-                <button id="giftDraw" class="gift-draw" type="button">拆开生日礼物</button>
-                <p id="giftStatus" class="gift-status" role="status" aria-live="polite">每一份礼物，都藏着一份心意。</p>
+                <button id="giftDraw" class="gift-draw" type="button">转动生日好运</button>
+                <p id="giftStatus" class="gift-status" role="status" aria-live="polite">三次机会，转一份生日好运。</p>
                 <div class="gift-test-controls">
                     <span id="giftTestCount" class="gift-test-count" role="status">已抽 0 / 3 次</span>
                     <button id="giftReset" class="gift-reset" type="button">测试：重置抽奖次数</button>
@@ -941,8 +945,9 @@
         </article>
     </div>
 
-    <script src="../assets/data/birthday-gifts.js?v=20261104-nine-grid"></script>
-    <script src="../assets/js/birthday-gifts.js?v=20261104-nine-grid"></script>
+    <script src="../assets/data/birthday-gifts.js?v=20261207-wheel"></script>
+    <script src="../assets/js/birthday-gifts.js?v=20261207-wheel"></script>
+    <script src="../assets/js/birthday-gift-wheel.js?v=20261207-wheel"></script>
     <script>
     (function () {
         const canvas = document.getElementById('fallingHearts');
@@ -1034,99 +1039,21 @@
         let giftStorage;
         try { giftStorage = window.localStorage; } catch { /* 无存储权限时在本次打开中保留进度。 */ }
         const giftGame = window.BirthdayGiftDraw.create(giftConfig, giftStorage);
-        const prizes = giftGame.prizes;
-        const giftCards = new Map();
-        let giftState = giftGame.read();
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let particles = [];
         let extinguished = false;
         let lastTouch = 0;
         let lastFocused = null;
-        let drawnPrize = giftState.lastPrize;
-        let drawing = false;
-        let giftTimer = null;
-        let activeGiftRound = 0;
-        function addGiftCard(prize, index, surprise = false) {
-            if (giftCards.has(prize.id)) return giftCards.get(prize.id);
-            const card = document.createElement('li');
-            card.className = surprise ? 'gift-card gift-card-surprise' : 'gift-card';
-            if (prize.isRetry) card.classList.add('gift-card-retry');
-            card.dataset.prizeId = prize.id;
-            const number = document.createElement('span');
-            number.className = 'gift-card-number';
-            number.textContent = surprise ? '✦' : (prize.isRetry ? '♡'
-                : String(prizes.slice(0, index + 1).filter(item => !item.isRetry).length).padStart(2, '0'));
-            const name = document.createElement('span');
-            name.className = 'gift-card-name';
-            name.textContent = prize.name;
-            const state = document.createElement('span');
-            state.className = 'gift-card-state';
-            state.hidden = true;
-            state.textContent = '已抽中';
-            card.append(number, name, state);
-            giftPool.append(card);
-            giftCards.set(prize.id, card);
-            return card;
-        }
-        prizes.forEach((prize, index) => addGiftCard(prize, index));
-
-        function updateGiftTestCount() {
-            giftTestCount.textContent = `已抽 ${giftState.history.length} / ${giftGame.maxDraws} 次`;
-        }
-
-        function removeSurprise() {
-            giftCards.get(giftGame.surprisePrize.id)?.remove();
-            giftCards.delete(giftGame.surprisePrize.id);
-            giftPaper.classList.remove('has-surprise', 'is-surprise-reveal');
-        }
-
-        function revealSurprise(animate = false) {
-            const alreadyVisible = giftCards.has(giftGame.surprisePrize.id);
-            const card = addGiftCard(giftGame.surprisePrize, prizes.length, true);
-            giftPaper.classList.add('has-surprise');
-            card.classList.add('without-entrance');
-            if (animate && !alreadyVisible) {
-                giftPaper.classList.add('is-surprise-reveal');
-                const content = giftPaper.querySelector('.gift-content');
-                content.scrollTo({ top: content.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
-            }
-        }
-
-        function showGiftResult(animateSurprise = false) {
-            giftPaper.classList.remove('is-surprise-reveal');
-            if (giftState.surpriseUnlocked) revealSurprise(animateSurprise);
-            else removeSurprise();
-            updateGiftTestCount();
-            giftPaper.classList.toggle('is-revealed', Boolean(drawnPrize));
-            giftResult.hidden = !drawnPrize;
-            giftResultName.textContent = drawnPrize?.name || '';
-            giftDraw.disabled = !prizes.length;
-            giftDraw.textContent = giftState.remaining === 0
-                ? '收好这些惊喜'
-                : (drawnPrize ? '再拆一份惊喜' : '拆开生日礼物');
-            giftTrigger.setAttribute('aria-label', drawnPrize
-                ? (drawnPrize.isRetry ? '继续抽取生日礼物' : '查看抽中的生日礼物')
-                : '抽取生日礼物');
-            giftCards.forEach((card, id) => {
-                const winner = id === drawnPrize?.id;
-                const collected = id !== giftGame.retryPrize?.id && giftState.history.includes(id);
-                card.classList.remove('is-active');
-                card.classList.toggle('is-winner', winner);
-                card.classList.toggle('is-collected', collected);
-                card.querySelector('.gift-card-state').hidden = !collected;
-            });
-            if (!giftState.saved && drawnPrize) {
-                giftStatus.textContent = '本次打开期间会为你保留抽取进度。';
-            } else if (giftState.surpriseUnlocked) {
-                giftStatus.textContent = '';
-            } else {
-                giftStatus.textContent = drawnPrize
-                    ? (drawnPrize.isRetry ? '再拆一次，看看会有什么惊喜。' : `抽中了${drawnPrize.name}，再拆一份惊喜吧。`)
-                    : (prizes.length ? '每一份礼物，都藏着一份心意。' : '礼物正在准备中。');
-            }
-        }
-
-        showGiftResult();
+        const giftWheel = window.BirthdayGiftWheel.create({
+            game: giftGame, paper: giftPaper, dialog: giftDialog,
+            wheel: document.getElementById('giftWheel'),
+            sectors: document.getElementById('giftSectors'), pool: giftPool,
+            drawButton: giftDraw, result: giftResult, resultName: giftResultName,
+            status: giftStatus, count: giftTestCount, trigger: giftTrigger,
+            jackpot: document.getElementById('giftJackpot'),
+            center: document.getElementById('giftWheelCenter'),
+            reduced, closeDialog, celebrate: spawn
+        });
 
         function resize() {
             canvas.width = window.innerWidth * dpr;
@@ -1233,116 +1160,6 @@
             lastFocused?.focus({ preventScroll: true });
         }
 
-        function finishGiftDraw(celebrate = true) {
-            window.clearTimeout(giftTimer);
-            giftTimer = null;
-            drawing = false;
-            giftPaper.classList.remove('is-drawing');
-            giftPool.setAttribute('aria-busy', 'false');
-            showGiftResult(celebrate && !reduced && !giftDialog.hidden);
-            if (celebrate && !giftDialog.hidden) {
-                const rect = giftResult.getBoundingClientRect();
-                spawn(rect.left + rect.width / 2, rect.top + rect.height / 2, reduced ? 5 : 18);
-            }
-        }
-
-        function closeGift() {
-            // 第三次的六秒悬念会继续计时，关闭重开也不会提前揭晓。
-            if (drawing && !giftState.surpriseUnlocked) finishGiftDraw(false);
-            closeDialog(giftDialog);
-        }
-
-        function resetGiftDraw() {
-            activeGiftRound++;
-            window.clearTimeout(giftTimer);
-            giftTimer = null;
-            drawing = false;
-            giftState = giftGame.reset();
-            drawnPrize = null;
-            giftPaper.classList.remove('is-drawing', 'is-revealed');
-            giftPool.setAttribute('aria-busy', 'false');
-            showGiftResult();
-            giftPaper.querySelector('.gift-content').scrollTop = 0;
-            giftStatus.textContent = '已重置为 0 次，可以重新测试抽奖。';
-        }
-
-        function setActiveGift(id) {
-            giftCards.forEach((card, prizeId) => card.classList.toggle('is-active', prizeId === id));
-        }
-
-        function runGiftLoop(pool, winnerId, duration, onComplete) {
-            const round = activeGiftRound;
-            const startedAt = performance.now();
-            const totalSteps = Math.ceil(duration / 100);
-            const weights = Array.from({ length: totalSteps }, (_, index) =>
-                50 + 150 * Math.pow(index / (totalSteps - 1), 3));
-            const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
-            let step = 0;
-            let elapsedWeight = 0;
-            let previousId = '';
-
-            function complete() {
-                if (round !== activeGiftRound || !drawing) return;
-                onComplete();
-            }
-
-            function advance() {
-                if (round !== activeGiftRound || !drawing) return;
-                if (performance.now() - startedAt >= duration) {
-                    complete();
-                    return;
-                }
-                // 每次随机跳到另一格，最后一跳才落到本次结果。
-                const candidates = pool.filter(prize => prize.id !== previousId
-                    && (step !== totalSteps - 2 || prize.id !== winnerId));
-                const nextPrize = step === totalSteps - 1 && winnerId
-                    ? pool.find(prize => prize.id === winnerId)
-                    : candidates[Math.floor(Math.random() * candidates.length)];
-                previousId = nextPrize.id;
-                setActiveGift(nextPrize.id);
-                elapsedWeight += weights[step++];
-                const nextAt = startedAt + duration * elapsedWeight / totalWeight;
-                giftTimer = window.setTimeout(step >= totalSteps ? complete : advance,
-                    Math.max(0, nextAt - performance.now()));
-            }
-
-            if (reduced) {
-                giftTimer = window.setTimeout(complete, duration);
-                return;
-            }
-            advance();
-        }
-
-        function drawGift() {
-            if (drawing || !prizes.length) return;
-            const outcome = giftGame.draw();
-            giftState = outcome;
-            if (!outcome.added) {
-                drawnPrize = giftState.lastPrize;
-                showGiftResult();
-                closeGift();
-                return;
-            }
-            drawnPrize = outcome.prize;
-            activeGiftRound++;
-            drawing = true;
-            updateGiftTestCount();
-            giftResult.hidden = true;
-            giftPaper.classList.remove('is-revealed', 'is-surprise-reveal');
-            giftCards.forEach(card => card.classList.remove('is-winner', 'is-active'));
-            giftDraw.disabled = true;
-            giftDraw.textContent = '正在挑选你的惊喜…';
-            giftStatus.textContent = '礼物正在悄悄打开…';
-            giftPaper.classList.add('is-drawing');
-            giftPool.setAttribute('aria-busy', 'true');
-            if (outcome.isSurprise) {
-                // 六秒内只随机跳转基础九宫格，特殊礼物出现时直接抽中。
-                runGiftLoop(prizes, null, 6000, finishGiftDraw);
-            } else {
-                runGiftLoop(prizes, drawnPrize.id, 5000, finishGiftDraw);
-            }
-        }
-
         window.addEventListener('click', event => {
             if (Date.now() - lastTouch < 600) return;
             handleInteraction(event.clientX, event.clientY, event.target);
@@ -1366,31 +1183,24 @@
         });
         giftTrigger.addEventListener('click', event => {
             event.stopPropagation();
-            if (!drawing) {
-                giftState = giftGame.read();
-                drawnPrize = giftState.lastPrize;
-                showGiftResult();
-            }
+            giftWheel.sync();
             openDialog(giftDialog, giftClose);
         });
-        giftClose.addEventListener('click', closeGift);
-        giftDraw.addEventListener('click', drawGift);
-        giftReset.addEventListener('click', resetGiftDraw);
+        giftClose.addEventListener('click', giftWheel.close);
+        giftDraw.addEventListener('click', giftWheel.draw);
+        giftReset.addEventListener('click', giftWheel.reset);
         giftDialog.addEventListener('click', event => {
-            if (event.target === giftDialog) closeGift();
+            if (event.target === giftDialog) giftWheel.close();
         });
         window.addEventListener('storage', event => {
-            if (event.key !== 'jy-gzc-birthday-gift' || drawing) return;
-            giftState = giftGame.read();
-            drawnPrize = giftState.lastPrize;
-            showGiftResult();
+            if (event.key === 'jy-gzc-birthday-gift') giftWheel.sync();
         });
         window.addEventListener('keydown', event => {
             const dialog = !giftDialog.hidden ? giftDialog : (!letterDialog.hidden ? letterDialog : null);
             if (!dialog) return;
             if (event.key === 'Escape') {
                 event.preventDefault();
-                if (dialog === giftDialog) closeGift();
+                if (dialog === giftDialog) giftWheel.close();
                 else closeDialog(letterDialog);
             }
             if (event.key === 'Tab') {

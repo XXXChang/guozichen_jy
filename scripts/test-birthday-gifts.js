@@ -10,6 +10,7 @@ vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/js/birthday-gifts.js'
 const config = JSON.parse(JSON.stringify(context.window.BIRTHDAY_GIFTS));
 const create = context.window.BirthdayGiftDraw.create;
 const key = 'jy-gzc-birthday-gift';
+const retryId = config.prizes.find(prize => prize.isRetry).id;
 
 function memoryStorage() {
     const values = new Map();
@@ -26,22 +27,23 @@ function check(name, run) {
     console.log(`OK: ${name}`);
 }
 
-check('nine-cell pool has eight numbered gifts and a retry cell in the center', () => {
+check('nine wheel sectors repeat two gifts followed by a retry', () => {
     assert.equal(config.prizes.length, 9);
-    assert.equal(config.prizes[4].name, '下次好运~');
-    assert.equal(config.prizes[4].isRetry, true);
+    assert.deepEqual(config.prizes.map(prize => Boolean(prize.isRetry)),
+        [false, false, true, false, false, true, false, false, true]);
     assert.deepEqual(config.prizes.filter(prize => !prize.isRetry).map(prize => prize.name),
-        Array.from({ length: 8 }, (_, index) => `礼物${index + 1}`));
-    assert.equal(config.surprisePrize.name, '全部都要~');
+        Array.from({ length: 6 }, (_, index) => `礼物${index + 1}`));
+    assert.equal(new Set(config.prizes.map(prize => prize.id)).size, 9);
+    assert.equal(config.surprisePrize.name, '以上全部选项');
     assert.ok(!config.prizes.some(prize => prize.id === config.surprisePrize.id));
 });
 
 check('first two draws always return retry; third returns all gifts', () => {
     const game = create(config, memoryStorage());
     assert.equal(game.read().surpriseUnlocked, false);
-    assert.equal(game.draw().prize.id, 'try-again');
+    assert.ok(game.draw().prize.isRetry);
     const second = game.draw();
-    assert.equal(second.prize.id, 'try-again');
+    assert.ok(second.prize.isRetry);
     assert.equal(second.surpriseUnlocked, false);
     const third = game.draw();
     assert.equal(third.prize.id, 'gift-all');
@@ -71,11 +73,11 @@ check('a previous single-draw record is retained as the first draw', () => {
     const storage = memoryStorage();
     storage.setItem(key, JSON.stringify({
         signature: JSON.stringify([config.version, config.prizes]),
-        prizeId: 'try-again'
+        prizeId: retryId
     }));
     const game = create(config, storage);
     assert.equal(game.read().history.length, 1);
-    assert.equal(game.read().lastPrize.id, 'try-again');
+    assert.equal(game.read().lastPrize.id, retryId);
     assert.equal(game.draw().drawNumber, 2);
     assert.equal(game.draw().prize.id, 'gift-all');
 });
@@ -156,8 +158,8 @@ check('reset clears all three draws and permits repeating the surprise', () => {
         assert.equal(reset.lastPrize, null);
         assert.equal(reset.surpriseUnlocked, false);
         assert.equal(create(config, storage).read().remaining, 3);
-        assert.equal(game.draw().prize.id, 'try-again');
-        assert.equal(game.draw().prize.id, 'try-again');
+        assert.ok(game.draw().prize.isRetry);
+        assert.ok(game.draw().prize.isRetry);
         assert.equal(game.draw().prize.id, 'gift-all');
     }
 });
@@ -189,18 +191,13 @@ check('reset still works if saved storage becomes unwritable', () => {
     assert.equal(game.draw().prize.id, 'gift-all');
 });
 
-// 用页面里的实际交互函数和虚拟时钟，检查动画时长、落点和弹窗重置。
-const birthdayHtml = fs.readFileSync(path.join(root, 'pages/birthday.html'), 'utf8');
-const pageScript = [...birthdayHtml.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].at(-1)[1];
-const renderSource = pageScript.slice(pageScript.indexOf('        function addGiftCard('),
-    pageScript.indexOf('\n        showGiftResult();'));
-const drawSource = pageScript.slice(pageScript.indexOf('        function finishGiftDraw('),
-    pageScript.indexOf("        window.addEventListener('click'"));
+// 运行实际转盘控制器，用虚拟时钟检查揭晓时机和复开、重置等交互。
+const wheelSource = fs.readFileSync(path.join(root, 'assets/js/birthday-gift-wheel.js'), 'utf8');
 
 function testElement() {
     const classes = new Set();
     return {
-        children: [], hidden: false, textContent: '', attributes: {}, dataset: {},
+        children: [], hidden: false, disabled: false, textContent: '', attributes: {}, style: {},
         classList: {
             add(...names) { names.forEach(name => classes.add(name)); },
             remove(...names) { names.forEach(name => classes.delete(name)); },
@@ -211,10 +208,11 @@ function testElement() {
             }
         },
         append(...nodes) { nodes.forEach(node => { node.parent = this; this.children.push(node); }); },
-        remove() { this.parent.children = this.parent.children.filter(node => node !== this); },
-        querySelector(selector) { return this.children.find(node => '.' + node.className === selector); },
-        setAttribute(name, value) { this.attributes[name] = value; },
-        scrollTo() {},
+        querySelector(selector) { return this.children.find(node => node.classList.contains(selector.slice(1))); },
+        setAttribute(name, value) {
+            this.attributes[name] = String(value);
+            if (name === 'class') String(value).split(/\s+/).forEach(item => classes.add(item));
+        },
         getBoundingClientRect() { return { left: 0, top: 0, width: 20, height: 20 }; }
     };
 }
@@ -222,9 +220,7 @@ function testElement() {
 function animationHarness(reduced = false) {
     let now = 0;
     let nextId = 0;
-    let seed = 917;
     const timers = new Map();
-    const highlights = [];
     const clock = {
         setTimeout(callback, delay) {
             const id = ++nextId;
@@ -233,28 +229,23 @@ function animationHarness(reduced = false) {
         },
         clearTimeout(id) { timers.delete(id); }
     };
-    const math = Object.create(Math);
-    math.random = () => {
-        seed = (seed * 1664525 + 1013904223) >>> 0;
-        return seed / 4294967296;
-    };
     const game = create(config, memoryStorage());
+    const ui = {};
+    for (const name of ['paper', 'dialog', 'wheel', 'sectors', 'pool', 'drawButton', 'result',
+        'resultName', 'status', 'count', 'trigger', 'jackpot', 'center']) ui[name] = testElement();
     const content = testElement();
-    const paper = testElement();
-    paper.querySelector = () => content;
-    const ui = vm.createContext({
-        window: clock, Math: math, performance: { now: () => now },
-        document: { createElement: testElement },
-        giftGame: game, prizes: game.prizes, giftState: game.read(), giftCards: new Map(),
-        giftPool: testElement(), giftPaper: paper, giftDraw: testElement(), giftStatus: testElement(),
-        giftResult: testElement(), giftResultName: testElement(), giftTrigger: testElement(),
-        giftTestCount: testElement(), giftDialog: testElement(),
-        drawnPrize: null, drawing: false, giftTimer: null, activeGiftRound: 0,
-        reduced, spawn() {}, closeDialog(dialog) { dialog.hidden = true; }
+    content.classList.add('gift-content');
+    ui.paper.append(content);
+    const browser = vm.createContext({
+        window: clock,
+        document: { createElement: testElement, createElementNS: testElement }
     });
-    vm.runInContext(renderSource + '\n' + drawSource + '\nshowGiftResult();', ui);
-    const activate = ui.setActiveGift;
-    ui.setActiveGift = id => { highlights.push(id); activate(id); };
+    vm.runInContext(wheelSource, browser);
+    const celebrations = [];
+    const controller = clock.BirthdayGiftWheel.create({
+        ...ui, game, reduced, closeDialog(dialog) { dialog.hidden = true; },
+        celebrate(...args) { celebrations.push(args); }
+    });
     function tick(to) {
         let calls = 0;
         while (true) {
@@ -267,80 +258,106 @@ function animationHarness(reduced = false) {
         }
         now = to;
     }
-    return { ui, tick, highlights, timers };
+    return { ui, game, controller, tick, timers, celebrations,
+        rotationForPrize: clock.BirthdayGiftWheel.rotationForPrize };
 }
 
 for (const reduced of [false, true]) {
-    check(`random animation keeps 5s retry and 6s surprise timing (reduced motion: ${reduced})`, () => {
-        const { ui, tick, highlights, timers } = animationHarness(reduced);
-        assert.equal(ui.giftCards.size, 9);
-        assert.equal(ui.giftPool.children[4].querySelector('.gift-card-name').textContent, '下次好运~');
-        assert.deepEqual(ui.giftPool.children.filter((_, i) => i !== 4)
-            .map(card => card.querySelector('.gift-card-number').textContent),
-        ['01', '02', '03', '04', '05', '06', '07', '08']);
+    check(`8s spins and 10s surprise keep all six gifts hidden until reveal (reduced motion: ${reduced})`, () => {
+        const { ui, game, controller, tick, timers } = animationHarness(reduced);
+        assert.equal(ui.sectors.children.length, 9);
+        assert.equal(ui.pool.children[0].children.length, 9);
+        assert.equal(ui.jackpot.hidden, true);
         for (let draw = 0; draw < 2; draw++) {
-            const firstStep = highlights.length;
-            ui.drawGift();
-            tick(draw * 5000 + 4999);
-            assert.equal(ui.drawing, true);
-            assert.equal(ui.giftCards.has('gift-all'), false);
-            tick((draw + 1) * 5000);
-            assert.equal(ui.drawing, false);
-            const retry = ui.giftCards.get('try-again');
-            assert.ok(retry.classList.contains('is-winner'));
-            assert.equal(retry.classList.contains('is-collected'), false);
-            assert.equal(retry.querySelector('.gift-card-state').hidden, true);
-            if (!reduced) {
-                const steps = highlights.slice(firstStep);
-                assert.equal(steps.at(-1), 'try-again');
-                assert.ok(steps.every((id, i) => !i || id !== steps[i - 1]));
-                assert.ok(new Set(steps).size >= 6, 'Seeded jumps should cover multiple grid cells');
-                const positions = steps.map(id => config.prizes.findIndex(prize => prize.id === id));
-                assert.ok(positions.some((position, i) => i && position !== (positions[i - 1] + 1) % 9),
-                    'Highlights must not follow numeric grid order');
-            }
+            controller.draw();
+            controller.draw(); // 连点不会多消耗一次机会。
+            assert.equal(game.read().history.length, draw + 1);
+            assert.equal(ui.wheel.style.transition.includes('8000ms'), !reduced);
+            tick(draw * 8000 + 7999);
+            assert.ok(ui.paper.classList.contains('is-drawing'));
+            assert.equal(ui.drawButton.disabled, true);
+            assert.equal(ui.jackpot.hidden, true);
+            tick((draw + 1) * 8000);
+            assert.equal(ui.paper.classList.contains('is-drawing'), false);
+            assert.equal(ui.drawButton.disabled, false);
+            const winner = ui.sectors.children.filter(card => card.classList.contains('is-winner'));
+            assert.equal(winner.length, 1);
+            const prizeIndex = config.prizes.findIndex(prize => prize.id === winner[0].attributes['data-prize-id']);
+            assert.ok(config.prizes[prizeIndex].isRetry);
+            const angle = Number(ui.wheel.style.transform.match(/rotate\(([^)]+)deg\)/)[1]);
+            assert.ok(Math.abs((angle + prizeIndex * 40) % 360) < 0.00001);
         }
-        const thirdStart = highlights.length;
-        ui.drawGift();
-        tick(15999);
-        assert.equal(ui.drawing, true);
-        assert.equal(ui.giftCards.has('gift-all'), false);
-        tick(16000);
-        const special = ui.giftCards.get('gift-all');
-        assert.equal(ui.drawing, false);
-        assert.equal(ui.giftResultName.textContent, '全部都要~');
-        assert.ok(special.classList.contains('is-winner'));
-        assert.ok(special.classList.contains('is-collected'));
-        assert.ok(special.classList.contains('without-entrance'));
-        assert.equal(special.querySelector('.gift-card-state').hidden, false);
-        assert.equal(highlights.slice(thirdStart).includes('gift-all'), false);
+        controller.draw();
+        assert.equal(ui.wheel.style.transition.includes('10000ms'), !reduced);
+        tick(25999);
+        controller.sync();
+        assert.equal(ui.jackpot.hidden, true);
+        assert.equal(ui.result.hidden, true);
+        assert.ok(ui.paper.classList.contains('is-drawing'));
+        tick(26000);
+        assert.equal(ui.resultName.textContent, '以上全部选项');
+        assert.equal(ui.jackpot.hidden, false);
+        assert.ok(ui.paper.classList.contains('has-jackpot'));
+        assert.equal(ui.paper.classList.contains('is-jackpot-reveal'), !reduced);
+        const winners = ui.sectors.children.filter(card => card.classList.contains('is-winner'));
+        assert.equal(winners.length, 6);
+        assert.ok(winners.every(card => !card.classList.contains('is-retry')));
+        assert.equal(ui.sectors.children.length, 9, 'Surprise must not add a tenth sector');
         assert.equal(timers.size, 0);
+        controller.draw();
+        assert.equal(game.read().history.length, 3);
+        assert.equal(ui.dialog.hidden, true);
     });
 }
 
-check('closing preserves surprise timing; resetting cancels it and restores nine cells', () => {
-    const { ui, tick, timers } = animationHarness();
-    ui.giftGame.draw();
-    ui.giftGame.draw();
-    ui.drawGift();
+check('pointer alignment holds for every sector across consecutive multi-turn spins', () => {
+    const { rotationForPrize } = animationHarness();
+    let current = 0;
+    for (let cycle = 0; cycle < 3; cycle++) {
+        for (let index = 0; index < 9; index++) {
+            const next = rotationForPrize(current, index, 9, 9);
+            assert.ok(next - current >= 9 * 360);
+            assert.ok(Math.abs((next + index * 40) % 360) < 0.00001);
+            current = next;
+        }
+    }
+});
+
+check('closing and reopening cannot shorten normal or surprise timing; reset cancels old callbacks', () => {
+    const { ui, game, controller, tick, timers, celebrations } = animationHarness();
+    controller.draw();
     tick(2000);
-    ui.closeGift();
-    assert.equal(ui.drawing, true);
-    tick(5999);
-    assert.equal(ui.giftCards.has('gift-all'), false);
-    ui.giftDialog.hidden = false;
-    tick(6000);
-    assert.ok(ui.giftCards.get('gift-all').classList.contains('is-winner'));
-    ui.resetGiftDraw();
-    ui.giftGame.draw();
-    ui.giftGame.draw();
-    ui.drawGift();
+    controller.close();
+    controller.sync();
+    assert.ok(ui.paper.classList.contains('is-drawing'));
+    tick(7999);
+    assert.equal(ui.result.hidden, true);
     tick(8000);
-    ui.resetGiftDraw();
-    tick(13000);
-    assert.equal(ui.giftCards.has('gift-all'), false);
-    assert.equal(ui.giftCards.size, 9);
-    assert.equal(ui.giftState.history.length, 0);
+    assert.equal(ui.resultName.textContent, '下次好运~');
+    assert.equal(celebrations.length, 0);
+    game.draw(); // 第二次，接下来测试第三次。
+    ui.dialog.hidden = false;
+    controller.draw();
+    tick(10000);
+    controller.close();
+    ui.dialog.hidden = false;
+    controller.sync();
+    tick(17999);
+    assert.equal(ui.jackpot.hidden, true);
+    tick(18000);
+    assert.equal(ui.jackpot.hidden, false);
+    controller.reset();
+    game.draw();
+    game.draw();
+    controller.draw();
+    tick(20000);
+    controller.reset();
+    controller.draw();
+    tick(28000);
+    assert.equal(ui.resultName.textContent, '下次好运~');
+    assert.equal(ui.jackpot.hidden, true);
+    assert.equal(ui.paper.classList.contains('has-jackpot'), false);
+    assert.equal(game.read().history.length, 1);
     assert.equal(timers.size, 0);
 });
 

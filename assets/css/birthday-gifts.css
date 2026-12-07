@@ -135,7 +135,6 @@
     -webkit-backdrop-filter: blur(18px);
 }
 .gift-paper {
-    --gift-hero-height: 90px;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -145,7 +144,7 @@
     min-width: 0;
     min-height: 0;
     max-height: calc(100vh - var(--gift-dialog-gap) - var(--gift-dialog-gap));
-    max-height: min(660px, calc(100dvh - var(--gift-dialog-gap) - var(--gift-dialog-gap)));
+    max-height: min(700px, calc(100dvh - var(--gift-dialog-gap) - var(--gift-dialog-gap)));
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, .95);
     border-radius: 26px;
@@ -169,7 +168,7 @@
     scrollbar-width: thin;
     scrollbar-color: #c9b6a9 transparent;
 }
-.gift-heading, .gift-pool-section { flex: none; }
+.gift-heading { flex: none; }
 .gift-heading { padding-inline: 18px; }
 .gift-footer {
     flex: none;
@@ -207,116 +206,116 @@
     letter-spacing: 2px;
     line-height: 1.3;
 }
-.gift-showcase {
-    display: grid;
-    flex: none;
-    align-items: center;
-    grid-template-columns: minmax(0, 1fr);
-    min-height: var(--gift-hero-height);
-    margin-top: 52px;
-    margin-bottom: 36px;
-}
-.gift-paper.is-revealed .gift-showcase {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 16px;
-}
-.gift-hero {
+.gift-wheel-stage {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: var(--gift-hero-height);
+    flex: none;
+    width: min(100%, 340px);
+    width: min(100%, 340px, max(190px, calc(100dvh - 290px)));
+    aspect-ratio: 1;
+    margin: 28px auto 14px;
+    border: 2px solid #c3a66e;
+    border-radius: 50%;
+    background: #fff6df;
+    box-shadow: 0 16px 30px rgba(111, 77, 46, .13), inset 0 0 0 5px #fffaf0,
+        inset 0 0 0 7px #e2c68e;
+    isolation: isolate;
 }
-.gift-hero::before {
+.gift-wheel-stage::before {
     content: "";
     position: absolute;
-    width: 96px;
-    height: 96px;
-    border: 1px dashed rgba(73, 141, 128, .28);
+    z-index: -1;
+    inset: -12%;
     border-radius: 50%;
-    background: radial-gradient(circle, #fff9d9, rgba(255, 250, 225, .1) 70%);
+    background: repeating-conic-gradient(from 8deg, #ebc76c44 0deg 4deg, transparent 4deg 18deg);
+    opacity: 0;
+    mask-image: radial-gradient(circle, transparent 53%, #000 65%, transparent 72%);
+    -webkit-mask-image: radial-gradient(circle, transparent 53%, #000 65%, transparent 72%);
+    pointer-events: none;
 }
-.gift-hero::after {
-    content: "✧";
+.gift-wheel { display: block; width: 100%; height: 100%; transform: rotate(0deg); }
+.gift-paper.is-drawing .gift-wheel { will-change: transform; }
+.gift-sector-shape { stroke: #fff8ec; stroke-width: 2; transition: fill .25s; }
+.gift-sector { transition: opacity .3s; }
+.gift-sector-label, .gift-sector-ordinal {
+    text-anchor: middle;
+    dominant-baseline: middle;
+    fill: #674b47;
+    font-family: "Songti SC", "SimSun", serif;
+    font-size: 23px;
+    font-weight: 600;
+}
+.gift-sector-ordinal { fill: #a78a57; font: 16px Georgia, serif; }
+.gift-sector.is-retry .gift-sector-label { fill: #a66f79; font-size: 18px; }
+.gift-sector.is-winner .gift-sector-shape { fill: #f2d58a; stroke: #fffae3; stroke-width: 3; }
+.gift-sector.is-winner .gift-sector-label { fill: #77521c; }
+.gift-wheel-pointer {
     position: absolute;
-    top: 10px;
-    left: calc(50% + 48px);
-    color: var(--gold);
-    font-size: 26px;
-    transform: rotate(15deg);
+    z-index: 4;
+    top: -10px;
+    left: 50%;
+    width: 27px;
+    height: 42px;
+    transform: translateX(-50%);
+    filter: drop-shadow(0 3px 2px #774a3433);
+    pointer-events: none;
 }
-.gift-hero .gift-box { margin: 0; scale: .8; }
-.gift-paper.is-drawing .gift-hero .gift-box { animation: giftShake .32s ease-in-out infinite; }
-.gift-paper.is-revealed .gift-box-lid { transform: translate(-12px, -22px) rotate(-18deg); }
-@keyframes giftShake {
-    0%, 100% { transform: rotate(-3deg); }
-    50% { transform: rotate(3deg) translateY(-3px); }
+.gift-wheel-pointer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, #ebbd6e, #ffe9ad 45%, #c89648);
+    clip-path: polygon(50% 100%, 0 26%, 8% 7%, 50% 0, 92% 7%, 100% 26%);
 }
-.gift-result { min-width: 0; margin: 0; padding: 8px 0; }
-.gift-result h3 { margin: 0; color: var(--berry); font-size: 23px; line-height: 1.45; letter-spacing: 1px; overflow-wrap: anywhere; }
-.gift-pool {
+.gift-wheel-pointer::after {
+    content: "";
+    position: absolute;
+    inset: 5px 7px auto;
+    height: 12px;
+    border: 1px solid #fff2c9;
+    border-radius: 50%;
+    background: var(--berry);
+}
+.gift-wheel-hub {
+    position: absolute;
+    z-index: 2;
+    inset: 36%;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+    place-items: center;
+    border: 2px solid #d8b875;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 25%, #fffcf1, #f3e0b8);
+    box-shadow: 0 5px 12px #9c764c33, inset 0 0 0 5px #fff9e9;
+    color: var(--berry);
+    font-family: Georgia, serif;
+    font-size: clamp(25px, 7vw, 36px);
+    pointer-events: none;
 }
-.gift-card {
-    position: relative;
+.gift-jackpot {
+    position: absolute;
+    z-index: 5;
+    top: 50%;
+    left: 50%;
     display: grid;
-    align-content: center;
     justify-items: center;
-    gap: 5px;
-    min-height: 58px;
-    padding: 6px;
-    border: 1px solid #e9dcd0;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, .58);
-    line-height: 1.4;
-    transition: background .12s, border-color .12s, box-shadow .12s, transform .12s;
+    gap: 7px;
+    width: 82%;
+    padding: 15px 8px;
+    border: 1px solid #d5ad57;
+    border-radius: 18px;
+    background: linear-gradient(125deg, #fff6d6, #fffdf3 48%, #ffe8a2);
+    box-shadow: 0 12px 30px #9b6d3050, 0 0 0 4px #fff7de99;
+    color: #93651e;
+    transform: translate(-50%, -50%) rotate(-4deg);
+    pointer-events: none;
 }
-.gift-card-number { color: #ac9384; font-family: Georgia, serif; font-size: 12px; letter-spacing: 2px; }
-.gift-card-name { font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
-.gift-card-retry { border-color: #e6c9c9; background: #fff1ed; }
-.gift-card-retry .gift-card-number { color: #b67981; }
-.gift-card-retry .gift-card-name { font-size: 12px; white-space: nowrap; }
-.gift-card.is-active { border-color: var(--gold); background: #fff0c9; box-shadow: 0 0 0 2px rgba(214, 166, 75, .16); transform: translateY(-3px); }
-.gift-card.is-winner { border-color: var(--mint); background: #e0eee3; box-shadow: 0 0 0 2px rgba(73, 141, 128, .12); }
-.gift-card-state { color: var(--mint); font-size: 10px; }
-.gift-card.is-collected .gift-card-number { justify-self: start; margin-left: 2px; }
-.gift-card.is-collected .gift-card-state { position: absolute; top: 5px; right: 6px; font-size: 9px; line-height: 1.2; }
-.gift-card.is-collected:not(.is-winner) { border-color: #bbd2c4; background: #f0f5eb; }
-.gift-paper.has-surprise .gift-card:not(.gift-card-surprise) {
-    min-height: 46px;
-    gap: 3px;
-    padding: 4px 6px;
-}
-.gift-paper.has-surprise .gift-card:not(.gift-card-surprise) .gift-card-number { font-size: 10px; }
-.gift-paper.has-surprise .gift-card:not(.gift-card-surprise) .gift-card-name { font-size: 12px; }
-.gift-card-surprise {
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-content: center;
-    align-items: center;
-    min-height: 44px;
-    padding: 7px 12px;
-    border-color: #d6a64b;
-    background: linear-gradient(120deg, #fff4cb, #fffaf0, #f9e3a7);
-    box-shadow: 0 0 0 2px rgba(214, 166, 75, .12), 0 5px 18px rgba(214, 166, 75, .17);
-    animation: giftSurpriseEnter .8s cubic-bezier(.16,1,.3,1) both;
-}
-.gift-card-surprise .gift-card-number { grid-column: 1; justify-self: start; color: #947028; }
-.gift-card-surprise .gift-card-name { grid-column: 2; color: #8c6020; font-weight: 700; letter-spacing: 2px; }
-.gift-card-surprise.is-collected .gift-card-state { position: static; grid-column: 3; justify-self: end; color: #947028; }
-.gift-card-surprise.is-active, .gift-card-surprise.is-winner {
-    border-color: #bb862a;
-    background: linear-gradient(120deg, #ffe7a1, #fff8da, #f5d27c);
-    box-shadow: 0 0 0 2px rgba(214, 166, 75, .25), 0 0 24px rgba(214, 166, 75, .3);
-}
-.gift-card-surprise.without-entrance { animation: none; }
-.gift-paper.is-surprise-reveal::after {
+.gift-jackpot span { color: #c28d31; font-size: 20px; letter-spacing: 12px; padding-left: 12px; }
+.gift-jackpot strong { font-family: "Songti SC", "SimSun", serif; font-size: clamp(19px, 5.5vw, 27px); letter-spacing: 2px; }
+.gift-paper.has-jackpot .gift-sector.is-retry { opacity: .45; }
+.gift-paper.has-jackpot .gift-wheel-stage { box-shadow: 0 0 0 5px #f7e1a766, 0 0 40px #e6ba5844; }
+.gift-paper.has-jackpot .gift-wheel-stage::before { opacity: 1; }
+.gift-paper.is-jackpot-reveal .gift-wheel-stage::before { animation: wheelBurst 2s ease-out both; }
+.gift-paper.is-jackpot-reveal .gift-jackpot { animation: jackpotPop .7s cubic-bezier(.16,1,.3,1) both; }
+.gift-paper.is-jackpot-reveal::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -326,10 +325,20 @@
     pointer-events: none;
     animation: giftSurpriseGlow 1.6s ease both;
 }
-@keyframes giftSurpriseEnter {
-    from { opacity: 0; transform: translateY(12px) scale(.82); filter: brightness(1.3); }
-    to { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
+@keyframes wheelBurst {
+    from { opacity: 0; transform: scale(.65) rotate(-20deg); }
+    28% { opacity: 1; }
+    to { opacity: 1; transform: scale(1) rotate(20deg); }
 }
+@keyframes jackpotPop {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(.45) rotate(10deg); }
+    60% { opacity: 1; transform: translate(-50%, -50%) scale(1.08) rotate(-6deg); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-4deg); }
+}
+.gift-result-slot { display: grid; align-content: center; flex: none; min-height: 46px; padding: 4px 0; }
+.gift-result { margin: 0; }
+.gift-result h3 { margin: 0; color: var(--berry); font-size: 22px; line-height: 1.4; letter-spacing: 2px; }
+.gift-paper.has-jackpot .gift-result h3 { color: #966a25; }
 @keyframes giftSurpriseGlow {
     0%, 100% { opacity: 0; }
     35% { opacity: 1; box-shadow: inset 0 0 28px rgba(232, 188, 89, .25); }
@@ -338,7 +347,7 @@
     display: block;
     width: 100%;
     min-height: 48px;
-    margin: 18px 0 0;
+    margin: 10px 0 0;
     padding: 12px 20px;
     border: 1px solid #a74a5c;
     border-radius: 14px;
@@ -385,44 +394,34 @@
     .gift-trigger .gift-box { scale: .9; }
     .gift-dialog { --gift-dialog-gap: 16px; }
     .gift-paper {
-        --gift-hero-height: 84px;
         width: min(100%, 360px);
         border-radius: 24px;
     }
     .gift-content { padding: 22px 18px 0; }
-    .gift-showcase { margin-top: 48px; margin-bottom: 32px; }
     .gift-footer { padding: 0 18px 16px; }
     .gift-close { width: 30px; height: 30px; font-size: 22px; }
     .gift-kicker { padding-inline: 16px; font-size: 8px; letter-spacing: 1.5px; }
     .gift-title { font-size: 23px; }
-    .gift-hero::before { width: 80px; height: 80px; }
-    .gift-hero .gift-box { scale: .7; }
-    .gift-result h3 { font-size: 21px; }
-    .gift-card { min-height: 54px; gap: 4px; }
-    .gift-card-surprise { min-height: 44px; }
-    .gift-card-number { font-size: 11px; }
-    .gift-card-name { font-size: 13px; }
-    .gift-pool { gap: 8px; }
-    .gift-draw { min-height: 44px; margin-top: 16px; padding: 10px 14px; font-size: 14px; }
+    .gift-wheel-stage { margin-top: 24px; }
+    .gift-result h3 { font-size: 20px; }
+    .gift-draw { min-height: 44px; padding: 10px 14px; font-size: 14px; }
     .gift-status { font-size: 10px; }
 }
 @media (max-height: 560px) {
     .gift-dialog { --gift-dialog-gap: 12px; }
-    .gift-paper { --gift-hero-height: 64px; }
     .gift-content { padding-top: 16px; }
-    .gift-showcase { margin-top: 36px; margin-bottom: 28px; }
+    .gift-wheel-stage { margin-top: 20px; margin-bottom: 8px; }
     .gift-footer { padding-bottom: 12px; }
     .gift-kicker { display: none; }
-    .gift-hero::before { width: 68px; height: 68px; }
-    .gift-hero .gift-box { scale: .6; }
-    .gift-card { min-height: 44px; gap: 3px; padding: 4px 5px; }
-    .gift-card:not(.gift-card-surprise) .gift-card-number { display: none; }
-    .gift-paper.has-surprise .gift-card:not(.gift-card-surprise) { min-height: 40px; }
-    .gift-card-surprise { min-height: 36px; padding-block: 4px; }
+    .gift-title { font-size: 23px; }
+    .gift-result-slot { min-height: 38px; }
+    .gift-jackpot { padding: 10px 5px; }
+    .gift-jackpot strong { font-size: 18px; letter-spacing: 0; }
+    .gift-jackpot span { font-size: 14px; }
     .gift-test-controls { margin-top: 4px; padding-top: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .gift-trigger, .gift-paper, .gift-paper.is-drawing .gift-hero .gift-box,
-    .gift-card-surprise, .gift-paper.is-surprise-reveal::after { animation: none; }
-    .gift-box-lid, .gift-card, .gift-draw, .gift-trigger { transition: none; }
+    .gift-trigger, .gift-paper, .gift-paper.is-jackpot-reveal .gift-wheel-stage::before,
+    .gift-paper.is-jackpot-reveal .gift-jackpot, .gift-paper.is-jackpot-reveal::after { animation: none; }
+    .gift-box-lid, .gift-sector, .gift-sector-shape, .gift-draw, .gift-trigger { transition: none; }
 }

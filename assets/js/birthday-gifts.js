@@ -5,9 +5,11 @@
     const maxDraws = 3;
 
     function create(config, storage) {
-        const surprisePrize = config.surprisePrize || { id: 'gift-all', name: '全部都要~' };
+        const surprisePrize = config.surprisePrize || { id: 'gift-all', name: '以上全部选项' };
         const prizes = config.prizes.filter(prize => prize.id && prize.name && prize.id !== surprisePrize.id);
-        const retryPrize = prizes.find(prize => prize.isRetry);
+        const retryPrizes = prizes.filter(prize => prize.isRetry);
+        const retryPrize = retryPrizes[0];
+        const retryIds = new Set(retryPrizes.map(prize => prize.id));
         const allPrizes = [...prizes, surprisePrize];
         const signature = JSON.stringify([config.version, prizes, surprisePrize, maxDraws]);
         const legacySignature = JSON.stringify([config.version, prizes]);
@@ -27,7 +29,7 @@
             }
             const valid = record.history.every((id, index) => index === maxDraws - 1
                 ? id === surprisePrize.id
-                : id === retryPrize?.id);
+                : retryIds.has(id));
             return valid ? { history: record.history.slice(), roundId: record.roundId || '' } : null;
         }
 
@@ -85,14 +87,15 @@
             }
             const drawNumber = history.length + 1;
             const isSurprise = drawNumber === maxDraws;
-            const prize = isSurprise ? surprisePrize : retryPrize;
+            const prize = isSurprise ? surprisePrize
+                : retryPrizes[Math.floor(Math.random() * retryPrizes.length)];
             history.push(prize.id);
             // 在播放动画前保存，关闭弹窗或刷新都不会重新抽取这一次。
             save();
             return { ...snapshot(), added: true, prize, drawNumber, isSurprise };
         }
 
-        return { prizes, retryPrize, surprisePrize, maxDraws, read, draw, reset };
+        return { prizes, retryPrize, retryPrizes, surprisePrize, maxDraws, read, draw, reset };
     }
 
     root.BirthdayGiftDraw = { create };
