@@ -867,8 +867,8 @@
                     <strong class="entry-title">Memories</strong>
                     <span class="entry-meta" id="albumEntryMeta">相册收藏</span>
                     <span class="entry-thumbnails" aria-hidden="true">
-                        <img src="assets/gzc_jy_Img/AlbumImg/EatTog/Thumbnails/20261025.1.jpg" alt="" loading="lazy" decoding="async">
-                        <img src="assets/gzc_jy_Img/AlbumImg/EatTog/Thumbnails/20261024.5.jpg" alt="" loading="lazy" decoding="async">
+                        <img src="assets/gzc_jy_Img/AlbumImg/EatTog/Thumbnails/20261206.1.jpg" alt="" loading="lazy" decoding="async">
+                        <img src="assets/gzc_jy_Img/AlbumImg/EatTog/Thumbnails/20261122.1.jpg" alt="" loading="lazy" decoding="async">
                     </span>
                 </a>
                 <a href="pages/story.html" class="memory-card story-card" aria-label="打开我们的故事时间线">
@@ -977,6 +977,14 @@
         document.getElementById('relationshipDate').textContent = relationshipStart.replaceAll('-', '.');
         document.getElementById('albumEntryMeta').textContent =
             `${memoryData.albums?.length || 0} 个分类 · ${memoryData.photos?.length || 0} 张照片`;
+        const latestAlbumPhotos = (memoryData.photos || [])
+            .filter(photo => photo.albumIds?.includes('eat-together'))
+            .sort((a, b) => (b.date || '').localeCompare(a.date || '') ||
+                (b.src || '').localeCompare(a.src || '', undefined, { numeric: true }));
+        document.querySelectorAll('.entry-thumbnails img').forEach((image, index) => {
+            const photo = latestAlbumPhotos[index];
+            if (photo) image.src = photo.thumbnailSrc || photo.src;
+        });
         document.getElementById('storyEntryMeta').textContent =
             `${window.STORY_DATA?.nodes.length || 0} 个时间节点`;
         animateNumber(daysElement, daysSince);

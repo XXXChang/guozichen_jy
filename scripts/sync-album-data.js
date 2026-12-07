@@ -2,30 +2,41 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const childProcess = require('node:child_process');
+const { createHash } = require('node:crypto');
 
 const projectRoot = path.resolve(__dirname, '..');
 const dataPath = path.join(projectRoot, 'assets', 'data', 'memories.js');
 const albumDirectory = path.join(projectRoot, 'assets', 'gzc_jy_Img', 'AlbumImg', 'EatTog');
+const introDirectory = path.join(albumDirectory, 'AnimotionImg');
 const albumId = 'eat-together';
 
 const thumbnailScript = path.join(__dirname, 'generate-album-thumbnails.ps1');
-let generated = false;
-for (const executable of ['powershell.exe', 'pwsh']) {
-    try {
-        childProcess.execFileSync(executable, [
-            '-NoProfile',
-            '-ExecutionPolicy',
-            'Bypass',
-            '-File',
-            thumbnailScript
-        ], { cwd: projectRoot, stdio: 'inherit' });
-        generated = true;
-        break;
-    } catch (error) {
-        if (error.code !== 'ENOENT') throw error;
+function generatePreviews(parameters) {
+    for (const executable of ['powershell.exe', 'pwsh']) {
+        try {
+            childProcess.execFileSync(executable, [
+                '-NoProfile',
+                '-ExecutionPolicy',
+                'Bypass',
+                '-File',
+                thumbnailScript,
+                ...parameters
+            ], { cwd: projectRoot, stdio: 'inherit' });
+            return;
+        } catch (error) {
+            if (error.code !== 'ENOENT') throw error;
+        }
     }
+    throw new Error('未找到 PowerShell，无法生成相册预览图。');
 }
-if (!generated) throw new Error('未找到 PowerShell，无法生成相册缩略图。');
+generatePreviews([]);
+generatePreviews([
+    '-SourceRelativePath', 'assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg',
+    '-TargetFolder', 'optimized',
+    '-MaxWidth', '960',
+    '-MaxHeight', '720',
+    '-JpegQuality', '78'
+]);
 
 const context = { window: {} };
 vm.createContext(context);
@@ -38,10 +49,13 @@ const managedPhotoIds = new Set(
         .map(photo => photo.id)
 );
 
-const imageFiles = fs.readdirSync(albumDirectory, { withFileTypes: true })
-    .filter(entry => entry.isFile() && /\.(?:jpe?g|png|webp)$/i.test(entry.name))
-    .map(entry => entry.name)
-    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+function imageFilesIn(directory) {
+    return fs.readdirSync(directory, { withFileTypes: true })
+        .filter(entry => entry.isFile() && /\.(?:jpe?g|png|webp)$/i.test(entry.name))
+        .map(entry => entry.name)
+        .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+}
+const imageFiles = imageFilesIn(albumDirectory);
 
 function createPhoto(filename) {
     const stem = filename.replace(/\.[^.]+$/, '');
@@ -62,6 +76,16 @@ function createPhoto(filename) {
 }
 
 const albumPhotos = imageFiles.map(createPhoto);
+data.introImages = imageFilesIn(introDirectory).map((filename, index) => {
+    const optimizedName = filename.replace(/\.[^.]+$/, '.jpg');
+    const optimizedPath = path.join(introDirectory, 'optimized', optimizedName);
+    const version = createHash('sha256').update(fs.readFileSync(optimizedPath))
+        .digest('hex').slice(0, 12);
+    return {
+        src: `assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/${optimizedName}?v=${version}`,
+        alt: `相册开场动画 ${String(index + 1).padStart(2, '0')}`
+    };
+});
 const album = {
     id: albumId,
     title: '一起吃过的饭',
@@ -89,3 +113,4 @@ const output = '// 日历事件与相册数据源；故事线节点独立维护�
 
 fs.writeFileSync(dataPath, output, 'utf8');
 console.log(`已同步 ${albumPhotos.length} 张 EatTog 根目录照片。`);
+console.log(`已同步 ${data.introImages.length} 张压缩开场动画照片。`);

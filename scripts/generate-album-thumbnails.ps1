@@ -1,11 +1,16 @@
+param(
+    [string]$SourceRelativePath = 'assets\gzc_jy_Img\AlbumImg\EatTog',
+    [string]$TargetFolder = 'Thumbnails',
+    [int]$MaxWidth = 640,
+    [int]$MaxHeight = 480,
+    [long]$JpegQuality = 72
+)
+
 $ErrorActionPreference = 'Stop'
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$sourceDirectory = Join-Path $projectRoot 'assets\gzc_jy_Img\AlbumImg\EatTog'
-$targetDirectory = Join-Path $sourceDirectory 'Thumbnails'
-$maxWidth = 640
-$maxHeight = 480
-$jpegQuality = 72L
+$sourceDirectory = Join-Path $projectRoot $SourceRelativePath
+$targetDirectory = Join-Path $sourceDirectory $TargetFolder
 
 New-Item -ItemType Directory -Path $targetDirectory -Force | Out-Null
 Add-Type -AssemblyName System.Drawing
@@ -61,4 +66,4 @@ try {
     $parameters.Dispose()
 }
 
-Write-Output "Generated or updated $generated album thumbnails."
+Write-Output "Generated or updated $generated images in $TargetFolder."

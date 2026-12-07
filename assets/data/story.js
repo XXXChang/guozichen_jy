@@ -73,12 +73,62 @@ window.STORY_DATA = Object.freeze({
             "albumIds": []
         },
         {
+            "id": "wuhan-october-2026",
+            "date": "2026-10-24",
+            "title": "武汉",
+            "tag": "见面",
+            "description": "",
+            "location": "武汉",
+            "photoIds": [],
+            "albumIds": []
+        },
+        {
+            "id": "wuhan-november-2026",
+            "date": "2026-11-13",
+            "title": "武汉",
+            "tag": "见面",
+            "description": "",
+            "location": "武汉",
+            "photoIds": [],
+            "albumIds": []
+        },
+        {
             "id": "huangshi-marathon-2026",
             "date": "2026-11-22",
             "title": "武汉 · 黄石 · 武汉",
             "tag": "马拉松",
             "description": "",
             "location": "武汉 · 黄石 · 武汉",
+            "photoIds": [],
+            "albumIds": []
+        },
+        {
+            "id": "wuhan-december-early-2026",
+            "date": "2026-12-05",
+            "title": "武汉",
+            "tag": "在一起",
+            "description": "",
+            "location": "武汉",
+            "photoIds": [],
+            "albumIds": []
+        },
+        {
+            "id": "wuhan-december-2026",
+            "date": "2026-12-19",
+            "title": "武汉",
+            "tag": "在一起",
+            "description": "",
+            "location": "武汉",
+            "photoIds": [],
+            "albumIds": []
+        },
+        {
+            "id": "wuhan-new-year-2027",
+            "date": "2026-12-31",
+            "title": "武汉",
+            "tag": "在一起",
+            "description": "",
+            "location": "武汉",
             "photoIds": [],
             "albumIds": []
         }

@@ -7,44 +7,52 @@ window.MEMORY_DATA = Object.freeze({
     },
     "introImages": [
         {
-            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20260914.1.jpg?v=2",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20260914.1.jpg?v=fa3c3c6004cc",
             "alt": "相册开场动画 01"
         },
         {
-            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261005.1.jpg?v=2",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261005.1.jpg?v=5d7e4b8b6f6a",
             "alt": "相册开场动画 02"
         },
         {
-            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261006.1.jpg?v=2",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261006.1.jpg?v=04f053d91e7d",
             "alt": "相册开场动画 03"
         },
         {
-            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261006.2.jpg?v=2",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261006.2.jpg?v=51ce63681e29",
             "alt": "相册开场动画 04"
         },
         {
-            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261010.1.jpg?v=2",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261010.1.jpg?v=811fa944d3be",
             "alt": "相册开场动画 05"
         },
         {
-            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261010.2.jpg?v=2",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261010.2.jpg?v=b4f57db0c0d6",
             "alt": "相册开场动画 06"
         },
         {
-            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261024.1.jpg?v=2",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261024.1.jpg?v=3928c075cf91",
             "alt": "相册开场动画 07"
         },
         {
-            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261024.2.jpg?v=2",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261024.2.jpg?v=88b86d796dec",
             "alt": "相册开场动画 08"
         },
         {
-            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261024.3.jpg?v=2",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261024.3.jpg?v=9aacfe33d41b",
             "alt": "相册开场动画 09"
         },
         {
-            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261025.1.jpg?v=2",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261025.1.jpg?v=fc3c56fb0fc2",
             "alt": "相册开场动画 10"
+        },
+        {
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261114.2.jpg?v=d280a2578a14",
+            "alt": "相册开场动画 11"
+        },
+        {
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/AnimotionImg/optimized/20261121.2.jpg?v=10d352d5e8e8",
+            "alt": "相册开场动画 12"
         }
     ],
     "events": [
@@ -194,6 +202,42 @@ window.MEMORY_DATA = Object.freeze({
             "albumIds": []
         },
         {
+            "id": "wuhan-december-early-2026",
+            "startDate": "2026-12-05",
+            "endDate": "2026-12-06",
+            "title": "武汉",
+            "tag": "在一起",
+            "type": "together",
+            "description": "",
+            "location": "武汉",
+            "photoIds": [],
+            "albumIds": []
+        },
+        {
+            "id": "wuhan-december-2026",
+            "startDate": "2026-12-19",
+            "endDate": "2026-12-20",
+            "title": "武汉",
+            "tag": "在一起",
+            "type": "together",
+            "description": "",
+            "location": "武汉",
+            "photoIds": [],
+            "albumIds": []
+        },
+        {
+            "id": "wuhan-new-year-2027",
+            "startDate": "2026-12-31",
+            "endDate": "2027-01-02",
+            "title": "武汉",
+            "tag": "在一起",
+            "type": "together",
+            "description": "",
+            "location": "武汉",
+            "photoIds": [],
+            "albumIds": []
+        },
+        {
             "id": "new-year",
             "date": "2026-12-31",
             "title": "跨年",
@@ -223,7 +267,7 @@ window.MEMORY_DATA = Object.freeze({
             "id": "eat-together",
             "title": "一起吃过的饭",
             "subtitle": "爱就是一起吃好多顿饭",
-            "coverPhotoId": "meal-20261025-1",
+            "coverPhotoId": "meal-20261206-1",
             "photoIds": [
                 "meal-20251220-1",
                 "meal-20260711-1",
@@ -250,7 +294,12 @@ window.MEMORY_DATA = Object.freeze({
                 "meal-20261011-1",
                 "meal-20261024-4",
                 "meal-20261024-5",
-                "meal-20261025-1"
+                "meal-20261025-1",
+                "meal-20261113-1",
+                "meal-20261114-1",
+                "meal-20261121-1",
+                "meal-20261122-1",
+                "meal-20261206-1"
             ]
         }
     ],
@@ -511,6 +560,56 @@ window.MEMORY_DATA = Object.freeze({
             "thumbnailSrc": "assets/gzc_jy_Img/AlbumImg/EatTog/Thumbnails/20261025.1.jpg",
             "alt": "一起吃过的饭 · 2026.10.25（1）",
             "date": "2026-10-25",
+            "albumIds": [
+                "eat-together"
+            ]
+        },
+        {
+            "id": "meal-20261113-1",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/20261113.1.jpg",
+            "thumbnailSrc": "assets/gzc_jy_Img/AlbumImg/EatTog/Thumbnails/20261113.1.jpg",
+            "alt": "一起吃过的饭 · 2026.11.13（1）",
+            "date": "2026-11-13",
+            "albumIds": [
+                "eat-together"
+            ]
+        },
+        {
+            "id": "meal-20261114-1",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/20261114.1.jpg",
+            "thumbnailSrc": "assets/gzc_jy_Img/AlbumImg/EatTog/Thumbnails/20261114.1.jpg",
+            "alt": "一起吃过的饭 · 2026.11.14（1）",
+            "date": "2026-11-14",
+            "albumIds": [
+                "eat-together"
+            ]
+        },
+        {
+            "id": "meal-20261121-1",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/20261121.1.jpg",
+            "thumbnailSrc": "assets/gzc_jy_Img/AlbumImg/EatTog/Thumbnails/20261121.1.jpg",
+            "alt": "一起吃过的饭 · 2026.11.21（1）",
+            "date": "2026-11-21",
+            "albumIds": [
+                "eat-together"
+            ]
+        },
+        {
+            "id": "meal-20261122-1",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/20261122.1.jpg",
+            "thumbnailSrc": "assets/gzc_jy_Img/AlbumImg/EatTog/Thumbnails/20261122.1.jpg",
+            "alt": "一起吃过的饭 · 2026.11.22（1）",
+            "date": "2026-11-22",
+            "albumIds": [
+                "eat-together"
+            ]
+        },
+        {
+            "id": "meal-20261206-1",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/20261206.1.jpg",
+            "thumbnailSrc": "assets/gzc_jy_Img/AlbumImg/EatTog/Thumbnails/20261206.1.jpg",
+            "alt": "一起吃过的饭 · 2026.12.06（1）",
+            "date": "2026-12-06",
             "albumIds": [
                 "eat-together"
             ]
