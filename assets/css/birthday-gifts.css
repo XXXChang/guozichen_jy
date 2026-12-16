@@ -220,18 +220,6 @@
         inset 0 0 0 7px #e2c68e;
     isolation: isolate;
 }
-.gift-wheel-stage::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: -12%;
-    border-radius: 50%;
-    background: repeating-conic-gradient(from 8deg, #ebc76c44 0deg 4deg, transparent 4deg 18deg);
-    opacity: 0;
-    mask-image: radial-gradient(circle, transparent 53%, #000 65%, transparent 72%);
-    -webkit-mask-image: radial-gradient(circle, transparent 53%, #000 65%, transparent 72%);
-    pointer-events: none;
-}
 .gift-wheel { display: block; width: 100%; height: 100%; transform: rotate(0deg); }
 .gift-paper.is-drawing .gift-wheel { will-change: transform; }
 .gift-sector-shape { stroke: #fff8ec; stroke-width: 2; transition: fill .25s; }
@@ -290,31 +278,46 @@
     font-size: clamp(25px, 7vw, 36px);
     pointer-events: none;
 }
-.gift-jackpot {
-    position: absolute;
-    z-index: 5;
-    top: 50%;
-    left: 50%;
-    display: grid;
-    justify-items: center;
-    gap: 7px;
-    width: 82%;
-    padding: 15px 8px;
-    border: 1px solid #d5ad57;
-    border-radius: 18px;
-    background: linear-gradient(125deg, #fff6d6, #fffdf3 48%, #ffe8a2);
-    box-shadow: 0 12px 30px #9b6d3050, 0 0 0 4px #fff7de99;
-    color: #93651e;
-    transform: translate(-50%, -50%) rotate(-4deg);
-    pointer-events: none;
+.gift-result-slot { display: grid; align-content: center; flex: none; min-height: 46px; padding: 4px 0; }
+.gift-result { margin: 0; }
+.gift-result h3 { margin: 0; color: var(--berry); font-size: 22px; line-height: 1.4; letter-spacing: 2px; }
+.gift-paper.has-jackpot .gift-result-slot {
+    display: block;
+    width: min(100%, 370px);
+    width: min(100%, 370px, max(190px, calc(100dvh - 250px)));
+    margin: 12px auto 10px;
+    padding: 0;
+    container-type: inline-size;
 }
-.gift-jackpot span { color: #c28d31; font-size: 20px; letter-spacing: 12px; padding-left: 12px; }
-.gift-jackpot strong { font-family: "Songti SC", "SimSun", serif; font-size: clamp(19px, 5.5vw, 27px); letter-spacing: 2px; }
-.gift-paper.has-jackpot .gift-sector.is-retry { opacity: .45; }
-.gift-paper.has-jackpot .gift-wheel-stage { box-shadow: 0 0 0 5px #f7e1a766, 0 0 40px #e6ba5844; }
-.gift-paper.has-jackpot .gift-wheel-stage::before { opacity: 1; }
-.gift-paper.is-jackpot-reveal .gift-wheel-stage::before { animation: wheelBurst 2s ease-out both; }
-.gift-paper.is-jackpot-reveal .gift-jackpot { animation: jackpotPop .7s cubic-bezier(.16,1,.3,1) both; }
+.gift-paper.has-jackpot .gift-result {
+    position: relative;
+    aspect-ratio: 1;
+}
+.gift-jackpot svg {
+    display: block;
+    width: 100%;
+    filter: drop-shadow(0 9px 7px rgba(74, 60, 43, .16));
+}
+/* 铭牌中心位于礼盒 360 × 360 画布的 (180, 248)。 */
+.gift-paper.has-jackpot .gift-result h3 {
+    position: absolute;
+    top: 68.89%;
+    width: 100%;
+    transform: translateY(-50%);
+    color: #8F2946;
+    font-family: "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+    font-size: 16px;
+    font-size: 7.6cqi;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0;
+    white-space: nowrap;
+}
+.gift-paper.is-jackpot-reveal .gift-result {
+    animation: giftBoxPop .85s cubic-bezier(.2,.8,.3,1) both;
+}
+.gift-paper.has-jackpot .box-glint { animation: giftTwinkle 2.4s ease-in-out infinite; }
+.gift-paper.has-jackpot .box-glint:nth-child(even) { animation-delay: -1.2s; }
 .gift-paper.is-jackpot-reveal::after {
     content: "";
     position: absolute;
@@ -325,20 +328,16 @@
     pointer-events: none;
     animation: giftSurpriseGlow 1.6s ease both;
 }
-@keyframes wheelBurst {
-    from { opacity: 0; transform: scale(.65) rotate(-20deg); }
-    28% { opacity: 1; }
-    to { opacity: 1; transform: scale(1) rotate(20deg); }
+@keyframes giftTwinkle {
+    0%, 100% { opacity: .3; }
+    50% { opacity: 1; }
 }
-@keyframes jackpotPop {
-    from { opacity: 0; transform: translate(-50%, -50%) scale(.45) rotate(10deg); }
-    60% { opacity: 1; transform: translate(-50%, -50%) scale(1.08) rotate(-6deg); }
-    to { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(-4deg); }
+@keyframes giftBoxPop {
+    from { opacity: 0; transform: scale(.45) rotate(-9deg); }
+    52% { opacity: 1; transform: translateY(-3%) scale(1.05) rotate(3deg); }
+    75% { transform: scale(.98) rotate(-1deg); }
+    to { opacity: 1; transform: none; }
 }
-.gift-result-slot { display: grid; align-content: center; flex: none; min-height: 46px; padding: 4px 0; }
-.gift-result { margin: 0; }
-.gift-result h3 { margin: 0; color: var(--berry); font-size: 22px; line-height: 1.4; letter-spacing: 2px; }
-.gift-paper.has-jackpot .gift-result h3 { color: #966a25; }
 @keyframes giftSurpriseGlow {
     0%, 100% { opacity: 0; }
     35% { opacity: 1; box-shadow: inset 0 0 28px rgba(232, 188, 89, .25); }
@@ -415,13 +414,10 @@
     .gift-kicker { display: none; }
     .gift-title { font-size: 23px; }
     .gift-result-slot { min-height: 38px; }
-    .gift-jackpot { padding: 10px 5px; }
-    .gift-jackpot strong { font-size: 18px; letter-spacing: 0; }
-    .gift-jackpot span { font-size: 14px; }
     .gift-test-controls { margin-top: 4px; padding-top: 3px; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .gift-trigger, .gift-paper, .gift-paper.is-jackpot-reveal .gift-wheel-stage::before,
-    .gift-paper.is-jackpot-reveal .gift-jackpot, .gift-paper.is-jackpot-reveal::after { animation: none; }
+    .gift-trigger, .gift-paper, .gift-paper.has-jackpot .box-glint,
+    .gift-paper.is-jackpot-reveal .gift-result, .gift-paper.is-jackpot-reveal::after { animation: none; }
     .gift-box-lid, .gift-sector, .gift-sector-shape, .gift-draw, .gift-trigger { transition: none; }
 }

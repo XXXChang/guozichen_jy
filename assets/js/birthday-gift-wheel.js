@@ -13,8 +13,9 @@
     function create(options) {
         const {
             game, paper, dialog, wheel, sectors, pool, drawButton, result, resultName,
-            status, count, trigger, jackpot, center, reduced, closeDialog, celebrate
+            status, count, trigger, jackpot, title, reduced, closeDialog, celebrate
         } = options;
+        const wheelTitle = title.textContent;
         const cards = new Map();
         let state = game.read();
         let drawing = false;
@@ -85,28 +86,26 @@
 
         function render(animate = false) {
             const prize = state.lastPrize;
-            const all = state.surpriseUnlocked;
+            const showBox = state.surpriseUnlocked;
             paper.classList.remove('is-jackpot-reveal');
-            paper.classList.toggle('has-jackpot', all);
-            if (animate && all && !reduced) paper.classList.add('is-jackpot-reveal');
-            jackpot.hidden = !all;
-            center.textContent = all ? '∞' : '♥';
+            paper.classList.toggle('has-jackpot', showBox);
+            if (animate && showBox && !reduced) paper.classList.add('is-jackpot-reveal');
+            pool.hidden = showBox;
+            jackpot.hidden = !showBox;
+            title.textContent = showBox ? '姐姐，生日快乐！' : wheelTitle;
             result.hidden = !prize;
             resultName.textContent = prize?.name || '';
             updateCount();
             drawButton.disabled = !game.prizes.length;
             drawButton.textContent = state.remaining === 0
-                ? '收好全部惊喜' : (prize ? '再转一次' : '转动生日好运');
+                ? '收下礼盒' : (prize ? '再转一次' : '转动生日好运');
             trigger.setAttribute('aria-label', prize
                 ? (prize.isRetry ? '继续抽取生日礼物' : '查看抽中的生日礼物')
                 : '抽取生日礼物');
             cards.forEach((card, id) => {
-                const selected = all
-                    ? !game.prizes.find(item => item.id === id).isRetry
-                    : prize?.id === id;
-                card.classList.toggle('is-winner', selected);
+                card.classList.toggle('is-winner', prize?.id === id);
             });
-            status.textContent = all ? '礼物1—6，全部送给你。'
+            status.textContent = showBox ? ''
                 : (prize ? '再转一次，好运就在下一圈。' : '三次机会，转一份生日好运。');
             if (!state.saved && prize) status.textContent += ' 本次打开期间会保留进度。';
         }
@@ -119,8 +118,8 @@
             pool.setAttribute('aria-busy', 'false');
             render(celebration && !dialog.hidden);
             if (celebration && !dialog.hidden) {
-                const rect = (state.surpriseUnlocked ? jackpot : result).getBoundingClientRect();
-                celebrate(rect.left + rect.width / 2, rect.top + rect.height / 2,
+                const rect = result.getBoundingClientRect();
+                celebrate(rect.left + rect.width / 2, rect.top + rect.height * (state.surpriseUnlocked ? .3 : .5),
                     reduced ? 5 : (state.surpriseUnlocked ? 48 : 12));
             }
         }
@@ -137,8 +136,6 @@
             const activeRound = ++round;
             updateCount();
             result.hidden = true;
-            jackpot.hidden = true;
-            paper.classList.remove('has-jackpot', 'is-jackpot-reveal');
             cards.forEach(card => card.classList.remove('is-winner'));
             paper.classList.add('is-drawing');
             pool.setAttribute('aria-busy', 'true');

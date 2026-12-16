@@ -34,11 +34,12 @@ check('nine wheel sectors repeat two gifts followed by a retry', () => {
     assert.deepEqual(config.prizes.filter(prize => !prize.isRetry).map(prize => prize.name),
         Array.from({ length: 6 }, (_, index) => `礼物${index + 1}`));
     assert.equal(new Set(config.prizes.map(prize => prize.id)).size, 9);
-    assert.equal(config.surprisePrize.name, '以上全部选项');
+    assert.equal(config.surprisePrize.name, '超级神秘大箱子');
+    assert.equal(config.surprisePrize.id, 'gift-mystery-box');
     assert.ok(!config.prizes.some(prize => prize.id === config.surprisePrize.id));
 });
 
-check('first two draws always return retry; third returns all gifts', () => {
+check('first two draws always return retry; third returns the mystery box', () => {
     const game = create(config, memoryStorage());
     assert.equal(game.read().surpriseUnlocked, false);
     assert.ok(game.draw().prize.isRetry);
@@ -46,7 +47,7 @@ check('first two draws always return retry; third returns all gifts', () => {
     assert.ok(second.prize.isRetry);
     assert.equal(second.surpriseUnlocked, false);
     const third = game.draw();
-    assert.equal(third.prize.id, 'gift-all');
+    assert.equal(third.prize.id, config.surprisePrize.id);
     assert.equal(third.drawNumber, 3);
     assert.equal(third.isSurprise, true);
     assert.equal(third.surpriseUnlocked, true);
@@ -65,8 +66,28 @@ check('refreshing after each draw preserves the count and results', () => {
     assert.equal(third.read().history.length, 2);
     third.draw();
     const done = create(config, storage).read();
-    assert.equal(done.lastPrize.id, 'gift-all');
+    assert.equal(done.lastPrize.id, config.surprisePrize.id);
     assert.equal(done.remaining, 0);
+});
+
+check('the previous wheel keeps its draw count and converts a completed prize to the box', () => {
+    const oldConfig = { ...config, surprisePrize: { id: 'gift-all', name: '以上全部选项' } };
+    for (let draws = 1; draws <= 3; draws++) {
+        const storage = memoryStorage();
+        const oldGame = create(oldConfig, storage);
+        for (let i = 0; i < draws; i++) oldGame.draw();
+        const game = create(config, storage);
+        const restored = game.read();
+        assert.equal(restored.remaining, 3 - draws);
+        assert.equal(restored.surpriseUnlocked, draws === 3);
+        if (draws === 3) {
+            assert.equal(restored.lastPrize.name, '超级神秘大箱子');
+            assert.equal(game.draw().added, false);
+        } else {
+            assert.equal(restored.lastPrize.id, oldGame.read().lastPrize.id);
+            assert.equal(game.draw().drawNumber, draws + 1);
+        }
+    }
 });
 
 check('a previous single-draw record is retained as the first draw', () => {
@@ -79,7 +100,7 @@ check('a previous single-draw record is retained as the first draw', () => {
     assert.equal(game.read().history.length, 1);
     assert.equal(game.read().lastPrize.id, retryId);
     assert.equal(game.draw().drawNumber, 2);
-    assert.equal(game.draw().prize.id, 'gift-all');
+    assert.equal(game.draw().prize.id, config.surprisePrize.id);
 });
 
 check('an interrupted animation already has a saved result', () => {
@@ -88,7 +109,7 @@ check('an interrupted animation already has a saved result', () => {
     create(config, storage).draw();
     create(config, storage).draw();
     const restored = create(config, storage);
-    assert.equal(restored.read().lastPrize.id, 'gift-all');
+    assert.equal(restored.read().lastPrize.id, config.surprisePrize.id);
     assert.equal(restored.draw().added, false);
 });
 
@@ -98,7 +119,7 @@ check('multiple open pages read the latest count before drawing', () => {
     const second = create(config, storage);
     first.draw();
     assert.equal(second.draw().drawNumber, 2);
-    assert.equal(first.draw().prize.id, 'gift-all');
+    assert.equal(first.draw().prize.id, config.surprisePrize.id);
 });
 
 check('blocked browser storage keeps all three draws in memory', () => {
@@ -110,7 +131,7 @@ check('blocked browser storage keeps all three draws in memory', () => {
     game.draw();
     game.draw();
     const third = game.draw();
-    assert.equal(third.prize.id, 'gift-all');
+    assert.equal(third.prize.id, config.surprisePrize.id);
     assert.equal(third.history.length, 3);
     assert.equal(third.saved, false);
 });
@@ -121,7 +142,7 @@ check('failed writes do not roll progress back to an older saved result', () => 
     storage.setItem = () => { throw new Error('Storage full'); };
     const game = create(config, storage);
     assert.equal(game.draw().drawNumber, 2);
-    assert.equal(game.draw().prize.id, 'gift-all');
+    assert.equal(game.draw().prize.id, config.surprisePrize.id);
     assert.equal(game.read().history.length, 3);
 });
 
@@ -132,7 +153,7 @@ check('corrupt or invalid saved progress is ignored', () => {
     const valid = memoryStorage();
     create(config, valid).draw();
     const record = JSON.parse(valid.getItem(key));
-    record.history = ['gift-all'];
+    record.history = [config.surprisePrize.id];
     valid.setItem(key, JSON.stringify(record));
     assert.equal(create(config, valid).read().history.length, 0);
     record.history = ['gift-01'];
@@ -160,7 +181,7 @@ check('reset clears all three draws and permits repeating the surprise', () => {
         assert.equal(create(config, storage).read().remaining, 3);
         assert.ok(game.draw().prize.isRetry);
         assert.ok(game.draw().prize.isRetry);
-        assert.equal(game.draw().prize.id, 'gift-all');
+        assert.equal(game.draw().prize.id, config.surprisePrize.id);
     }
 });
 
@@ -188,7 +209,7 @@ check('reset still works if saved storage becomes unwritable', () => {
     assert.equal(game.read().history.length, 0);
     assert.equal(game.draw().drawNumber, 1);
     assert.equal(game.draw().drawNumber, 2);
-    assert.equal(game.draw().prize.id, 'gift-all');
+    assert.equal(game.draw().prize.id, config.surprisePrize.id);
 });
 
 // 运行实际转盘控制器，用虚拟时钟检查揭晓时机和复开、重置等交互。
@@ -232,7 +253,8 @@ function animationHarness(reduced = false) {
     const game = create(config, memoryStorage());
     const ui = {};
     for (const name of ['paper', 'dialog', 'wheel', 'sectors', 'pool', 'drawButton', 'result',
-        'resultName', 'status', 'count', 'trigger', 'jackpot', 'center']) ui[name] = testElement();
+        'resultName', 'status', 'count', 'trigger', 'jackpot', 'title']) ui[name] = testElement();
+    ui.title.textContent = '转一份生日好运';
     const content = testElement();
     content.classList.add('gift-content');
     ui.paper.append(content);
@@ -263,7 +285,7 @@ function animationHarness(reduced = false) {
 }
 
 for (const reduced of [false, true]) {
-    check(`8s spins and 10s surprise keep all six gifts hidden until reveal (reduced motion: ${reduced})`, () => {
+    check(`8s spins then a 10s spin reveal only the mystery box (reduced motion: ${reduced})`, () => {
         const { ui, game, controller, tick, timers } = animationHarness(reduced);
         assert.equal(ui.sectors.children.length, 9);
         assert.equal(ui.pool.children[0].children.length, 9);
@@ -277,6 +299,7 @@ for (const reduced of [false, true]) {
             assert.ok(ui.paper.classList.contains('is-drawing'));
             assert.equal(ui.drawButton.disabled, true);
             assert.equal(ui.jackpot.hidden, true);
+            assert.equal(ui.pool.hidden, false);
             tick((draw + 1) * 8000);
             assert.equal(ui.paper.classList.contains('is-drawing'), false);
             assert.equal(ui.drawButton.disabled, false);
@@ -292,21 +315,35 @@ for (const reduced of [false, true]) {
         tick(25999);
         controller.sync();
         assert.equal(ui.jackpot.hidden, true);
+        assert.equal(ui.pool.hidden, false);
         assert.equal(ui.result.hidden, true);
         assert.ok(ui.paper.classList.contains('is-drawing'));
         tick(26000);
-        assert.equal(ui.resultName.textContent, '以上全部选项');
+        assert.equal(ui.resultName.textContent, '超级神秘大箱子');
+        assert.equal(ui.result.hidden, false);
         assert.equal(ui.jackpot.hidden, false);
+        assert.equal(ui.pool.hidden, true);
+        assert.equal(ui.drawButton.textContent, '收下礼盒');
+        assert.equal(ui.status.textContent, '');
         assert.ok(ui.paper.classList.contains('has-jackpot'));
         assert.equal(ui.paper.classList.contains('is-jackpot-reveal'), !reduced);
         const winners = ui.sectors.children.filter(card => card.classList.contains('is-winner'));
-        assert.equal(winners.length, 6);
-        assert.ok(winners.every(card => !card.classList.contains('is-retry')));
+        assert.equal(winners.length, 0);
         assert.equal(ui.sectors.children.length, 9, 'Surprise must not add a tenth sector');
         assert.equal(timers.size, 0);
         controller.draw();
         assert.equal(game.read().history.length, 3);
         assert.equal(ui.dialog.hidden, true);
+        controller.sync();
+        assert.equal(ui.jackpot.hidden, false);
+        assert.equal(ui.pool.hidden, true);
+        assert.equal(ui.paper.classList.contains('is-jackpot-reveal'), false);
+        controller.reset();
+        assert.equal(ui.title.textContent, '转一份生日好运');
+        assert.equal(ui.pool.hidden, false);
+        assert.equal(ui.jackpot.hidden, true);
+        assert.equal(ui.result.hidden, true);
+        assert.equal(ui.resultName.textContent, '');
     });
 }
 

@@ -12,6 +12,6 @@ window.BIRTHDAY_GIFTS = {
         { id: 'gift-06', name: '礼物6' },
         { id: 'try-again-03', name: '下次好运~', isRetry: true }
     ],
-    // 第三次抽取过程中才出现，不提前放进普通奖池。
-    surprisePrize: { id: 'gift-all', name: '以上全部选项' }
+    // 第三次转动结束后才揭晓，不放进普通奖池。
+    surprisePrize: { id: 'gift-mystery-box', name: '超级神秘大箱子' }
 };

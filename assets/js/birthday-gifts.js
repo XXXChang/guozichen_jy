@@ -5,7 +5,7 @@
     const maxDraws = 3;
 
     function create(config, storage) {
-        const surprisePrize = config.surprisePrize || { id: 'gift-all', name: '以上全部选项' };
+        const surprisePrize = config.surprisePrize || { id: 'gift-mystery-box', name: '超级神秘大箱子' };
         const prizes = config.prizes.filter(prize => prize.id && prize.name && prize.id !== surprisePrize.id);
         const retryPrizes = prizes.filter(prize => prize.isRetry);
         const retryPrize = retryPrizes[0];
@@ -24,13 +24,25 @@
             if (retryPrize && record.signature === legacySignature && record.prizeId === retryPrize.id) {
                 return { history: [record.prizeId], roundId: '' };
             }
-            if (record.signature !== signature || !Array.isArray(record.history) || record.history.length > maxDraws) {
-                return null;
+            if (!Array.isArray(record.history) || record.history.length > maxDraws) return null;
+            let storedPrizeId = surprisePrize.id;
+            if (record.signature !== signature) {
+                // 只迁移旧转盘的惊喜奖，版本、普通奖池和抽取次数仍须一致。
+                let previous;
+                try { previous = JSON.parse(record.signature); } catch { return null; }
+                if (surprisePrize.id !== 'gift-mystery-box' || previous?.[2]?.id !== 'gift-all' ||
+                    record.signature !== JSON.stringify([config.version, prizes, previous[2], maxDraws])) {
+                    return null;
+                }
+                storedPrizeId = previous[2].id;
             }
             const valid = record.history.every((id, index) => index === maxDraws - 1
-                ? id === surprisePrize.id
+                ? id === storedPrizeId
                 : retryIds.has(id));
-            return valid ? { history: record.history.slice(), roundId: record.roundId || '' } : null;
+            if (!valid) return null;
+            const draws = record.history.slice();
+            if (draws.length === maxDraws) draws[maxDraws - 1] = surprisePrize.id;
+            return { history: draws, roundId: record.roundId || '' };
         }
 
         function snapshot() {

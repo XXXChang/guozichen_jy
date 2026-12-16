@@ -721,7 +721,7 @@
             body.candles-out .smoke, body.candles-out .wick-ember { animation: none; }
         }
     </style>
-    <link rel="stylesheet" href="../assets/css/birthday-gifts.css?v=20261207-wheel">
+    <link rel="stylesheet" href="../assets/css/birthday-gifts.css?v=20261216-box">
 </head>
 <body>
     <canvas id="fallingHearts" aria-hidden="true"></canvas>
@@ -922,14 +922,77 @@
                         <circle cx="200" cy="200" r="188" fill="none" stroke="#d3ac60" stroke-width="4" stroke-dasharray="1 32" stroke-linecap="round"/>
                     </svg>
                     <span class="gift-wheel-pointer" aria-hidden="true"></span>
-                    <span id="giftWheelCenter" class="gift-wheel-hub" aria-hidden="true">♥</span>
-                    <div id="giftJackpot" class="gift-jackpot" aria-hidden="true" hidden>
-                        <span>✦ ✦ ✦</span>
-                        <strong>以上全部选项</strong>
-                    </div>
+                    <span class="gift-wheel-hub" aria-hidden="true">♥</span>
                 </section>
-                <div class="gift-result-slot">
+                <div class="gift-result-slot" aria-live="polite" aria-atomic="true">
                     <div id="giftResult" class="gift-result" hidden>
+                        <div id="giftJackpot" class="gift-jackpot" aria-hidden="true" hidden>
+                            <svg viewBox="0 0 360 360" fill="none" focusable="false">
+                                <defs>
+                                    <linearGradient id="box-jade" x2=".85" y2="1">
+                                        <stop stop-color="#94D7C2"/><stop offset=".48" stop-color="#4B9C90"/><stop offset="1" stop-color="#23675F"/>
+                                    </linearGradient>
+                                    <linearGradient id="box-gold" x2=".9" y2=".35">
+                                        <stop stop-color="#B77531"/><stop offset=".24" stop-color="#FFF2B8"/><stop offset=".54" stop-color="#E5AA4B"/>
+                                        <stop offset=".81" stop-color="#FFF4CD"/><stop offset="1" stop-color="#C18338"/>
+                                    </linearGradient>
+                                    <linearGradient id="box-satin">
+                                        <stop stop-color="#922740"/><stop offset=".16" stop-color="#D74C68"/><stop offset=".4" stop-color="#FB8996"/>
+                                        <stop offset=".67" stop-color="#DE526D"/><stop offset="1" stop-color="#941F43"/>
+                                    </linearGradient>
+                                    <linearGradient id="box-loop" x1=".28" y1="0" x2=".7" y2=".95">
+                                        <stop stop-color="#FFA8A8"/><stop offset=".35" stop-color="#E55E76"/><stop offset=".72" stop-color="#BD3155"/><stop offset="1" stop-color="#791938"/>
+                                    </linearGradient>
+                                    <linearGradient id="box-fold" x2="0" y2="1">
+                                        <stop stop-color="#731633"/><stop offset="1" stop-color="#D64662"/>
+                                    </linearGradient>
+                                    <pattern id="box-print" width="34" height="34" patternUnits="userSpaceOnUse">
+                                        <path d="M0 17 17 0 34 17 17 34Z" stroke="#F0FFDF" stroke-opacity=".2"/>
+                                        <path d="m17 13 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#FFF2BB" opacity=".8"/>
+                                    </pattern>
+                                    <path id="box-star" d="M0-15Q1-2 11 0Q1 2 0 15Q-1 2-11 0Q-1-2 0-15Z"/>
+                                    <g id="box-bow-half" stroke-linejoin="round">
+                                        <path d="M180 98C133 98 107 115 74 161L102 157 113 180C124 145 148 117 184 112Z" fill="url(#box-loop)" stroke="#AC3950" stroke-width="2"/>
+                                        <path d="M79 158Q130 100 168 104M113 173Q132 127 164 115" stroke="#F9C880" stroke-width="2"/>
+                                        <path d="M180 100C148 52 113 18 85 31C63 41 50 89 73 108C93 125 145 102 180 112Z" fill="url(#box-loop)" stroke="#AB334F" stroke-width="2.5"/>
+                                        <path d="M176 106C139 97 109 54 81 75C58 96 84 117 115 112L176 109Z" fill="url(#box-fold)" stroke="#F77E89" stroke-width="2"/>
+                                        <path d="M76 53C100 6 147 64 171 94M76 103C99 124 135 99 168 109" stroke="#FFDF9B" stroke-width="2.5" stroke-linecap="round"/>
+                                        <path d="M83 62Q99 31 143 76Q101 44 83 62Z" fill="#FFD0B6" opacity=".72"/>
+                                    </g>
+                                </defs>
+                                <ellipse cx="180" cy="331" rx="136" ry="12" fill="#673B39" opacity=".14"/>
+                                <rect x="42" y="145" width="276" height="183" rx="14" fill="url(#box-jade)" stroke="#22685E" stroke-width="3"/>
+                                <rect x="44" y="164" width="272" height="161" rx="12" fill="url(#box-print)"/>
+                                <path d="M49 177V310Q49 321 60 321H300Q311 321 311 310V177" stroke="url(#box-gold)" stroke-width="3"/>
+                                <path d="M149 162H211V328H149Z" fill="url(#box-satin)"/>
+                                <path d="M154 171V328M206 171V328" stroke="#FFDB94" stroke-width="2"/>
+                                <path d="M43 165H317V186Q180 177 43 186Z" fill="#193E39" opacity=".27"/>
+                                <path d="M30 134 59 108Q63 104 70 104H290Q297 104 301 108L330 134Z" fill="#BFE8D4" stroke="#478D7E" stroke-width="2"/>
+                                <rect x="28" y="128" width="304" height="46" rx="8" fill="url(#box-jade)" stroke="#266C62" stroke-width="3"/>
+                                <path d="M30 136H330M30 166H330" stroke="url(#box-gold)" stroke-width="3"/>
+                                <path d="M146 128 156 104H204L214 128V175H146Z" fill="url(#box-satin)"/>
+                                <path d="M151 174V129L161 105M209 174V129L199 105" stroke="#FFDB94" stroke-width="2"/>
+                                <use href="#box-bow-half"/>
+                                <use href="#box-bow-half" transform="translate(360 0) scale(-1 1)"/>
+                                <path d="M180 132C172 123 151 112 151 96C151 80 170 73 180 86C190 73 209 80 209 96C209 112 188 123 180 132Z" fill="url(#box-gold)" stroke="#A85A2A" stroke-width="2"/>
+                                <path d="M180 121C165 109 154 99 162 90Q171 83 180 96Q189 83 198 90C206 99 195 109 180 121Z" fill="url(#box-loop)"/>
+                                <path d="M166 96Q168 90 173 94" stroke="#FFE3C4" stroke-width="3" stroke-linecap="round"/>
+                                <rect x="59" y="213" width="242" height="80" rx="13" fill="#213E3B" opacity=".24"/>
+                                <rect x="59" y="208" width="242" height="80" rx="13" fill="#FFF9E8" stroke="url(#box-gold)" stroke-width="5"/>
+                                <path d="M77 216H283Q283 225 293 225V271Q283 271 283 280H77Q77 271 67 271V225Q77 225 77 216Z" stroke="#CD974C" stroke-width="1.5"/>
+                                <g fill="#D69A3F">
+                                    <use href="#box-star" transform="translate(180 221) scale(.53)"/>
+                                    <use href="#box-star" transform="translate(180 275) scale(.53)"/>
+                                    <use class="box-glint" href="#box-star" x="34" y="84"/>
+                                    <use class="box-glint" href="#box-star" x="307" y="38"/>
+                                    <use class="box-glint" href="#box-star" x="340" y="215"/>
+                                </g>
+                                <g fill="#FFF1AD">
+                                    <use class="box-glint" href="#box-star" x="64" y="199"/>
+                                    <use class="box-glint" href="#box-star" x="283" y="305"/>
+                                </g>
+                            </svg>
+                        </div>
                         <h3 id="giftResultName"></h3>
                     </div>
                 </div>
@@ -945,9 +1008,9 @@
         </article>
     </div>
 
-    <script src="../assets/data/birthday-gifts.js?v=20261207-wheel"></script>
-    <script src="../assets/js/birthday-gifts.js?v=20261207-wheel"></script>
-    <script src="../assets/js/birthday-gift-wheel.js?v=20261207-wheel"></script>
+    <script src="../assets/data/birthday-gifts.js?v=20261216-box"></script>
+    <script src="../assets/js/birthday-gifts.js?v=20261216-box"></script>
+    <script src="../assets/js/birthday-gift-wheel.js?v=20261216-box"></script>
     <script>
     (function () {
         const canvas = document.getElementById('fallingHearts');
@@ -1051,7 +1114,7 @@
             drawButton: giftDraw, result: giftResult, resultName: giftResultName,
             status: giftStatus, count: giftTestCount, trigger: giftTrigger,
             jackpot: document.getElementById('giftJackpot'),
-            center: document.getElementById('giftWheelCenter'),
+            title: document.getElementById('giftTitle'),
             reduced, closeDialog, celebrate: spawn
         });
 
