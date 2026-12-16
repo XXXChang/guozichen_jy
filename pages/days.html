@@ -3,675 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>纪念日详情</title>
+    <title>纪念日历 | JY &amp; GZC</title>
+    <link rel="stylesheet" href="../assets/css/journal.css">
+    <link rel="stylesheet" href="../assets/css/days.css">
     <script src="../assets/data/memories.js"></script>
     <script src="../assets/data/story.js"></script>
-    <style>
-        body {
-            margin: 0;
-            min-height: 100vh;
-            background: #cfe6f7;       /* 纯淡蓝底板 */
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            padding: 24px 20px 60px;
-            box-sizing: border-box;
-            position: relative;
-        }
-        /* 细密噪点提升质感（移动端优化：去除 mix-blend-mode，避免整层合成） */
-        body::before {
-            content: "";
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
-            background-size: 4px 4px;
-            z-index: 0;
-            opacity: 0.5;
-        }
-
-        /* 背景爱心流光画布 */
-        #flowCanvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        /* 全局点击爱心特效画布 */
-        #heartCanvas {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;   /* 不拦截鼠标事件 */
-            z-index: 9999;
-        }
-
-        /* 日历独占上方一行，时间块在下方 */
-        .main-layout {
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-            width: 100%;
-            max-width: 720px;
-            margin-top: 58px;
-        }
-
-        /* 两个关键时间块 */
-        .container {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 24px;
-            width: 100%;
-        }
-        .card {
-            background: rgba(255, 255, 255, 0.75);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-radius: 24px;
-            padding: 24px 28px;
-            box-shadow: 0 8px 32px rgba(100, 181, 246, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
-            border: 1px solid rgba(100, 181, 246, 0.4);
-            text-align: center;
-            transition: transform 0.3s ease, background 0.3s ease, border-color 0.3s ease;
-            min-width: 0;
-            min-height: 260px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        .card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 16px 48px rgba(100, 181, 246, 0.35);
-        }
-        .card-title {
-            font-size: 16px;
-            color: #1976d2;
-            letter-spacing: 4px;
-            font-weight: 600;
-            margin-bottom: 4px;
-        }
-        .card-date {
-            font-size: 13px;
-            color: #64b5f6;
-            margin-bottom: 8px;
-        }
-        .main-count {
-            font-size: 64px;
-            font-weight: 700;
-            background: linear-gradient(135deg, #1565c0, #1976d2, #42a5f5);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            line-height: 1;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", monospace;
-        }
-        .main-unit {
-            font-size: 18px;
-            color: #64b5f6;
-            margin-top: 8px;
-            letter-spacing: 2px;
-        }
-        .divider {
-            width: 60%;
-            height: 1px;
-            background: linear-gradient(to right, transparent, rgba(100, 181, 246, 0.4), transparent);
-            margin: 16px auto;
-            flex-shrink: 0;
-            align-self: center;
-        }
-        .next-section { text-align: left; margin-top: 4px; flex-shrink: 0; }
-        .next-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 8px 0;
-            font-size: 14px;
-        }
-        .next-label { color: #1976d2; font-weight: 500; }
-        .next-value {
-            background: linear-gradient(135deg, #1565c0, #1976d2, #42a5f5);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            font-weight: 700;
-            font-size: 18px;
-        }
-        .next-date { color: #90caf9; font-size: 12px; margin-left: 8px; }
-
-        /* 日历 */
-        .calendar {
-            background: rgba(255, 255, 255, 0.6);
-            border: 1.5px solid rgba(100, 181, 246, 0.5);
-            backdrop-filter: blur(24px) saturate(180%);
-            -webkit-backdrop-filter: blur(24px) saturate(180%);
-            border-radius: 24px;
-            padding: 24px;
-            box-shadow:
-                0 10px 40px rgba(100, 181, 246, 0.3),
-                inset 0 1px 0 rgba(255, 255, 255, 0.65);
-            width: 100%;
-            box-sizing: border-box;
-            transition: transform 0.5s cubic-bezier(.2,.8,.2,1), box-shadow 0.5s ease;
-        }
-        .calendar:hover {
-            transform: translateY(-3px);
-            box-shadow:
-                0 16px 50px rgba(100, 181, 246, 0.4),
-                inset 0 1px 0 rgba(255, 255, 255, 0.7);
-        }
-        .cal-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 24px;
-        }
-        .cal-title {
-            font-size: 22px;
-            font-weight: 700;
-            background: linear-gradient(135deg, #1565c0, #1976d2, #42a5f5);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        .cal-nav {
-            display: flex;
-            gap: 8px;
-        }
-        .cal-nav button {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            border: 1px solid rgba(100, 181, 246, 0.4);
-            background: rgba(255, 255, 255, 0.6);
-            color: #1976d2;
-            font-size: 18px;
-            cursor: pointer;
-            transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .cal-nav button:hover:not(:disabled) {
-            background: #1976d2;
-            color: white;
-            transform: scale(1.05);
-        }
-        .cal-nav button:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-            background: #cfd8dc;
-        }
-
-        /* 早于最小月份的空状态 */
-        .cal-empty-state {
-            grid-column: 1 / -1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 60px 20px;
-            background: linear-gradient(135deg, rgba(187, 222, 251, 0.3), rgba(144, 202, 249, 0.3));
-            border-radius: 16px;
-            color: #1976d2;
-        }
-        .cal-empty-emoji {
-            font-size: 48px;
-            margin-bottom: 12px;
-        }
-        .cal-empty-text {
-            font-size: 16px;
-            font-weight: 600;
-            color: #1565c0;
-            margin-bottom: 6px;
-        }
-        .cal-empty-sub {
-            font-size: 13px;
-            color: #64b5f6;
-        }
-        .cal-weekdays {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 6px;
-            margin-bottom: 8px;
-        }
-        .cal-weekday {
-            text-align: center;
-            font-size: 12px;
-            color: #64b5f6;
-            font-weight: 600;
-            letter-spacing: 1px;
-            padding: 6px 0;
-        }
-        .cal-grid {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            grid-template-rows: repeat(6, 1fr);
-            gap: 6px;
-        }
-        .cal-day {
-            aspect-ratio: 1 / 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            border-radius: 10px;
-            font-size: 13px;
-            line-height: 1;
-            color: #455a64;
-            background: rgba(255, 255, 255, 0.4);
-            cursor: default;
-            position: relative;
-            transition: background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-        }
-        .cal-day.empty {
-            background: transparent;
-        }
-        /* 上/下月日期：灰置，不参与事件高亮 */
-        .cal-day.other-month {
-            background: rgba(255, 255, 255, 0.15);
-            color: #b0bec5;
-            opacity: 0.55;
-        }
-        .cal-day.other-month:hover {
-            transform: none;
-        }
-        .cal-day.today {
-            background: #1976d2;
-            color: white;
-            font-weight: 700;
-            box-shadow: 0 4px 12px rgba(25, 118, 210, 0.4);
-        }
-
-        /* 5 种事件类型：仅用于格子上小圆点配色；格子背景统一为 has-event 高亮 */
-        .cal-day.type-anniversary .dot { background: #e91e63; }
-        .cal-day.type-festival    .dot { background: #ff9800; }
-        .cal-day.type-together    .dot { background: #1976d2; }
-        .cal-day.type-special     .dot { background: #ff6f00; }
-        .cal-day.type-birthday    .dot { background: #9c27b0; }
-
-        /* 有事件的格子：统一柔和蓝色高亮（不再按类型区分背景） */
-        .cal-day.has-event {
-            background: rgba(187, 222, 251, 0.55);
-            color: #0d47a1;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .cal-day.has-event:hover {
-            box-shadow: 0 4px 12px rgba(100, 181, 246, 0.4);
-        }
-        .cal-day.has-event:focus-visible {
-            outline: 2px solid #0d47a1;
-            outline-offset: 2px;
-        }
-        .cal-day.has-event.range-middle {
-            background: rgba(187, 222, 251, 0.4);
-        }
-        .cal-day .dots {
-            display: flex;
-            flex-direction: row;
-            gap: 3px;
-            margin-top: 4px;
-            justify-content: center;
-        }
-        .cal-day .dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: #1976d2;
-        }
-        .cal-day .dot.type-anniversary { background: #e91e63; }
-        .cal-day .dot.type-festival    { background: #ff9800; }
-        .cal-day .dot.type-together    { background: #1976d2; }
-        .cal-day .dot.type-special       { background: #ff6f00; }
-        .cal-day .dot.type-birthday    { background: #9c27b0; }
-        .cal-day.today .dot { background: white; }
-
-        /* 没有事件时也要保留高度（占位） */
-        .cal-day .dots.placeholder { visibility: hidden; }
-        /* 事件计数总览（默认折叠：汇总行 + 展开按钮） */
-        .events-summary {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 6px;
-            margin-top: 4px;
-        }
-        .events-summary .sum-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            display: inline-block;
-        }
-        .events-summary .sum-dot.type-anniversary { background: #e91e63; }
-        .events-summary .sum-dot.type-festival    { background: #ff9800; }
-        .events-summary .sum-dot.type-together    { background: #1976d2; }
-        .events-summary .sum-dot.type-special     { background: #ff6f00; }
-        .events-summary .sum-dot.type-birthday    { background: #9c27b0; }
-        .events-summary .sum-count {
-            font-size: 13px;
-            color: #455a64;
-            margin-left: 6px;
-        }
-        .events-summary .sum-count b {
-            color: #1976d2;
-            font-size: 16px;
-            margin: 0 2px;
-        }
-        .events-toggle {
-            margin-left: auto;
-            background: rgba(187, 222, 251, 0.35);
-            border: 1px solid rgba(25, 118, 210, 0.25);
-            color: #1976d2;
-            font-size: 12px;
-            padding: 3px 10px;
-            border-radius: 12px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            transition: background 0.15s;
-        }
-        .events-toggle:hover {
-            background: rgba(187, 222, 251, 0.6);
-        }
-        .events-toggle .toggle-icon {
-            font-size: 10px;
-            line-height: 1;
-        }
-        .events-toggle[aria-expanded="true"] .toggle-icon {
-            transform: rotate(180deg);
-            display: inline-block;
-        }
-        .events-empty {
-            color: #90caf9;
-            font-size: 13px;
-        }
-        /* ============== 事件详情 Modal ============== */
-        .events-modal {
-            position: fixed;
-            inset: 0;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            transition: opacity 0.18s ease;
-        }
-        .events-modal.show { opacity: 1; }
-        .events-modal-mask {
-            position: absolute;
-            inset: 0;
-            background: rgba(13, 71, 161, 0.32);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
-        }
-        .events-modal-card {
-            position: relative;
-            width: min(520px, calc(100vw - 32px));
-            max-height: calc(100vh - 64px);
-            background: #ffffff;
-            border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(13, 71, 161, 0.25);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            transform: scale(0.96) translateY(8px);
-            transition: transform 0.18s ease;
-        }
-        .events-modal.show .events-modal-card {
-            transform: scale(1) translateY(0);
-        }
-        .events-modal-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 16px 20px;
-            border-bottom: 1px solid rgba(25, 118, 210, 0.1);
-            background: linear-gradient(135deg, #e3f2fd, #ffffff);
-        }
-        .events-modal-title {
-            font-size: 16px;
-            font-weight: 600;
-            color: #0d47a1;
-        }
-        .events-modal-close {
-            background: transparent;
-            border: none;
-            color: #607d8b;
-            font-size: 18px;
-            cursor: pointer;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: background 0.15s, color 0.15s;
-        }
-        .events-modal-close:hover {
-            background: rgba(25, 118, 210, 0.1);
-            color: #0d47a1;
-        }
-        .events-modal-body {
-            padding: 12px 16px 16px;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-        .modal-event-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 10px;
-            border-radius: 10px;
-            background: rgba(187, 222, 251, 0.18);
-            font-size: 13px;
-            color: #37474f;
-            transition: background 0.12s;
-        }
-        .modal-event-row:hover {
-            background: rgba(187, 222, 251, 0.4);
-        }
-        .modal-event-row .sum-dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-        .modal-event-row .sum-dot.type-anniversary { background: #e91e63; }
-        .modal-event-row .sum-dot.type-festival    { background: #ff9800; }
-        .modal-event-row .sum-dot.type-together    { background: #1976d2; }
-        .modal-event-row .sum-dot.type-special     { background: #ff6f00; }
-        .modal-event-row .sum-dot.type-birthday    { background: #9c27b0; }
-        .modal-event-row .event-date {
-            color: #1976d2;
-            font-weight: 500;
-            font-size: 12px;
-            white-space: nowrap;
-        }
-        .modal-event-row .event-tag {
-            background: rgba(25, 118, 210, 0.12);
-            color: #1976d2;
-            font-size: 11px;
-            padding: 2px 8px;
-            border-radius: 4px;
-            white-space: nowrap;
-        }
-        .modal-event-row .event-name {
-            color: #263238;
-            flex: 1;
-            font-weight: 500;
-        }
-        .event-actions {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            margin-left: auto;
-        }
-        .event-link {
-            padding: 5px 8px;
-            border: 1px solid rgba(25, 118, 210, 0.24);
-            border-radius: 5px;
-            background: rgba(255, 255, 255, 0.72);
-            color: #1565c0;
-            font-size: 11px;
-            font-weight: 600;
-            text-decoration: none;
-            white-space: nowrap;
-        }
-        .event-link:hover {
-            background: #1976d2;
-            color: #fff;
-        }
-
-        /* 事件列表 */
-        .legend {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 14px;
-            margin-top: 16px;
-            padding: 10px 14px;
-            background: rgba(255, 255, 255, 0.5);
-            border-radius: 12px;
-            font-size: 12px;
-            color: #455a64;
-        }
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .legend-dot {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-        }
-        .legend-dot.type-anniversary { background: linear-gradient(135deg, #ec407a, #f06292); }
-        .legend-dot.type-festival    { background: linear-gradient(135deg, #fb8c00, #ffa726); }
-        .legend-dot.type-together    { background: linear-gradient(135deg, #1976d2, #42a5f5); }
-        .legend-dot.type-special       { background: linear-gradient(135deg, #ffb300, #ff6f00); }
-        .legend-dot.type-birthday    { background: linear-gradient(135deg, #8e24aa, #ba68c8); }
-
-        .events {
-            margin-top: 24px;
-            padding-top: 24px;
-            border-top: 1px solid rgba(100, 181, 246, 0.2);
-        }
-        .events-title {
-            font-size: 14px;
-            color: #1976d2;
-            font-weight: 600;
-            letter-spacing: 2px;
-            margin-bottom: 12px;
-        }
-
-        .back {
-            position: fixed;
-            top: 24px;
-            left: 24px;
-            text-decoration: none;
-            color: #0d47a1;
-            font-size: 16px;
-            padding: 10px 18px;
-            background:
-                linear-gradient(135deg, rgba(255,255,255,0.7), rgba(187,222,251,0.4)) padding-box,
-                linear-gradient(135deg, rgba(100,181,246,0.6), rgba(25,118,210,0.4)) border-box;
-            border-radius: 14px;
-            border: 1.5px solid transparent;
-            backdrop-filter: blur(16px) saturate(180%);
-            -webkit-backdrop-filter: blur(16px) saturate(180%);
-            box-shadow: 0 4px 18px rgba(100, 181, 246, 0.25), inset 0 1px 0 rgba(255,255,255,0.6);
-            transition: transform 0.4s cubic-bezier(.2,.8,.2,1), box-shadow 0.4s ease;
-            z-index: 100;
-        }
-        .back:hover {
-            transform: translateY(-3px) translateX(-2px);
-            box-shadow: 0 8px 24px rgba(100, 181, 246, 0.4), inset 0 1px 0 rgba(255,255,255,0.7);
-            color: #0d47a1;
-        }
-
-        /* 手机端：日历占满可用宽度，两个时间块纵向排列 */
-        @media (max-width: 768px) {
-            body { padding: 16px 12px 48px; }
-            /* 关闭背景模糊（性能降级） */
-            .card,
-            .calendar,
-            .back {
-                backdrop-filter: none;
-                -webkit-backdrop-filter: none;
-            }
-            .main-layout {
-                gap: 16px;
-                margin-top: 44px;
-            }
-            .calendar {
-                width: 100%;
-                padding: 14px;
-            }
-            .cal-header { margin-bottom: 18px; }
-            .cal-title { font-size: 18px; }
-            .cal-weekdays, .cal-grid { gap: 4px; }
-            .cal-day { min-width: 0; border-radius: 8px; font-size: 12px; }
-            .legend { gap: 8px; margin-top: 14px; padding: 8px; }
-            .events { margin-top: 18px; padding-top: 18px; }
-            .container {
-                grid-template-columns: 1fr;
-                gap: 14px;
-            }
-            .card {
-                min-height: 0;
-                padding: 20px;
-            }
-            .card-title { font-size: 14px; letter-spacing: 2px; }
-            .card-date  { font-size: 12px; }
-            .main-count { font-size: 48px; }
-            .modal-event-row { flex-wrap: wrap; }
-            .modal-event-row .event-name { flex-basis: 100%; }
-
-            .back {
-                top: 12px;
-                left: 12px;
-                font-size: 12px;
-                padding: 6px 12px;
-                border-radius: 10px;
-            }
-        }
-
-        /* 减少动效：用户系统设置"减少动效"时禁用动画 */
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: 0.01ms !important;
-                transition-duration: 0.01ms !important;
-            }
-        }
-    </style>
 </head>
-<body>
-    <a href="../index.html" class="back">← 返回</a>
-
-    <!-- 全局点击爱心特效画布 -->
-    <canvas id="heartCanvas"></canvas>
-    <!-- 背景爱心流光画布 -->
-    <canvas id="flowCanvas"></canvas>
-
-    <div class="main-layout">
-        <!-- 日历独占上方 -->
-        <div class="calendar">
+<body data-page="days">
+    <nav class="page-nav" aria-label="页面导航"></nav>
+    <header class="section-head">
+        <span class="kicker">Our Days</span>
+        <h1>纪念日历</h1>
+    </header>
+    <main class="main-layout">
+        <section class="calendar taped" aria-labelledby="calTitle">
             <div class="cal-header">
-                <div class="cal-title" id="calTitle"></div>
+                <h2 id="calTitle" aria-live="polite"></h2>
                 <div class="cal-nav">
-                    <button id="prevMonth">‹</button>
-                    <button id="nextMonth">›</button>
+                    <button id="prevMonth" class="icon-button" data-icon="ChevronLeft" aria-label="上个月" title="上个月"></button>
+                    <button id="thisMonth">今天</button>
+                    <button id="nextMonth" class="icon-button" data-icon="ChevronRight" aria-label="下个月" title="下个月"></button>
                 </div>
             </div>
             <div class="cal-weekdays">
@@ -693,20 +44,15 @@
                 <div class="legend-item"><span class="legend-dot type-special"></span>特殊事件</div>
             </div>
 
-            <div class="events">
-                <div class="events-title">本月事件</div>
-                <div id="eventList"></div>
-            </div>
-        </div>
+            <div id="eventList"></div>
+        </section>
 
-        <!-- 关键时间块在日历下方 -->
         <div class="container">
             <div class="card">
-                <div class="card-title">在一起</div>
+                <h2><i data-icon="Heart"></i> 在一起</h2>
                 <div class="card-date" id="togetherDate">--</div>
                 <div class="main-count" id="togetherCount">--</div>
                 <div class="main-unit">天</div>
-                <div class="divider"></div>
                 <div class="next-section">
                     <div class="next-item">
                         <span class="next-label">距离 <span id="togetherHundredLabel">100</span> 天</span>
@@ -719,11 +65,10 @@
                 </div>
             </div>
             <div class="card">
-                <div class="card-title">相识</div>
+                <h2><i data-icon="Sparkles"></i> 相识</h2>
                 <div class="card-date" id="meetDate">--</div>
                 <div class="main-count" id="meetCount">--</div>
                 <div class="main-unit">天</div>
-                <div class="divider"></div>
                 <div class="next-section">
                     <div class="next-item">
                         <span class="next-label">距离 <span id="meetHundredLabel">400</span> 天</span>
@@ -736,8 +81,10 @@
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
+    <script src="../assets/js/icons.js"></script>
+    <script src="../assets/js/journal.js"></script>
     <script src="../assets/js/utils.js"></script>
     <script>
         // ============== 纪念日卡片 ==============
@@ -868,36 +215,12 @@
             renderCalendar();
         }
 
-        function isBeforeMin() {
-            return currentYear < MIN_YEAR ||
-                (currentYear === MIN_YEAR && currentMonth < MIN_MONTH);
-        }
-
         function renderCalendar() {
             document.getElementById('calTitle').textContent = `${currentYear} 年 ${currentMonth + 1} 月`;
 
             const grid = document.getElementById('calGrid');
-            const weekdays = document.querySelector('.cal-weekdays');
             const prevBtn = document.getElementById('prevMonth');
-
-            // 禁用/启用上个月按钮
-            prevBtn.disabled = isBeforeMin();
-
-            // 早于最小月份时，不显示星期表头和日期网格
-            if (isBeforeMin()) {
-                weekdays.style.display = 'none';
-                grid.innerHTML = `
-                    <div class="cal-empty-state">
-                        <div class="cal-empty-emoji">📅</div>
-                        <div class="cal-empty-text">从 ${MIN_YEAR} 年 ${MIN_MONTH + 1} 月开始记录</div>
-                        <div class="cal-empty-sub">点击 › 跳到 ${MIN_YEAR} 年 ${MIN_MONTH + 1} 月</div>
-                    </div>
-                `;
-                renderEventList(); // 列表照常（虽然本月应该空）
-                return;
-            } else {
-                weekdays.style.display = '';
-            }
+            prevBtn.disabled = currentYear === MIN_YEAR && currentMonth === MIN_MONTH;
 
             grid.innerHTML = '';
 
@@ -909,8 +232,6 @@
             // 固定 6 行 × 7 列 = 42 格：避免 1 号周六/周日导致某些月份出现第 6 行造成高度跳动
             // 上个月日期（灰色）
             const prevMonthLast = new Date(currentYear, currentMonth, 0);
-            const prevYear = prevMonthLast.getFullYear();
-            const prevMonth = prevMonthLast.getMonth();
             const prevDays = prevMonthLast.getDate();
             for (let i = firstDay - 1; i >= 0; i--) {
                 const day = document.createElement('div');
@@ -931,6 +252,7 @@
 
                 if (isThisMonth && d === today.getDate()) {
                     day.classList.add('today');
+                    day.setAttribute('aria-current', 'date');
                 }
                 if (events[dateStr]) {
                     const dayEvents = events[dateStr];
@@ -979,10 +301,6 @@
                 grid.appendChild(day);
             }
 
-            // 下个月日期（灰色），补满到 35 格
-            const nextMonthDate = new Date(currentYear, currentMonth + 1, 1);
-            const nextYear = nextMonthDate.getFullYear();
-            const nextMonth = nextMonthDate.getMonth();
             let nextD = 1;
             // 固定 6 行（42 格），避免极端月份导致 5/6 行切换引起日历高度变化
             while (grid.children.length < 42) {
@@ -1027,30 +345,13 @@
                 return;
             }
 
-            // 头部（始终显示）：汇总 + 展开/收起按钮
-            // 统计去重后的 type（不同 type 不同颜色各画 1 个点）
-            const seenTypes = new Set();
-            const typeDots = monthEvents.filter(e => {
-                if (seenTypes.has(e.type)) return false;
-                seenTypes.add(e.type);
-                return true;
-            });
-            const dotsHtml = typeDots.map(e =>
-                `<span class="sum-dot type-${e.type}" title="${e.name}"></span>`
-            ).join('');
-
             list.innerHTML = `
-                <div class="events-summary" id="eventsSummary">
-                    ${dotsHtml}
+                <button class="events-summary" id="eventsToggle">
                     <span class="sum-count">本月共 <b>${monthEvents.length}</b> 个事件</span>
-                    <button type="button" class="events-toggle" id="eventsToggle">
-                        <span class="toggle-text">展开</span>
-                        <span class="toggle-icon">▾</span>
-                    </button>
-                </div>
+                    <span class="inline-link">查看全部 ${icon('ArrowRight')}</span>
+                </button>
             `;
 
-            // 绑定"展开"按钮：弹出覆盖式 modal
             document.getElementById('eventsToggle').addEventListener('click', () => {
                 openEventsModal(monthEvents);
             });
@@ -1084,56 +385,36 @@
                     <div class="modal-event-row">
                         <span class="sum-dot type-${e.type}"></span>
                         <span class="event-date">${dateText}</span>
-                        <span class="event-tag">${e.tag}</span>
+                        <span class="event-tag">${e.tag === e.name ? '' : e.tag}</span>
                         <span class="event-name">${e.name}</span>
                         ${renderEventActions(e)}
                     </div>
                 `;
             }).join('');
 
-            const modal = document.createElement('div');
+            const modal = document.createElement('dialog');
             modal.id = 'eventsModal';
-            modal.className = 'events-modal';
+            modal.className = 'events-modal sheet';
+            modal.setAttribute('aria-labelledby', 'modalTitle');
             modal.innerHTML = `
-                <div class="events-modal-mask" data-close="1"></div>
-                <div class="events-modal-card" role="dialog" aria-modal="true">
-                    <div class="events-modal-header">
-                        <div class="events-modal-title">${modalTitle}</div>
-                        <button type="button" class="events-modal-close" data-close="1" aria-label="关闭">✕</button>
-                    </div>
-                    <div class="events-modal-body">
-                        ${detailHtml}
-                    </div>
-                </div>
+                <button class="icon-button" aria-label="关闭" title="关闭">${icon('X')}</button>
+                <h2 id="modalTitle">${modalTitle}</h2>
+                ${detailHtml}
             `;
             document.body.appendChild(modal);
-            document.body.style.overflow = 'hidden';
-
-            // 触发动画
-            requestAnimationFrame(() => modal.classList.add('show'));
-
-            // 关闭逻辑：点遮罩 / 点 ✕ / 按 ESC
-            const close = () => {
-                modal.classList.remove('show');
-                setTimeout(() => {
-                    modal.remove();
-                    document.body.style.overflow = '';
-                }, 180);
-                document.removeEventListener('keydown', onKey);
-            };
-            const onKey = (ev) => { if (ev.key === 'Escape') close(); };
-            modal.addEventListener('click', (ev) => {
-                if (ev.target.dataset.close === '1') close();
+            modal.showModal();
+            modal.querySelector('button').onclick = () => modal.close();
+            modal.addEventListener('close', () => modal.remove());
+            modal.addEventListener('click', e => {
+                const r = modal.getBoundingClientRect();
+                if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) modal.close();
             });
-            document.addEventListener('keydown', onKey);
         }
 
+        document.getElementById('thisMonth').addEventListener('click', initCalendar);
         document.getElementById('prevMonth').addEventListener('click', () => {
-            if (isBeforeMin()) return; // 已经在 2025-01，按钮也禁用
             currentMonth--;
             if (currentMonth < 0) { currentMonth = 11; currentYear--; }
-            // 越界保护
-            if (isBeforeMin()) { currentYear = MIN_YEAR; currentMonth = MIN_MONTH; }
             renderCalendar();
         });
         document.getElementById('nextMonth').addEventListener('click', () => {
@@ -1145,196 +426,5 @@
         initCalendar();
     </script>
 
-    <!-- 全局点击爱心特效 -->
-    <script>
-    (function () {
-        const canvas = document.getElementById('heartCanvas');
-        const ctx = canvas.getContext('2d');
-        // 移动端性能：限制 DPR 最多 1.5
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        let particles = [];
-
-        function resize() {
-            canvas.width  = window.innerWidth  * dpr;
-            canvas.height = window.innerHeight * dpr;
-            canvas.style.width  = window.innerWidth + 'px';
-            canvas.style.height = window.innerHeight + 'px';
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-        resize();
-        // resize 防抖
-        let resizeTimer = null;
-        window.addEventListener('resize', () => {
-            clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(resize, 150);
-        });
-
-        // 爱心形状路径（以中心为原点，宽 24、高 22，可缩放）
-        function heartShape(size) {
-            ctx.beginPath();
-            const s = size;
-            // 用贝塞尔曲线画心形
-            ctx.moveTo(0, s * 0.3);
-            ctx.bezierCurveTo(0, -s * 0.2,  -s * 0.6, -s * 0.2,  -s * 0.5, s * 0.2);
-            ctx.bezierCurveTo(-s * 0.4, s * 0.6, 0, s * 0.8, 0, s);
-            ctx.bezierCurveTo(0, s * 0.8,  s * 0.4, s * 0.6,  s * 0.5, s * 0.2);
-            ctx.bezierCurveTo(s * 0.6, -s * 0.2, 0, -s * 0.2, 0, s * 0.3);
-            ctx.closePath();
-        }
-
-        // 粒子：爱心向上飘 + 缩放 + 渐隐
-        function Particle(x, y) {
-            this.x = x;
-            this.y = y;
-            this.size = 14 + Math.random() * 14;     // 初始大小
-            this.vx = (Math.random() - 0.5) * 3;     // 横向轻微漂移
-            this.vy = -(2 + Math.random() * 2.5);    // 向上飘
-            this.life = 1;                            // 1 → 0
-            this.decay = 0.012 + Math.random() * 0.012;
-            this.angle = (Math.random() - 0.5) * 0.6;
-            this.spin = (Math.random() - 0.5) * 0.05;
-            // 蓝色系：浅蓝 → 深蓝
-            const blues = ['#42a5f5', '#1976d2', '#1565c0', '#64b5f6', '#90caf9'];
-            this.color = blues[Math.floor(Math.random() * blues.length)];
-        }
-
-        Particle.prototype.update = function () {
-            this.x += this.vx;
-            this.y += this.vy;
-            this.vy += 0.05;        // 轻微重力（向上飞慢）
-            this.vx *= 0.99;
-            this.angle += this.spin;
-            this.life -= this.decay;
-        };
-
-        Particle.prototype.draw = function () {
-            ctx.save();
-            ctx.globalAlpha = Math.max(this.life, 0);
-            ctx.translate(this.x, this.y);
-            ctx.rotate(this.angle);
-            ctx.fillStyle = this.color;
-            heartShape(this.size);
-            ctx.fill();
-            // 描边增加立体感
-            ctx.lineWidth = 1.2;
-            ctx.strokeStyle = 'rgba(21, 101, 192, 0.6)';
-            ctx.stroke();
-            ctx.restore();
-        };
-
-        function spawn(x, y) {
-            // 一次点击爆出 3~5 颗爱心（克制一点）
-            const count = 3 + Math.floor(Math.random() * 3);
-            for (let i = 0; i < count; i++) {
-                const a = (Math.PI * 2 * i) / count + Math.random() * 0.5;
-                const r = Math.random() * 8;
-                const p = new Particle(x + Math.cos(a) * r, y + Math.sin(a) * r);
-                p.vx = Math.cos(a) * (1.2 + Math.random() * 1.5);
-                p.vy = Math.sin(a) * (1.2 + Math.random() * 1.5) - 1.5;
-                particles.push(p);
-            }
-        }
-
-        function animate() {
-            ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-            particles = particles.filter(p => p.life > 0);
-            particles.forEach(p => { p.update(); p.draw(); });
-            requestAnimationFrame(animate);
-        }
-        animate();
-
-        // 全局点击触发（不区分按钮/链接）
-        // 用一个时间戳标志位避免 touchstart 与 click 重复触发
-        let lastTouchTime = 0;
-        window.addEventListener('click', e => {
-            // 如果 600ms 内刚处理过 touchstart，则忽略这次 click（防双触发）
-            if (Date.now() - lastTouchTime < 600) return;
-            spawn(e.clientX, e.clientY);
-        });
-
-        // 触摸端也支持
-        window.addEventListener('touchstart', e => {
-            const t = e.touches[0];
-            lastTouchTime = Date.now();
-            spawn(t.clientX, t.clientY);
-        }, { passive: true });
-    })();
-    </script>
-
-    <!-- 背景爱心流光：与主界面相同的飘落爱心粒子（蓝色系） -->
-    <script>
-    (function () {
-        const canvas = document.getElementById('flowCanvas');
-        const ctx = canvas.getContext('2d');
-        // 与主页保持相同的画布缩放
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-
-        function resize() {
-            canvas.width  = window.innerWidth  * dpr;
-            canvas.height = window.innerHeight * dpr;
-            canvas.style.width  = window.innerWidth + 'px';
-            canvas.style.height = window.innerHeight + 'px';
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        }
-        resize();
-        // resize 防抖：手机端地址栏显隐/旋转会频繁触发
-        let resizeTimer = null;
-        window.addEventListener('resize', () => {
-            clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(resize, 150);
-        });
-
-        // 蓝色系：与淡蓝底板和谐
-        const palette = ['#1976d2', '#2196f3', '#42a5f5', '#64b5f6', '#90caf9'];
-
-        // 与主页保持相同的粒子数量和运动参数
-        const isMobile = window.matchMedia('(max-width: 768px)').matches;
-        const PARTICLE_COUNT = isMobile ? 22 : 50;
-
-        const particles = Array.from({ length: PARTICLE_COUNT }, () => ({
-            x: Math.random() * window.innerWidth,
-            y: Math.random() * window.innerHeight,
-            r: Math.random() * 3 + 2,
-            vx: (Math.random() - 0.5) * 0.4,
-            vy: Math.random() * 0.6 + 0.3,
-            alpha: Math.random() * 0.5 + 0.3,
-            color: palette[Math.floor(Math.random() * palette.length)]
-        }));
-
-        function drawHeart(x, y, size, color, alpha) {
-            ctx.save();
-            ctx.globalAlpha = alpha;
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            const s = size;
-            ctx.moveTo(x, y + s * 0.3);
-            ctx.bezierCurveTo(x, y, x - s, y, x - s, y + s * 0.5);
-            ctx.bezierCurveTo(x - s, y + s, x, y + s * 1.3, x, y + s * 1.5);
-            ctx.bezierCurveTo(x, y + s * 1.3, x + s, y + s, x + s, y + s * 0.5);
-            ctx.bezierCurveTo(x + s, y, x, y, x, y + s * 0.3);
-            ctx.fill();
-            ctx.restore();
-        }
-
-        function draw() {
-            ctx.globalCompositeOperation = 'destination-out';
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
-            ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
-            ctx.globalCompositeOperation = 'source-over';
-            particles.forEach(p => {
-                p.x += p.vx; p.y += p.vy;
-                if (p.x < 0) p.x = window.innerWidth;
-                if (p.x > window.innerWidth) p.x = 0;
-                if (p.y > window.innerHeight) {
-                    p.y = -10;
-                    p.x = Math.random() * window.innerWidth;
-                }
-                drawHeart(p.x, p.y, p.r, p.color, p.alpha);
-            });
-            requestAnimationFrame(draw);
-        }
-        draw();
-    })();
-    </script>
 </body>
 </html>

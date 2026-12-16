@@ -1,0 +1,73 @@
+.main-layout, .container { display: grid; gap: 26px; }
+.main-layout { width: min(984px, var(--width)); margin: 10px auto 48px; grid-template-columns: minmax(0, 1.8fr) minmax(262px, 1fr); }
+.calendar, .card { border-radius: 5px; box-shadow: var(--shadow); padding: 26px 32px; }
+.calendar { --tape: #f4b3ac; background: var(--grain), var(--paper); }
+.cal-header, .cal-nav, .legend, .legend-item, .events-summary, .next-item, .modal-event-row { display: flex; align-items: center; }
+.cal-header, .events-summary, .next-item { justify-content: space-between; }
+.cal-header h2 { font-size: 29px; }
+.cal-nav { gap: 6px; }
+#thisMonth { font-size: 14px; color: var(--teal); height: 40px; }
+#thisMonth:hover { color: var(--rose); }
+.cal-weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); text-align: center; align-items: center; }
+.cal-weekdays { color: var(--muted); font-size: 13px; padding: 18px 0 10px; }
+.cal-grid { grid-auto-rows: 51px; font: 500 16px "Segoe UI", sans-serif; }
+.cal-day { position: relative; display: grid; place-items: center; height: 44px; width: min(100%, 44px); margin: auto; }
+.cal-day.other-month { color: #b4b7bb; }
+.cal-day.has-event { cursor: pointer; font-weight: 700; border-radius: 6px; background: #faece8; }
+.cal-day.has-event:hover { background: #f9d4cb; }
+.cal-day.today { background: var(--ink); color: white; border-radius: 50%; }
+.dots { position: absolute; bottom: 5px; display: flex; gap: 3px; }
+.type-anniversary { background: #d44858; }
+.type-festival { background: #dd9527; }
+.type-together { background: #389784; }
+.type-birthday { background: #9271c3; }
+.type-special { background: #5085bd; }
+.dot, .legend-dot, .sum-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.dot { width: 5px; height: 5px; }
+.legend { justify-content: center; flex-wrap: wrap; gap: 6px 20px; font-size: 12px; color: var(--muted); margin: 16px 0 20px; }
+.legend-item { gap: 5px; }
+#eventList { border-top: 1px dashed var(--line); padding-top: 18px; font-size: 14px; }
+.events-summary { width: 100%; }
+.sum-count b { color: var(--rose); }
+.card { text-align: center; color: var(--rose); background: var(--grain), #ffe6df; }
+.card + .card { color: var(--teal); background: var(--grain), #e0f2e6; }
+.card h2 { font-size: 24px; }
+.card .icon { width: .85em; fill: currentColor; vertical-align: -.28em; }
+.card-date { font: 700 20px var(--hand); color: var(--muted); }
+.main-count, .main-unit { display: inline; font: 700 64px/1.25 var(--hand); }
+.main-unit { font-size: 20px; }
+.next-section { border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 12px; }
+.next-item { color: var(--ink); font-size: 14px; line-height: 2; }
+.next-value { font-weight: 700; margin-right: 4px; }
+.events-modal { width: min(90%,620px); }
+.events-modal h2 { margin: 0 24px 20px 0; }
+.modal-event-row { border-top: 1px dashed var(--line); padding: 14px 0; gap: 4px 12px; flex-wrap: wrap; }
+.event-date { color: var(--muted); font-size: 13px; flex-basis: calc(100% - 20px); }
+.event-tag { color: var(--rose); margin-left: 20px; }
+.event-tag:empty { margin-right: -12px; }
+.event-actions { margin-left: auto; display: flex; gap: 12px; color: var(--teal); font-size: 14px; }
+.event-link:hover { text-decoration: underline; }
+@media (max-width: 820px) {
+    .main-layout { grid-template-columns: 1fr; max-width: 580px; gap: 18px; }
+    .container { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+    .card { padding: 16px; }
+}
+@media (max-width: 540px) {
+    .calendar { padding: 18px 12px; }
+    .cal-header h2 { font-size: 23px; }
+    .cal-nav { gap: 0; }
+    .cal-grid { grid-auto-rows: 42px; font-size: 15px; }
+    .cal-day { height: 38px; width: min(94%,38px); }
+    .legend { gap: 6px 10px; font-size: 11px; margin: 10px 0 14px; }
+    #eventList { padding: 12px 5px 0; }
+    .card { padding: 14px 9px; }
+    .card h2 { font-size: 19px; }
+    .card-date, .main-unit { font-size: 16px; }
+    .main-count { font-size: 42px; }
+    .next-section { margin-top: 6px; padding-top: 6px; }
+    .next-item { font-size: 12px; }
+}
+@media (max-width: 359px) {
+    .next-item { flex-direction: column; line-height: 1.7; }
+    .cal-header h2 { font-size: 20px; }
+}
