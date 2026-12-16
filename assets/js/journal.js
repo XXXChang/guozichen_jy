@@ -40,4 +40,29 @@ function scatterHearts(x, y, count = 4) {
             if (e.detail && !e.target.closest('a,button,[role="button"],[role="dialog"]')) scatterHearts(e.clientX, e.clientY);
         });
     }
+
+    if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+        async function cacheJournal() {
+            if (!navigator.onLine) return;
+            try {
+                await navigator.serviceWorker.register(`${prefix}sw.js`);
+                const { active } = await navigator.serviceWorker.ready;
+                function warm() {
+                    const { photos = [], introImages = [] } = window.MEMORY_DATA || {};
+                    active.postMessage({
+                        type: 'warm',
+                        loaded: performance.getEntriesByType('resource').map(entry => entry.name),
+                        previews: [...photos.map(p => p.thumbnailSrc).reverse(), ...introImages.map(p => p.src)]
+                    });
+                }
+                warm();
+                // 生日页先保存自身，等相册清单到达再补预览图。
+                if (!window.MEMORY_DATA) await import('../data/memories.js').then(warm);
+            } catch (error) {
+                console.warn('离线缓存暂不可用', error);
+            }
+        }
+        window.addEventListener('DOMContentLoaded', cacheJournal);
+        window.addEventListener('online', cacheJournal);
+    }
 })();

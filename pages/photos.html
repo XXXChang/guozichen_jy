@@ -395,7 +395,14 @@
         function showLightbox() {
             const album = albumById.get(activeAlbumId);
             const photo = album.photos[photoIndex];
-            lightboxPhoto.src = resolvePhotoSrc(photo.src);
+            lightboxPhoto.src = resolveThumbnailSrc(photo);
+            if (photo.thumbnailSrc) {
+                const original = new Image();
+                original.onload = () => {
+                    if (albumById.get(activeAlbumId)?.photos[photoIndex] === photo) lightboxPhoto.src = original.src;
+                };
+                original.src = resolvePhotoSrc(photo.src);
+            }
             lightboxPhoto.alt = photo.alt;
             lightboxCaption.textContent = `${formatDate(photo.date)} · ${pad(photoIndex + 1)} / ${pad(album.photos.length)}`;
             const linkedEvent = photo.eventId && storyNodeById.get(photo.eventId);
