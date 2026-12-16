@@ -92,7 +92,7 @@
             if (animate && showBox && !reduced) paper.classList.add('is-jackpot-reveal');
             pool.hidden = showBox;
             jackpot.hidden = !showBox;
-            title.textContent = showBox ? '姐姐，生日快乐！' : wheelTitle;
+            title.textContent = showBox ? '宝宝，生日快乐！' : wheelTitle;
             result.hidden = !prize;
             resultName.textContent = prize?.name || '';
             updateCount();
