@@ -19,9 +19,14 @@ body:has(.overlay:not([hidden])) { overflow: hidden; }
 .flags i:nth-child(4) { translate: 0 calc(100% - 4px); rotate: -6deg; background-color: #99bedb; }
 .cake-dock { padding-inline: 8px; }
 .birthday-stage :is(h1,h2) { color: var(--berry); font-size: 76px; rotate: -4deg; margin-bottom: 12px; }
-.cake-scene { display: grid; justify-items: center; margin: 10px auto 0; width: min(76vw, 45svh, 390px); }
+.cake-scene { display: grid; justify-items: center; margin: 22px auto 0; width: min(90vw, 50svh, 460px); }
 .cake-scene:disabled { opacity: 1; }
-.birthday-cake-art { width: 100%; overflow: visible; filter: drop-shadow(0 12px 9px #7b514321); }
+.birthday-cake-art { width: 100%; overflow: visible; }
+.birthday-cake-art image, .gift-jackpot image { filter: drop-shadow(0 8px 6px #7b514323); }
+.sparkles use { animation: twinkle 2.4s ease-in-out infinite; }
+.sparkles use:nth-child(even) { animation-delay: -1.2s; }
+.sparkles use:nth-child(3n) { animation-delay: -.7s; }
+@keyframes twinkle { 50% { opacity: .28; } }
 .blow {
     display: flex; gap: 10px; align-items: center; padding: 10px 24px; margin-top: 20px;
     background: var(--berry); color: white; font-size: 18px; border-radius: 28px; box-shadow: var(--shadow);
@@ -76,7 +81,7 @@ body:has(.overlay:not([hidden])) { overflow: hidden; }
 @media (max-height: 790px) {
     .birthday-stage { padding: 70px 0 24px; }
     .birthday-stage :is(h1,h2) { font-size: 48px; }
-    .cake-scene { width: min(72vw, 40svh); }
+    .cake-scene { width: min(88vw, 45svh); margin-top: 14px; }
     .flags { top: -60px; }
     .age-number { font-size: 104px; }
 }
@@ -86,12 +91,14 @@ body:has(.overlay:not([hidden])) { overflow: hidden; }
     .birthday-stage :is(h1,h2) { font-size: 40px; }
     .age-number { font-size: 68px; }
 }
-@media (max-height: 515px) and (min-width: 600px) {
+@media (max-height: 515px) and (min-width: 520px) {
+    .birthday-stage { padding-block: 8px 12px; }
     .cake-dock, .celebration-ready .celebration-panel { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 0 14px; max-width: 740px; }
     .celebration-ready .celebration-panel { grid-template-columns: 1fr 1.45fr; }
     .birthday-stage :is(h1,h2) { font-size: 36px; }
     .cake-dock p, .birthday-date { grid-column: 1; align-self: start; }
+    .birthday-date { margin-bottom: 0; }
     .cake-scene, .birthday-actions { grid-column: 2; grid-row: 1 / 4; align-self: center; }
-    .cake-scene { width: min(140px, 37svh); }
+    .cake-scene { width: min(235px, 55svh, 100svh - 165px); margin-top: 0; }
     .blow { margin-top: 6px; }
 }

@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 360" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="porcelain" x2="0" y2="1">
+      <stop stop-color="#86c4b5"/><stop offset=".7" stop-color="#e5f7e9"/><stop offset="1" stop-color="#98cec0"/>
+    </linearGradient>
+    <linearGradient id="blush">
+      <stop stop-color="#df8391"/><stop offset=".14" stop-color="#ffbdc5"/><stop offset=".38" stop-color="#ffdad6"/><stop offset=".67" stop-color="#ffb9bd"/><stop offset="1" stop-color="#d97989"/>
+    </linearGradient>
+    <linearGradient id="frosting" x2=".26" y2="1">
+      <stop stop-color="#fff"/><stop offset=".65" stop-color="#fff6df"/><stop offset="1" stop-color="#eebc99"/>
+    </linearGradient>
+    <radialGradient id="fruit" cx=".28" cy=".27" r=".82">
+      <stop stop-color="#ff9381"/><stop offset=".35" stop-color="#fa554f"/><stop offset=".78" stop-color="#de3045"/><stop offset="1" stop-color="#a91c41"/>
+    </radialGradient>
+    <linearGradient id="wax" x1=".3" y1="0" x2=".54" y2="1">
+      <stop stop-color="#ffaf98"/><stop offset=".53" stop-color="#ff7b88"/><stop offset="1" stop-color="#ec516b"/>
+    </linearGradient>
+    <radialGradient id="gold" cx=".34" cy=".2" r=".8">
+      <stop stop-color="#fffbe0"/><stop offset=".43" stop-color="#ffda79"/><stop offset="1" stop-color="#c07937"/>
+    </radialGradient>
+    <path id="digit" d="M-20 23C-17 1 22 3 20 24C19 39-13 45-20 63H20"/>
+    <g id="two">
+      <path d="M0 62V102" stroke="#c58e57" stroke-width="5"/>
+      <path d="M-1 68V99" stroke="#ffe2a2" stroke-width="2"/>
+      <path d="M0-11Q-2-6 1 1" stroke="#774639" stroke-width="2.5"/>
+      <use href="#digit" y="3" stroke="#ad435c" stroke-width="23"/>
+      <use href="#digit" stroke="#d35970" stroke-width="23"/>
+      <use href="#digit" stroke="#fff5dd" stroke-width="20"/>
+      <use href="#digit" stroke="url(#wax)" stroke-width="14"/>
+      <path d="M-23 20Q-19 7-2 4M14 30Q11 34 2 39M-10 59H8" stroke="#ffd8c8" stroke-width="3.6"/>
+      <path d="M-17 12l-1 1M4 5h1M16 58h2" stroke="white" stroke-width="3"/>
+      <path d="M20 14l1.5 5 4.5 1.5-4.5 1.5-1.5 5-1.5-5-4.5-1.5 4.5-1.5ZM-12 43l1 4 4 1-4 1-1 4-1-4-4-1 4-1Z" fill="#fff5ce"/>
+    </g>
+    <g id="berry">
+      <path d="M-19-18C-22-33-10-39-2-36C9-42 21-33 19-20C17-9 7 3 0 3S-17-6-19-18Z" fill="url(#fruit)" stroke="#ba3444" stroke-width="1.5"/>
+      <path d="M-16-21Q-18-30-9-32M-3-32h2" stroke="#ffb199" stroke-width="3"/>
+      <path d="M-14-26l.5-1M-10-30h1" stroke="white" stroke-width="2.4"/>
+      <path d="M-12-18l1 2M-5-24v2M3-28v2M11-26l-1 2M14-18l-1 2M4-18v2M-3-13l1 2M8-10l-1 2M0-4v1" stroke="#ffda88" stroke-width="1.9"/>
+      <path d="M0-34Q-10-45-18-41L-10-36Q-19-35-22-29Q-14-33-7-32L-7-26Q-1-29 0-32Q7-26 12-28L7-34Q14-36 20-33Q15-41 6-38L10-44Q3-43 0-34Z" fill="#458463" stroke="#32624d"/>
+      <path d="M-16-33Q-8-36-3-34M3-35l5 4M0-34q2-6-2-12" stroke="#94b963" stroke-width="2.3"/>
+    </g>
+    <g id="cream">
+      <path d="M-21-5Q-26-9-19-17Q-20-23-12-27C-9-34 3-33 5-42Q13-36 12-29Q20-26 18-19C32-5 17 3 4 2Q-10 5-15 0Q-21 0-21-5Z" fill="url(#frosting)" stroke="#dfa782" stroke-width="1.3"/>
+      <path d="M-21-5Q-17-18 2-20Q15-22 12-29C24-14-11-19-15 0Q-16-5-12-10ZM5-42Q9-32-4-29Q-18-25-19-17Q-14-23-4-24Q13-28 5-42ZM18-19C19-7 2-12-5 1C4-6 8 2 19-9Q13-7 11-8Z" fill="#f2cfa7"/>
+      <path d="M-16-15Q-11-20-2-21M-11-4Q-8-9 0-11M-7-29l5-2" stroke="#fff" stroke-width="3"/>
+    </g>
+    <g id="flower" fill="#fffdf3" stroke="#ebc88e" stroke-width=".8">
+      <path d="M-4-4C-6-14 5-13 4-5C12-10 15 1 6 2C14 9 4 14 0 6C-3 15-13 9-6 2C-16 1-12-9-4-4Z"/>
+      <circle r="3.9" fill="url(#gold)"/>
+    </g>
+    <g id="bow">
+      <path d="M0 0Q-8 8-11 26L-15 21-20 23Q-15 6 0 0Q13 9 18 21L12 20 10 25Q6 8 0 0Z" fill="#df3d58" stroke="#af3047"/>
+      <path d="M0 0C-15-16-23-13-20 1S-7 6 0 3C12 11 20 13 20-1S12-13 0 0Z" fill="url(#fruit)" stroke="#a62b44" stroke-width="1.4"/>
+      <path d="M-4 1Q-13-5-18 1Q-16 9-4 1M4 1Q13-5 18 1Q15 9 4 1" fill="#a02441"/>
+      <path d="M-18-6Q-16-11-7-5M6-2Q16-12 18-5" stroke="#ff95a0" stroke-width="2"/>
+      <circle r="5" fill="url(#fruit)" stroke="#a62b44"/>
+    </g>
+    <g id="swag">
+      <path d="M0 0C10 36 66 39 82 0" stroke="#ca657a" stroke-width="10" opacity=".4"/>
+      <path d="M0-3C10 33 66 36 82-3" stroke="#ffefd4" stroke-width="9"/>
+      <path d="M0-5C10 31 66 34 82-5" stroke="white" stroke-width="3"/>
+      <path d="M5 8C19 51 63 51 78 8" stroke="#fff8df" stroke-dasharray=".1 7" stroke-width="4.6"/>
+    </g>
+    <g id="shell">
+      <path d="M12-1C7 9-12 10-13 1C-15-7-6-13 2-8Q7-5 12-1Z" fill="url(#frosting)" stroke="#e9af8f"/>
+      <path d="M-11 3Q-10-6 6-3Q-5-3-6 6M-1 7Q-2 2 9-1Q1 3-1 7" fill="#efc799"/>
+      <path d="M-10-3Q-7-7-3-7" stroke="#fff" stroke-width="2"/>
+    </g>
+    <g id="border">
+      <use href="#shell" transform="translate(63 282) rotate(65) scale(.8 1)"/>
+      <use href="#shell" transform="translate(72 294) rotate(38) scale(.85 1)"/>
+      <use href="#shell" transform="translate(86 304) rotate(24)"/>
+      <use href="#shell" transform="translate(104 311) rotate(18)"/>
+      <use href="#shell" transform="translate(124 316) rotate(12)"/>
+      <use href="#shell" transform="translate(145 320) rotate(8)"/>
+      <use href="#shell" transform="translate(167 323) rotate(5)"/>
+      <use href="#shell" transform="translate(189 324) rotate(2)"/>
+    </g>
+  </defs>
+
+  <ellipse cx="200" cy="313" rx="167" ry="39" fill="#9c6043" opacity=".14"/>
+  <path d="M17 294C17 220 383 220 383 294C378 371 22 371 17 294Z" fill="#74b4aa" stroke="#518b86" stroke-width="1.6"/>
+  <ellipse cx="200" cy="293" rx="183" ry="52" fill="url(#porcelain)" stroke="#bb894e" stroke-width="1.6"/>
+  <ellipse cx="200" cy="292" rx="177" ry="48" stroke="#fffce4" stroke-width="3" stroke-dasharray="1 7"/>
+  <ellipse cx="200" cy="290" rx="165" ry="44" fill="#fff9e7" stroke="#d3a059" stroke-width="2"/>
+  <ellipse cx="202" cy="289" rx="149" ry="40" fill="#c58564" opacity=".34"/>
+  <path d="M61 184H339V282C339 339 61 339 61 282Z" fill="url(#blush)" stroke="#ba596c" stroke-width="2"/>
+  <path d="M63 209C82 254 318 254 337 209V182H63Z" fill="#d75766" opacity=".3"/>
+  <path d="M68 275C78 324 320 329 333 274" stroke="#ffdfd2" stroke-width="4"/>
+  <use href="#swag" transform="matrix(.6 .37 0 1 69 210)"/>
+  <use href="#swag" transform="matrix(1 .1 0 1 118 240)"/>
+  <use href="#swag" transform="matrix(-1 .1 0 1 282 240)"/>
+  <use href="#swag" transform="matrix(-.6 .37 0 1 331 210)"/>
+  <use href="#border"/><use href="#border" transform="translate(400) scale(-1 1)"/>
+  <path d="M61 184C61 127 339 127 339 184V201C335 230 249 246 200 246S64 230 61 201Z" fill="url(#frosting)" stroke="#d78d79" stroke-width="1.6"/>
+  <ellipse cx="200" cy="184" rx="137" ry="44" fill="#fff9e8"/>
+  <path d="M69 191C90 239 312 239 331 191" stroke="#ffe4ca" stroke-width="7"/>
+  <use href="#bow" transform="translate(118 237) rotate(9) scale(.9)"/>
+  <use href="#bow" transform="translate(282 237) rotate(-9) scale(.9)"/>
+  <use href="#bow" transform="translate(200 246) scale(1.12)"/>
+  <use href="#flower" transform="translate(200 324) scale(1.24)"/>
+  <use href="#flower" x="106" y="311"/><use href="#flower" x="294" y="311"/>
+  <g fill="url(#gold)">
+    <circle cx="154" cy="303" r="4"/><circle cx="246" cy="303" r="4"/>
+    <circle cx="84" cy="283" r="3.5"/><circle cx="316" cy="283" r="3.5"/>
+    <circle cx="97" cy="234" r="3.8"/><circle cx="303" cy="234" r="3.8"/>
+    <circle cx="162" cy="251" r="4.5"/><circle cx="238" cy="251" r="4.5"/>
+  </g>
+
+  <use href="#cream" transform="translate(130 161) scale(.85)"/>
+  <use href="#cream" transform="translate(267 160) scale(.86)"/>
+  <use href="#berry" transform="translate(107 171) rotate(-16) scale(1.1)"/>
+  <use href="#berry" transform="translate(289 169) rotate(19) scale(1.13)"/>
+  <ellipse cx="165" cy="163" rx="16" ry="3" fill="#ebaf83" opacity=".32"/>
+  <ellipse cx="235" cy="159" rx="16" ry="3" fill="#ebaf83" opacity=".32"/>
+  <use href="#two" x="165" y="61"/><use href="#two" x="235" y="57"/>
+  <use href="#cream" transform="translate(71 192) rotate(-14)"/>
+  <use href="#cream" transform="translate(329 192) rotate(10)"/>
+  <use href="#berry" transform="translate(96 207) rotate(-22) scale(1.14)"/>
+  <use href="#berry" transform="translate(302 206) rotate(21) scale(1.12)"/>
+  <use href="#cream" transform="translate(121 218) rotate(-9) scale(1.06)"/>
+  <use href="#cream" transform="translate(279 218) rotate(6) scale(1.06)"/>
+  <use href="#berry" transform="translate(159 224) rotate(-12) scale(1.28)"/>
+  <use href="#berry" transform="translate(242 224) rotate(8) scale(1.25)"/>
+  <use href="#cream" transform="translate(200 229) scale(1.2)"/>
+  <use href="#flower" transform="translate(177 224) rotate(23)"/>
+  <use href="#flower" transform="translate(261 208) rotate(-12) scale(.88)"/>
+  <use href="#flower" transform="translate(70 197) scale(.86)"/>
+  <use href="#flower" transform="translate(315 148) scale(.78)"/>
+  <g fill="url(#gold)">
+    <circle cx="131" cy="170" r="5"/><circle cx="213" cy="176" r="4"/>
+    <circle cx="268" cy="165" r="3.5"/><circle cx="130" cy="216" r="4"/>
+    <circle cx="221" cy="224" r="5"/><circle cx="229" cy="230" r="2.5"/>
+    <circle cx="325" cy="196" r="5"/><circle cx="83" cy="143" r="4"/>
+  </g>
+</svg>

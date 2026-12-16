@@ -19,92 +19,11 @@
 }
 .gift-trigger:hover .gift-box { transform: rotate(9deg); }
 .gift-box {
-    position: relative;
-    display: block;
-    flex: none;
-    width: 124px;
-    height: 116px;
-    filter: drop-shadow(0 12px 10px rgba(61, 108, 94, .17));
+    width: 140px;
+    filter: drop-shadow(0 6px 5px #67393421);
+    transform: rotate(4deg);
     animation: letterFloat 4.6s ease-in-out -1.5s infinite;
     transition: transform .28s ease;
-}
-.gift-trigger .gift-box { transform: rotate(5deg); }
-.gift-box-body {
-    position: absolute;
-    bottom: 0;
-    left: 8px;
-    right: 8px;
-    height: 76px;
-    overflow: hidden;
-    border: 2px solid #498d80;
-    border-radius: 3px 3px 12px 12px;
-    background:
-        radial-gradient(circle, rgba(255, 255, 255, .6) 1.5px, transparent 2px) 5px 5px / 17px 17px,
-        linear-gradient(135deg, #cce8db, #88beac);
-    box-shadow: inset 0 -8px 12px rgba(73, 141, 128, .12);
-}
-.gift-box-body::before,
-.gift-box-lid::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(50% - 10px);
-    width: 20px;
-    border-inline: 1px solid rgba(255, 255, 255, .6);
-    background: linear-gradient(90deg, #e9be6b, #fff0bb 48%, #e6b65f);
-}
-.gift-box-lid {
-    position: absolute;
-    z-index: 2;
-    left: 1px;
-    right: 1px;
-    bottom: 65px;
-    height: 24px;
-    border: 2px solid #498d80;
-    border-radius: 6px;
-    background: linear-gradient(#d6eee3, #aad3c3);
-    box-shadow: 0 5px 0 rgba(50, 106, 92, .12);
-    transform-origin: 12% 100%;
-    transition: transform .65s cubic-bezier(.2,.8,.2,1), opacity .5s ease;
-}
-.gift-bow {
-    position: absolute;
-    top: -27px;
-    left: 50%;
-    width: 62px;
-    height: 27px;
-    transform: translateX(-50%);
-}
-.gift-bow::before,
-.gift-bow::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    width: 32px;
-    height: 24px;
-    border: 4px solid #e3b665;
-    border-radius: 60% 70% 15% 70%;
-    background: rgba(255, 243, 198, .45);
-    transform: rotate(14deg);
-}
-.gift-bow::after { right: 0; transform: scaleX(-1) rotate(14deg); }
-.gift-box-tag {
-    position: absolute;
-    z-index: 3;
-    bottom: 25px;
-    right: 5px;
-    display: grid;
-    place-items: center;
-    width: 31px;
-    height: 38px;
-    border: 1px solid #dfbf94;
-    border-radius: 4px;
-    background: #fff8e8;
-    color: var(--berry);
-    font-size: 19px;
-    font-style: normal;
-    transform: rotate(-12deg);
 }
 .gift-dialog {
     --gift-dialog-gap: 20px;
@@ -230,42 +149,23 @@
 .gift-result { margin: 0; }
 .gift-result h3 { margin: 0; color: var(--berry); font: 700 22px/1.4 var(--hand); }
 .gift-paper.has-jackpot .gift-result-slot {
-    display: block;
-    width: min(100%, 370px);
-    width: min(100%, 370px, max(190px, calc(100dvh - 250px)));
-    margin: 12px auto 10px;
-    padding: 0;
-    container-type: inline-size;
-}
-.gift-paper.has-jackpot .gift-result {
-    position: relative;
-    aspect-ratio: 1;
+    margin: 14px 0 8px;
 }
 .gift-jackpot svg {
     display: block;
     width: 100%;
-    filter: drop-shadow(0 9px 7px rgba(74, 60, 43, .16));
+    max-width: max(162px, calc(100dvh - 265px));
+    margin: 0 auto 4px;
 }
-/* 铭牌中心位于礼盒 360 × 360 画布的 (180, 248)。 */
 .gift-paper.has-jackpot .gift-result h3 {
-    position: absolute;
-    top: 68.89%;
-    width: 100%;
-    transform: translateY(-50%);
-    color: #8F2946;
-    font-family: var(--hand);
-    font-size: 16px;
-    font-size: 7.6cqi;
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: 0;
-    white-space: nowrap;
+    display: inline;
+    background: linear-gradient(transparent 68%, #ffdf997a 68% 94%, transparent 94%);
+    font-size: 24px;
+    overflow-wrap: anywhere;
 }
-.gift-paper.is-jackpot-reveal .gift-result {
+.gift-paper.is-jackpot-reveal .gift-jackpot {
     animation: giftBoxPop .85s cubic-bezier(.2,.8,.3,1) both;
 }
-.gift-paper.has-jackpot .box-glint { animation: giftTwinkle 2.4s ease-in-out infinite; }
-.gift-paper.has-jackpot .box-glint:nth-child(even) { animation-delay: -1.2s; }
 .gift-paper.is-jackpot-reveal::after {
     content: "";
     position: absolute;
@@ -275,10 +175,6 @@
     border-radius: inherit;
     pointer-events: none;
     animation: giftSurpriseGlow 1.6s ease both;
-}
-@keyframes giftTwinkle {
-    0%, 100% { opacity: .3; }
-    50% { opacity: 1; }
 }
 @keyframes giftBoxPop {
     from { opacity: 0; transform: scale(.45) rotate(-9deg); }
@@ -360,8 +256,12 @@
     .gift-result-slot { min-height: 38px; }
     .gift-test-controls { margin-top: 4px; padding-top: 3px; }
 }
-@media (prefers-reduced-motion: reduce) {
-    .gift-trigger, .gift-paper, .gift-paper.has-jackpot .box-glint,
-    .gift-paper.is-jackpot-reveal .gift-result, .gift-paper.is-jackpot-reveal::after { animation: none; }
-    .gift-box-lid, .gift-sector, .gift-sector-shape, .gift-draw, .gift-trigger { transition: none; }
+@media (max-height: 425px) and (min-width: 480px) {
+    .gift-paper.has-jackpot { width: min(100%, 500px); }
+    .has-jackpot .gift-content { display: grid; grid-template-columns: 44% 1fr; align-items: end; padding: 12px 18px 0; }
+    .has-jackpot .gift-heading { grid-column: 2; padding: 0; }
+    .has-jackpot :is(.gift-result-slot,.gift-result) { display: contents; }
+    .has-jackpot .gift-jackpot { grid-area: 1 / 1 / 3 / 2; align-self: center; }
+    .has-jackpot .gift-jackpot svg { max-width: min(100%, 100dvh - 145px); margin: auto; }
+    .gift-paper.has-jackpot .gift-result h3 { place-self: start center; margin-top: 8px; font-size: 21px; }
 }

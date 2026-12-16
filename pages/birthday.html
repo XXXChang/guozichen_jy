@@ -18,114 +18,37 @@
             <h1>Happy Birthday</h1>
             <p>姐姐，22 岁生日快乐！</p>
             <button class="cake-scene" id="blowCandles" type="button">
-                <svg class="birthday-cake-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 -20 320 340" fill="none" aria-hidden="true" focusable="false">
+                <svg class="birthday-cake-art" viewBox="0 0 400 360" fill="none" aria-hidden="true" focusable="false">
                     <defs>
-                        <linearGradient id="cake-plate" x1="160" y1="272" x2="160" y2="304" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#F6FFFD"/><stop offset=".5" stop-color="#D5EDE4"/><stop offset="1" stop-color="#8CBBAA"/>
-                        </linearGradient>
-                        <linearGradient id="cake-rose" x1="44" y1="210" x2="276" y2="273" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#FAD1D1"/><stop offset=".48" stop-color="#EEA7B5"/><stop offset="1" stop-color="#CF7C94"/>
-                        </linearGradient>
-                        <linearGradient id="cake-mint" x1="68" y1="149" x2="252" y2="215" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#D1EADC"/><stop offset=".5" stop-color="#A7D1BD"/><stop offset="1" stop-color="#75AA94"/>
-                        </linearGradient>
-                        <linearGradient id="cake-gold" x1="94" y1="108" x2="226" y2="159" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#FCEBC2"/><stop offset=".5" stop-color="#F1D89C"/><stop offset="1" stop-color="#DBB66E"/>
-                        </linearGradient>
-                        <linearGradient id="cake-cream" x1="160" y1="110" x2="160" y2="249" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#FFFEF9"/><stop offset="1" stop-color="#FAE8D3"/>
-                        </linearGradient>
-                        <linearGradient id="cake-flame" x1="0" y1="-27" x2="0" y2="1" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#EF8546"/><stop offset=".52" stop-color="#FFBD54"/><stop offset="1" stop-color="#FFECA7"/>
+                        <linearGradient id="cake-flame" x2="0" y2="1">
+                            <stop stop-color="#f87538"/><stop offset=".55" stop-color="#ffaf30"/><stop offset="1" stop-color="#ffe083"/>
                         </linearGradient>
                         <radialGradient id="cake-candle-light">
-                            <stop stop-color="#FFD988" stop-opacity=".68"/><stop offset="1" stop-color="#FFD988" stop-opacity="0"/>
+                            <stop stop-color="#ffcb63" stop-opacity=".78"/><stop offset="1" stop-color="#ffdb82" stop-opacity="0"/>
                         </radialGradient>
-                        <linearGradient id="cake-berry" x1="-9" y1="-9" x2="10" y2="14" gradientUnits="userSpaceOnUse">
-                            <stop stop-color="#F49AA1"/><stop offset=".5" stop-color="#D9617C"/><stop offset="1" stop-color="#AC3856"/>
-                        </linearGradient>
-                        <g id="cake-pearl">
-                            <circle r="3.8" fill="#FFF8EA" stroke="#EACFB5" stroke-width=".6"/>
-                            <circle cx="-1" cy="-1.2" r="1.2" fill="#FFF"/>
+                        <g id="candle-flame">
+                            <path d="M3-33C2-22-12-17-10-7C-8 5 8 4 10-7Q12-14 3-33Z" fill="url(#cake-flame)"/>
+                            <path d="M-1-17C-1-10-7-8-5-3Q0 5 5-3Q7-7-1-17Z" fill="#fffee7"/>
                         </g>
-                        <g id="cake-strawberry">
-                            <path d="M-10-4C-13 4-5 14 0 16C5 14 13 4 10-4C7-11-7-11-10-4Z" fill="url(#cake-berry)" stroke="#B9435F" stroke-width="1"/>
-                            <path d="M0-5L-9-10L-4-10L-4-15L1-11L6-14L5-9L11-9L3-5Z" fill="#4C9477"/>
-                            <path d="M-6-1L-5 1M3-2L4 0M-2 5L-1 7M6 4L5 6M0 11L1 12" stroke="#FFE8BB" stroke-width="1.6" stroke-linecap="round"/>
-                            <path d="M-7-3C-9 0-7 3-6 4" stroke="#FFC4C6" stroke-width="1.8" stroke-linecap="round"/>
-                        </g>
-                        <g id="cake-number-two" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M0 9C0-4 23-4 23 9C23 16 15 20 9 25L0 33H23" stroke="#C56981" stroke-width="13"/>
-                            <path d="M0 9C0-4 23-4 23 9C23 16 15 20 9 25L0 33H23" stroke="#F4B1C0" stroke-width="9"/>
-                            <path d="M1 6C4-1 17-1 20 5M17 18L12 22M2 32H18" stroke="#FFF0E9" stroke-width="2.5"/>
-                            <path d="M10-8V-14" stroke="#805B51" stroke-width="2"/>
-                        </g>
-                        <g id="cake-cream-swirl">
-                            <path d="M-10 3C-12-2-5-4-5-7C-5-11 0-11 1-17C7-12 5-7 9-3C14 3 7 7 0 7C-5 7-9 6-10 3Z" fill="#FFFAED" stroke="#E8D5B8" stroke-width="1"/>
-                            <path d="M-6 1C1 3 6 0 5-4M-3-6C1-5 3-7 3-9" stroke="#EEDCC1" stroke-width="1.4" stroke-linecap="round"/>
-                        </g>
+                        <path id="spark" d="M0-16Q1-2 12 0Q1 2 0 16Q-1 2-12 0Q-1-2 0-16Z"/>
                     </defs>
-                    <ellipse cx="160" cy="298" rx="139" ry="12" fill="#715347" opacity=".09"/>
-                    <path d="M14 281C14 265 306 265 306 281V286C306 309 14 309 14 286Z" fill="url(#cake-plate)" stroke="#8DB9A8" stroke-width="1.5"/>
-                    <ellipse cx="160" cy="280" rx="146" ry="22" fill="#EFF9EF" stroke="#F8FFFC" stroke-width="2"/>
-                    <ellipse cx="160" cy="279" rx="129" ry="15" stroke="#D9BE83" stroke-width="1.5"/>
-                    <path d="M44 212C44 189 276 189 276 212V263C276 290 44 290 44 263Z" fill="url(#cake-rose)" stroke="#CF8E9B" stroke-width="1.2"/>
-                    <path d="M45 250C92 271 227 271 275 250" stroke="#FFECE1" stroke-width="9"/>
-                    <path d="M47 258C98 279 224 278 273 258" stroke="#EBA2A9" stroke-width="2"/>
-                    <ellipse cx="160" cy="212" rx="116" ry="25" fill="#FFF5E5"/>
-                    <path d="M44 212C88 234 233 234 276 212V226C276 235 265 237 260 231V227C260 221 249 222 249 230V239C249 250 234 250 234 240V231C234 222 220 224 220 233V236C220 245 207 245 207 235V231C207 224 192 225 192 233V246C192 258 176 258 176 246V235C176 227 162 227 162 235V238C162 247 148 247 148 237V235C148 227 135 227 135 235V244C135 254 119 254 119 243V231C119 224 105 223 105 231V235C105 246 90 246 90 234V227C90 221 76 219 76 226V231C76 240 62 238 62 228V222C57 222 48 220 44 217Z" fill="url(#cake-cream)" stroke="#EFD9C5" stroke-width="1" stroke-linejoin="round"/>
-                    <path d="M68 153C68 133 252 133 252 153V204C252 226 68 226 68 204Z" fill="url(#cake-mint)" stroke="#89B59C" stroke-width="1.2"/>
-                    <path d="M70 191C108 206 212 206 250 191" stroke="#E8F3DF" stroke-width="4"/>
-                    <ellipse cx="160" cy="153" rx="92" ry="21" fill="#FFFAED"/>
-                    <path d="M68 153C108 171 214 171 252 153V165C252 172 242 174 238 167V164C238 159 227 161 227 167V175C227 185 214 184 214 175V170C214 163 202 165 202 172V176C202 184 189 184 189 175V172C189 165 176 166 176 174V183C176 193 162 193 162 182V174C162 167 149 168 149 175V177C149 185 136 185 136 176V171C136 164 123 163 123 171V178C123 188 110 187 110 177V167C110 160 97 159 97 166V170C97 179 83 177 83 168V162C76 161 71 159 68 157Z" fill="url(#cake-cream)" stroke="#ECDCC6" stroke-width="1" stroke-linejoin="round"/>
-                    <path d="M94 110C94 94 226 94 226 110V151C226 169 94 169 94 151Z" fill="url(#cake-gold)" stroke="#D1AF77" stroke-width="1.2"/>
-                    <ellipse cx="160" cy="110" rx="66" ry="17" fill="#FFFAEB" stroke="#EDDCC2" stroke-width="1"/>
-                    <path d="M94 110C125 124 198 124 226 110V120C226 128 215 129 215 121V118C215 114 205 116 205 121V128C205 137 193 137 193 128V124C193 118 182 120 182 126V136C182 147 169 147 169 136V127C169 121 159 121 159 128V130C159 139 147 139 147 130V126C147 120 136 119 136 125V133C136 142 124 142 124 132V122C124 116 113 115 113 120V123C113 130 102 129 102 121V116Z" fill="url(#cake-cream)" stroke="#EDDBC0" stroke-width="1" stroke-linejoin="round"/>
-                    <g stroke-linecap="round" stroke-width="3">
-                        <path d="M65 244L69 248M100 253L98 258M143 260L147 257M183 260L185 255M220 254L224 258M252 246L255 250" stroke="#FFF2BB"/>
-                        <path d="M82 199L86 203M119 207L120 202M157 208L161 204M196 206L194 201M232 198L235 202" stroke="#FCE3E3"/>
-                        <path d="M109 148L112 152M147 155L150 151M183 154L185 150M211 146L214 150" stroke="#FFFEF5"/>
+                    <image href="../assets/gzc_jy_Img/birthday-cake.svg" width="400" height="360"/>
+                    <g class="sparkles" fill="#edac37">
+                        <use href="#spark" x="62" y="99"/><use href="#spark" x="319" y="66"/>
+                        <use href="#spark" transform="translate(98 51) scale(.62)"/><use href="#spark" transform="translate(362 202) scale(.8)"/>
+                        <use href="#spark" transform="translate(35 230) scale(.7)"/>
                     </g>
-                    <g>
-                        <use href="#cake-pearl" x="58" y="265"/><use href="#cake-pearl" x="73" y="270"/>
-                        <use href="#cake-pearl" x="90" y="274"/><use href="#cake-pearl" x="108" y="277"/>
-                        <use href="#cake-pearl" x="127" y="279"/><use href="#cake-pearl" x="147" y="280"/>
-                        <use href="#cake-pearl" x="167" y="280"/><use href="#cake-pearl" x="187" y="279"/>
-                        <use href="#cake-pearl" x="207" y="277"/><use href="#cake-pearl" x="226" y="274"/>
-                        <use href="#cake-pearl" x="244" y="270"/><use href="#cake-pearl" x="262" y="265"/>
-                    </g>
-                    <use href="#cake-cream-swirl" transform="translate(88 143) scale(.8)"/>
-                    <use href="#cake-cream-swirl" transform="translate(232 143) scale(.8)"/>
-                    <use href="#cake-strawberry" transform="translate(65 204) rotate(-20) scale(.85)"/>
-                    <use href="#cake-strawberry" transform="translate(254 203) rotate(22) scale(.85)"/>
-                    <use href="#cake-cream-swirl" transform="translate(107 101) scale(.75)"/>
-                    <use href="#cake-cream-swirl" transform="translate(211 100) scale(.75)"/>
-                    <use href="#cake-strawberry" transform="translate(115 101) rotate(-18) scale(.72)"/>
-                    <use href="#cake-strawberry" transform="translate(204 102) rotate(18) scale(.72)"/>
-                    <g fill="#CDA25D" opacity=".8">
-                        <circle cx="83" cy="247" r="1.5"/><circle cx="122" cy="254" r="1.3"/>
-                        <circle cx="205" cy="250" r="1.6"/><circle cx="242" cy="239" r="1.3"/>
-                        <path d="M97 188l3-2 2 3-3 2zM213 188l3 1-1 3-3-1zM158 151l3-1 1 3-3 1z"/>
-                    </g>
-                    <path d="M139 88V106M176 88V106" stroke="#C49A62" stroke-width="3" stroke-linecap="round"/>
-                    <use href="#cake-number-two" x="128" y="52"/>
-                    <use href="#cake-number-two" x="165" y="52"/>
-                    <g class="number-candle first" transform="translate(138 37)">
-                        <circle class="candle-halo" cy="-9" r="35" fill="url(#cake-candle-light)"/>
-                        <g class="flame">
-                            <path d="M0-27C-1-17-10-13-8-5C-7 4 7 4 8-5C10-12 4-19 0-27Z" fill="url(#cake-flame)"/>
-                            <path d="M0-12C-5-6-4 0 0 1C5-1 4-6 0-12Z" fill="#FFF9DB"/>
-                        </g>
+                    <path d="M103 95C92 92 81 85 86 79Q91 74 98 82Q99 70 106 74Q113 78 103 95ZM331 118Q319 98 326 96Q333 92 334 104Q342 94 347 101Q350 108 331 118Z" stroke="#eb7586" stroke-width="3" stroke-linejoin="round"/>
+                    <g class="number-candle first" transform="translate(165 50)">
+                        <circle class="candle-halo" cy="-12" r="44" fill="url(#cake-candle-light)"/>
+                        <use class="flame" href="#candle-flame"/>
                         <circle class="wick-ember" r="2.2" fill="#ED915B"/>
                         <g class="smoke"><path pathLength="120" d="M0 0C-10-8 10-15 1-23S-5-35 2-42"/></g>
                         <g class="smoke smoke-trail"><path pathLength="120" d="M1 1C9-8-7-13 0-21S7-31 2-36"/></g>
                     </g>
-                    <g class="number-candle second" transform="translate(175 37)">
-                        <circle class="candle-halo" cy="-9" r="35" fill="url(#cake-candle-light)"/>
-                        <g class="flame">
-                            <path d="M0-27C-1-17-10-13-8-5C-7 4 7 4 8-5C10-12 4-19 0-27Z" fill="url(#cake-flame)"/>
-                            <path d="M0-12C-5-6-4 0 0 1C5-1 4-6 0-12Z" fill="#FFF9DB"/>
-                        </g>
+                    <g class="number-candle second" transform="translate(235 46)">
+                        <circle class="candle-halo" cy="-12" r="44" fill="url(#cake-candle-light)"/>
+                        <use class="flame" href="#candle-flame"/>
                         <circle class="wick-ember" r="2.2" fill="#ED915B"/>
                         <g class="smoke"><path pathLength="120" d="M0 0C-8-7 8-15 1-22S-6-32 0-41"/></g>
                         <g class="smoke smoke-trail"><path pathLength="120" d="M0 1C8-6-7-12 0-20S8-30 2-36"/></g>
@@ -145,11 +68,7 @@
                     <span>一封信</span>
                 </button>
                 <button id="giftTrigger" class="gift-trigger" type="button" aria-label="抽取生日礼物" title="生日礼物">
-                    <span class="gift-box" aria-hidden="true">
-                        <span class="gift-box-body"></span>
-                        <span class="gift-box-lid"><i class="gift-bow"></i></span>
-                        <i class="gift-box-tag">♥</i>
-                    </span>
+                    <img class="gift-box" src="../assets/gzc_jy_Img/birthday-gift.svg" alt="">
                     <span>生日礼物</span>
                 </button>
             </div>
@@ -193,69 +112,13 @@
                 <div class="gift-result-slot" aria-live="polite" aria-atomic="true">
                     <div id="giftResult" class="gift-result" hidden>
                         <div id="giftJackpot" class="gift-jackpot" aria-hidden="true" hidden>
-                            <svg viewBox="0 0 360 360" fill="none" focusable="false">
-                                <defs>
-                                    <linearGradient id="box-jade" x2=".85" y2="1">
-                                        <stop stop-color="#94D7C2"/><stop offset=".48" stop-color="#4B9C90"/><stop offset="1" stop-color="#23675F"/>
-                                    </linearGradient>
-                                    <linearGradient id="box-gold" x2=".9" y2=".35">
-                                        <stop stop-color="#B77531"/><stop offset=".24" stop-color="#FFF2B8"/><stop offset=".54" stop-color="#E5AA4B"/>
-                                        <stop offset=".81" stop-color="#FFF4CD"/><stop offset="1" stop-color="#C18338"/>
-                                    </linearGradient>
-                                    <linearGradient id="box-satin">
-                                        <stop stop-color="#922740"/><stop offset=".16" stop-color="#D74C68"/><stop offset=".4" stop-color="#FB8996"/>
-                                        <stop offset=".67" stop-color="#DE526D"/><stop offset="1" stop-color="#941F43"/>
-                                    </linearGradient>
-                                    <linearGradient id="box-loop" x1=".28" y1="0" x2=".7" y2=".95">
-                                        <stop stop-color="#FFA8A8"/><stop offset=".35" stop-color="#E55E76"/><stop offset=".72" stop-color="#BD3155"/><stop offset="1" stop-color="#791938"/>
-                                    </linearGradient>
-                                    <linearGradient id="box-fold" x2="0" y2="1">
-                                        <stop stop-color="#731633"/><stop offset="1" stop-color="#D64662"/>
-                                    </linearGradient>
-                                    <pattern id="box-print" width="34" height="34" patternUnits="userSpaceOnUse">
-                                        <path d="M0 17 17 0 34 17 17 34Z" stroke="#F0FFDF" stroke-opacity=".2"/>
-                                        <path d="m17 13 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#FFF2BB" opacity=".8"/>
-                                    </pattern>
-                                    <path id="box-star" d="M0-15Q1-2 11 0Q1 2 0 15Q-1 2-11 0Q-1-2 0-15Z"/>
-                                    <g id="box-bow-half" stroke-linejoin="round">
-                                        <path d="M180 98C133 98 107 115 74 161L102 157 113 180C124 145 148 117 184 112Z" fill="url(#box-loop)" stroke="#AC3950" stroke-width="2"/>
-                                        <path d="M79 158Q130 100 168 104M113 173Q132 127 164 115" stroke="#F9C880" stroke-width="2"/>
-                                        <path d="M180 100C148 52 113 18 85 31C63 41 50 89 73 108C93 125 145 102 180 112Z" fill="url(#box-loop)" stroke="#AB334F" stroke-width="2.5"/>
-                                        <path d="M176 106C139 97 109 54 81 75C58 96 84 117 115 112L176 109Z" fill="url(#box-fold)" stroke="#F77E89" stroke-width="2"/>
-                                        <path d="M76 53C100 6 147 64 171 94M76 103C99 124 135 99 168 109" stroke="#FFDF9B" stroke-width="2.5" stroke-linecap="round"/>
-                                        <path d="M83 62Q99 31 143 76Q101 44 83 62Z" fill="#FFD0B6" opacity=".72"/>
-                                    </g>
-                                </defs>
-                                <ellipse cx="180" cy="331" rx="136" ry="12" fill="#673B39" opacity=".14"/>
-                                <rect x="42" y="145" width="276" height="183" rx="14" fill="url(#box-jade)" stroke="#22685E" stroke-width="3"/>
-                                <rect x="44" y="164" width="272" height="161" rx="12" fill="url(#box-print)"/>
-                                <path d="M49 177V310Q49 321 60 321H300Q311 321 311 310V177" stroke="url(#box-gold)" stroke-width="3"/>
-                                <path d="M149 162H211V328H149Z" fill="url(#box-satin)"/>
-                                <path d="M154 171V328M206 171V328" stroke="#FFDB94" stroke-width="2"/>
-                                <path d="M43 165H317V186Q180 177 43 186Z" fill="#193E39" opacity=".27"/>
-                                <path d="M30 134 59 108Q63 104 70 104H290Q297 104 301 108L330 134Z" fill="#BFE8D4" stroke="#478D7E" stroke-width="2"/>
-                                <rect x="28" y="128" width="304" height="46" rx="8" fill="url(#box-jade)" stroke="#266C62" stroke-width="3"/>
-                                <path d="M30 136H330M30 166H330" stroke="url(#box-gold)" stroke-width="3"/>
-                                <path d="M146 128 156 104H204L214 128V175H146Z" fill="url(#box-satin)"/>
-                                <path d="M151 174V129L161 105M209 174V129L199 105" stroke="#FFDB94" stroke-width="2"/>
-                                <use href="#box-bow-half"/>
-                                <use href="#box-bow-half" transform="translate(360 0) scale(-1 1)"/>
-                                <path d="M180 132C172 123 151 112 151 96C151 80 170 73 180 86C190 73 209 80 209 96C209 112 188 123 180 132Z" fill="url(#box-gold)" stroke="#A85A2A" stroke-width="2"/>
-                                <path d="M180 121C165 109 154 99 162 90Q171 83 180 96Q189 83 198 90C206 99 195 109 180 121Z" fill="url(#box-loop)"/>
-                                <path d="M166 96Q168 90 173 94" stroke="#FFE3C4" stroke-width="3" stroke-linecap="round"/>
-                                <rect x="59" y="213" width="242" height="80" rx="13" fill="#213E3B" opacity=".24"/>
-                                <rect x="59" y="208" width="242" height="80" rx="13" fill="#FFF9E8" stroke="url(#box-gold)" stroke-width="5"/>
-                                <path d="M77 216H283Q283 225 293 225V271Q283 271 283 280H77Q77 271 67 271V225Q77 225 77 216Z" stroke="#CD974C" stroke-width="1.5"/>
-                                <g fill="#D69A3F">
-                                    <use href="#box-star" transform="translate(180 221) scale(.53)"/>
-                                    <use href="#box-star" transform="translate(180 275) scale(.53)"/>
-                                    <use class="box-glint" href="#box-star" x="34" y="84"/>
-                                    <use class="box-glint" href="#box-star" x="307" y="38"/>
-                                    <use class="box-glint" href="#box-star" x="340" y="215"/>
-                                </g>
-                                <g fill="#FFF1AD">
-                                    <use class="box-glint" href="#box-star" x="64" y="199"/>
-                                    <use class="box-glint" href="#box-star" x="283" y="305"/>
+                            <svg viewBox="0 0 400 370" focusable="false">
+                                <image href="../assets/gzc_jy_Img/birthday-gift.svg" width="400" height="370"/>
+                                <g class="sparkles" fill="#e7a433">
+                                    <use href="#spark" x="48" y="75"/><use href="#spark" x="342" y="40"/>
+                                    <use href="#spark" transform="translate(370 254) scale(1.2)"/><use href="#spark" x="22" y="266"/>
+                                    <use href="#spark" transform="translate(26 97) scale(.55)"/><use href="#spark" transform="translate(368 66) scale(.5)"/>
+                                    <use href="#spark" x="183" y="99" fill="#fff9c8"/><use href="#spark" x="249" y="187" fill="#fff"/>
                                 </g>
                             </svg>
                         </div>
