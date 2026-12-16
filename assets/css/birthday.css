@@ -1,25 +1,34 @@
-body { --berry: #bb4355; --mint: var(--teal); display: flex; flex-direction: column; }
+body { --berry: #c93e55; display: flex; flex-direction: column; }
 body:has(.overlay:not([hidden])) { overflow: hidden; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sr-only { position: absolute; inset: 0 auto auto 0; margin: 0; padding: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .birthday-stage {
-    flex: 1; isolation: isolate; display: grid; place-items: center; position: relative;
-    padding: 56px 0; overflow: hidden; text-align: center; font: 700 23px/1.4 var(--hand);
+    flex: 1; isolation: isolate; display: grid; place-items: center; position: relative; overflow: hidden;
+    padding: 48px 0; text-align: center; font: 700 23px/1.4 var(--hand);
 }
-.flags {
-    position: absolute; top: -34px; left: -4%; z-index: -1; width: 36%; height: 104px;
-    display: flex; justify-content: space-evenly; align-items: end; border-bottom: 2px solid #8b7764;
-    border-radius: 50%; rotate: -12deg;
+.garlands, .balloons { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.garlands::before, .garlands::after, .balloons::before, .balloons::after {
+    content: ""; position: absolute; left: 0; width: min(33%, 500px); aspect-ratio: 460 / 255;
+    background: url("../gzc_jy_Img/birthday-garland.svg") center / contain no-repeat;
 }
-.flags.right { left: auto; right: -4%; scale: -1 1; rotate: 12deg; }
-.flags i { width: 12%; max-width: 64px; aspect-ratio: .86; translate: 0 100%; background: var(--grain), #ef9491; clip-path: polygon(0 0,100% 0,50% 100%); }
-.flags i:first-child { translate: 0 calc(100% - 17px); rotate: 14deg; }
-.flags i:last-child { translate: 0 calc(100% - 17px); rotate: -14deg; background-color: #e6a7bd; }
-.flags i:nth-child(2) { translate: 0 calc(100% - 4px); rotate: 6deg; background-color: #99cdc1; }
-.flags i:nth-child(3) { background-color: #f7d37d; }
-.flags i:nth-child(4) { translate: 0 calc(100% - 4px); rotate: -6deg; background-color: #99bedb; }
+.garlands::after { left: auto; right: 0; scale: -1 1; }
+.balloons::before, .balloons::after {
+    top: 51%; left: max(5%, 50% - 610px); width: min(19%, 24svh, 232px); aspect-ratio: 260 / 380;
+    background: url("../gzc_jy_Img/birthday-balloons.svg") left / 200% auto no-repeat;
+    transform: translateY(-36%); animation: drift 5s ease-in-out infinite;
+}
+.balloons::after { left: auto; right: max(5%, 50% - 610px); background-position: right; animation-delay: -2s; }
 .cake-dock { padding-inline: 8px; }
-.birthday-stage :is(h1,h2) { color: var(--berry); font-size: 76px; rotate: -4deg; margin-bottom: 12px; }
-.cake-scene { display: grid; justify-items: center; margin: 22px auto 0; width: min(90vw, 50svh, 460px); }
+.birthday-stage :is(h1,h2) {
+    width: fit-content; max-width: 100%; padding-bottom: .05em;
+    color: var(--berry); font-size: 90px; line-height: 1.16; rotate: -4deg; margin: 0 auto 24px;
+    paint-order: stroke fill; -webkit-text-stroke: .105em #fffdf6;
+    filter: drop-shadow(1px 4px #ffc854) drop-shadow(0 3px 1px #85503415);
+}
+.wish {
+    display: inline-block; position: relative; padding: 2px 28px; rotate: -1deg;
+    background: var(--grain), #ffe690; clip-path: polygon(0 0,100% 3%,97% 49%,100% 100%,0 96%,3% 51%);
+}
+.cake-scene { display: grid; justify-items: center; margin: 16px auto 0; width: min(90vw, 50svh, 458px); }
 .cake-scene:disabled { opacity: 1; }
 .birthday-cake-art { width: 100%; overflow: visible; }
 .birthday-cake-art image, .gift-jackpot image { filter: drop-shadow(0 8px 6px #7b514323); }
@@ -27,11 +36,16 @@ body:has(.overlay:not([hidden])) { overflow: hidden; }
 .sparkles use:nth-child(even) { animation-delay: -1.2s; }
 .sparkles use:nth-child(3n) { animation-delay: -.7s; }
 @keyframes twinkle { 50% { opacity: .28; } }
-.blow {
-    display: flex; gap: 10px; align-items: center; padding: 10px 24px; margin-top: 20px;
-    background: var(--berry); color: white; font-size: 18px; border-radius: 28px; box-shadow: var(--shadow);
+.blow, .gift-draw {
+    display: inline-flex; gap: 10px; align-items: center; justify-content: center;
+    padding: 10px 36px; background: var(--grain), #d34658; color: #fffdf6;
+    font: 700 19px/1.4 var(--hand); border: 2px solid #b9354b; border-radius: 40px;
+    box-shadow: inset 0 2px 0 #ffd0ad70, 0 4px #9c2a41, 0 9px 15px #ad40452b;
+    transition: translate .2s, background-color .2s;
 }
-.cake-scene:hover .blow { background: #a5374e; }
+.blow { margin-top: 20px; }
+.cake-scene:hover .blow, .gift-draw:hover:enabled { translate: 0 -3px; background-color: #e2515e; }
+.cake-scene:active .blow, .gift-draw:active:enabled { translate: 0 2px; }
 .flame { transform-box: fill-box; transform-origin: bottom center; animation: flicker .42s ease-in-out infinite alternate; }
 .second .flame { animation-delay: -.2s; }
 @keyframes flicker { from { transform: rotate(-6deg) scale(.93, 1.1); } to { transform: rotate(6deg) scale(1.06,.93); } }
@@ -49,56 +63,79 @@ body:has(.overlay:not([hidden])) { overflow: hidden; }
 .candles-out .cake-dock { opacity: 0; scale: .94; transition: .42s ease 1.68s; }
 .celebration-panel, .celebration-ready .cake-dock { display: none; }
 .celebration-ready .celebration-panel { display: block; width: 100%; animation: letterOpen .6s; }
-.age-number { display: block; font-size: 146px; line-height: 1; }
-.birthday-date { display: inline-block; padding: 4px 28px; margin: 8px 0 28px; border-block: 1px dashed var(--line); color: var(--teal); }
-.birthday-actions button { font-size: 19px; gap: 16px; }
-.letter-trigger { display: grid; place-items: center; width: 180px; }
-.letter-envelope {
-    position: relative; display: grid; place-items: center; width: 140px; height: 96px; margin: 20px 0 0;
-    background: var(--grain), #f7bcc5; border: 2px solid var(--berry); border-radius: 6px;
-    rotate: -6deg; box-shadow: var(--shadow); transition: rotate .3s; animation: letterFloat 4.5s ease-in-out infinite;
+.birthday-emblem { position: relative; margin: auto; width: min(78vw, 40svh, 385px); }
+.age-number { display: block; width: 100%; filter: drop-shadow(0 6px 3px #85503426); animation: drift 4s ease-in-out infinite; }
+.birthday-date {
+    position: relative; width: 76%; margin: -4% auto 0; padding: 3px 0 5px; color: white; font-size: 26px;
+    background: var(--grain), var(--teal); clip-path: polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%); rotate: -2deg;
 }
-.letter-trigger:hover .letter-envelope { rotate: 0deg; }
-.letter-envelope::before { content: ""; position: absolute; inset: 0; background: #fff5eb; clip-path: polygon(0 0, 100% 0, 50% 62%); }
-.letter-seal { z-index: 1; background: var(--berry); color: #fff; width: 37px; height: 37px; border-radius: 50%; line-height: 35px; }
-.letter-seal svg { fill: currentColor; width: 18px; }
-@keyframes letterFloat { 50% { translate: 0 -6px; } }
+.birthday-actions { display: flex; justify-content: center; gap: min(4vw, 52px); margin-top: 35px; }
+.birthday-actions button { display: grid; justify-items: center; width: min(44vw, 26svh, 236px); gap: 12px; font-size: 21px; }
+.birthday-actions img {
+    width: 89%; aspect-ratio: 1.1; object-fit: contain; rotate: -7deg; transition: rotate .25s, scale .25s;
+    filter: drop-shadow(0 6px 5px #67393421); animation: drift 4.5s ease-in-out infinite;
+}
+.birthday-actions .gift-box { rotate: 6deg; animation-delay: -2s; }
+.birthday-actions button:is(:hover,:focus-visible) img { rotate: 0deg; scale: 1.06; }
+.birthday-actions span { background: linear-gradient(transparent 70%, #ffdf82 70% 93%, transparent 93%); }
+.gift-trigger span { background: linear-gradient(transparent 70%, #a8e1cd 70% 93%, transparent 93%); }
+.birthday-actions .icon { width: .84em; }
+@keyframes drift { 50% { translate: 0 -7px; } }
 @keyframes letterOpen { from { opacity: 0; translate: 0 18px; } }
-.letter-paper { width: min(100%,580px); animation: letterOpen .4s; text-align: center; }
-.letter-body { text-align: left; white-space: pre-wrap; font: 700 19px/2.2 var(--hand); margin: 24px 0; background: linear-gradient(transparent calc(100% - 1px),var(--line) 1px) 0 0 / 100% 2.2em; }
-@media (max-width: 930px) {
-    .birthday-stage { padding: 86px 0 40px; }
-    .birthday-stage :is(h1,h2) { font-size: 54px; }
-    .flags { width: 40%; top: -65px; }
+.birthday-stage ~ .overlay { background: #2a213d73; backdrop-filter: blur(7px); }
+.letter-paper, .gift-paper {
+    text-align: center; background: var(--grain), #fffdf4; border: 1px solid #d9ad6b;
+    box-shadow: inset 0 0 0 5px #fffaf0, inset 0 0 0 6px #e9cb93, 0 22px 64px #25163045;
+    animation: letterOpen .38s ease-out;
 }
-@media (max-width: 540px) {
+.letter-paper { width: min(100%,580px); }
+.letter-paper .kicker svg { width: .85em; fill: currentColor; rotate: 12deg; }
+.letter-body { text-align: left; white-space: pre-wrap; font: 700 19px/2.2 var(--hand); margin: 24px 0; background: linear-gradient(transparent calc(100% - 1px),var(--line) 1px) 0 0 / 100% 2.2em; }
+@media (max-width: 1040px), (max-height: 820px) {
+    .birthday-stage :is(h1,h2) { font-size: 68px; margin-bottom: 19px; }
+    .birthday-stage { padding: 36px 0; }
+    .cake-scene { width: min(88vw, 46svh); margin-top: 12px; }
+    .birthday-actions { margin-top: 24px; }
+    .balloons::before { left: max(2%, 50% - 580px); }
+    .balloons::after { right: max(2%, 50% - 580px); }
+}
+@media (max-width: 1150px) {
+    .garlands::before, .garlands::after { width: 28%; }
+}
+@media (max-width: 810px) {
+    .garlands::before, .garlands::after { width: 34%; }
+    .balloons { display: none; }
+    .birthday-stage { padding: min(16vw, 11svh) 0 36px; }
+}
+@media (max-width: 600px) {
+    .garlands::before, .garlands::after { width: min(45%, 30svh - 75px); }
     .birthday-stage { font-size: 19px; }
-    .birthday-stage :is(h1,h2) { font-size: 42px; }
-    .age-number { font-size: 110px; }
-    .letter-envelope { width: 114px; height: 80px; margin-top: 30px; }
+    .birthday-stage :is(h1,h2) { font-size: 53px; }
+    .birthday-actions { gap: 6vw; margin-top: 36px; }
+    .birthday-actions button { font-size: 18px; }
+    .birthday-date { font-size: 23px; }
     .letter-body { font-size: 17px; }
 }
-@media (max-height: 790px) {
-    .birthday-stage { padding: 70px 0 24px; }
-    .birthday-stage :is(h1,h2) { font-size: 48px; }
-    .cake-scene { width: min(88vw, 45svh); margin-top: 14px; }
-    .flags { top: -60px; }
-    .age-number { font-size: 104px; }
+@media (max-height: 700px), (max-width: 355px) {
+    .birthday-stage { padding: 42px 0 20px; font-size: 18px; }
+    .birthday-stage :is(h1,h2) { font-size: 44px; margin-bottom: 14px; }
+    .garlands::before, .garlands::after { width: 31%; }
+    .birthday-actions { margin-top: 20px; }
+    .birthday-date { font-size: 20px; }
+    .blow { margin-top: 9px; font-size: 17px; padding: 8px 26px; }
 }
-@media (max-height: 640px) {
-    .flags { display: none; }
-    .birthday-stage { padding: 20px 0 32px; }
-    .birthday-stage :is(h1,h2) { font-size: 40px; }
-    .age-number { font-size: 68px; }
-}
-@media (max-height: 515px) and (min-width: 520px) {
+@media (max-height: 540px) and (min-width: 520px) {
+    .garlands, .balloons { display: none; }
     .birthday-stage { padding-block: 8px 12px; }
-    .cake-dock, .celebration-ready .celebration-panel { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 0 14px; max-width: 740px; }
-    .celebration-ready .celebration-panel { grid-template-columns: 1fr 1.45fr; }
-    .birthday-stage :is(h1,h2) { font-size: 36px; }
-    .cake-dock p, .birthday-date { grid-column: 1; align-self: start; }
-    .birthday-date { margin-bottom: 0; }
-    .cake-scene, .birthday-actions { grid-column: 2; grid-row: 1 / 4; align-self: center; }
-    .cake-scene { width: min(235px, 55svh, 100svh - 165px); margin-top: 0; }
-    .blow { margin-top: 6px; }
+    .cake-dock, .celebration-ready .celebration-panel {
+        display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 0 10px; max-width: 760px;
+    }
+    .birthday-stage :is(h1,h2) { font-size: 37px; }
+    .wish, .birthday-emblem { grid-column: 1; align-self: start; margin: 0 auto; }
+    .wish { padding-inline: 14px; }
+    .birthday-emblem { width: min(52svh, 32vw); }
+    .cake-scene, .birthday-actions { grid-column: 2; grid-row: 1 / 3; align-self: center; margin: auto; }
+    .birthday-actions { gap: 8px; }
+    .birthday-actions button { width: min(22vw, 40svh, 170px); font-size: 17px; }
+    .cake-scene { width: min(260px, 55svh, 100svh - 165px); }
 }

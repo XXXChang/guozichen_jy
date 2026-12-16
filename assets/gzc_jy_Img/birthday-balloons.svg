@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 380" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <radialGradient id="rose" cx=".32" cy=".28" r=".74">
+      <stop stop-color="#ffc6c3"/><stop offset=".55" stop-color="#ff929c"/><stop offset=".92" stop-color="#ed5b76"/><stop offset="1" stop-color="#ff9a99"/>
+    </radialGradient>
+    <radialGradient id="lagoon" cx=".3" cy=".23" r=".78">
+      <stop stop-color="#cdfbef"/><stop offset=".6" stop-color="#83d2c1"/><stop offset=".94" stop-color="#48a999"/><stop offset="1" stop-color="#99d7c7"/>
+    </radialGradient>
+    <radialGradient id="sun" cx=".3" cy=".2" r=".8">
+      <stop stop-color="#fffaa8"/><stop offset=".68" stop-color="#ffd659"/><stop offset="1" stop-color="#f4a132"/>
+    </radialGradient>
+    <g id="oval">
+      <path d="M-5 77L0 68L6 77Z" fill="currentColor"/>
+      <path d="M0 70C-26 69-58 27-58-9A58 58 0 0 1 58-9C58 27 27 70 0 70Z" stroke="currentColor" stroke-width="2"/>
+      <path d="M-45-21Q-42-38-26-47M-18-51l5-2M31 28q-4 8-11 13" stroke="#fff" stroke-width="6" opacity=".76"/>
+    </g>
+    <g id="heart" fill="url(#rose)" stroke="#de5360" stroke-width="2">
+      <path d="M-5 70L0 60L6 70Z"/>
+      <path d="M0 63C-16 49-80 11-67-34C-58-65-18-65 0-39C24-69 62-60 68-30C78 9 22 51 0 63Z"/>
+      <path d="M-54-24Q-50-43-32-43M-24-42l5 3M49-10Q43 6 31 14" stroke="#fff7e7" stroke-width="6" opacity=".85"/>
+    </g>
+    <path id="glint" d="M0-14Q1-2 11 0Q1 2 0 14Q-1 2-11 0Q-1-2 0-14Z" fill="#f3b636"/>
+  </defs>
+  <g stroke="#b98661" stroke-width="1.8">
+    <path d="M120 155C104 229 181 272 107 305S128 350 83 365M177 201C169 260 99 228 128 308C145 354 80 348 65 320M88 221C92 271 169 269 109 343Q99 362 132 374"/>
+    <path d="M373 168C332 247 470 261 392 326Q364 351 375 370M445 150Q373 228 424 300T442 368M409 242C426 300 347 285 384 311S421 350 391 359"/>
+  </g>
+  <use href="#heart" transform="translate(101 101) rotate(-16)"/>
+  <use href="#oval" transform="translate(189 148) rotate(15) scale(.76)" fill="url(#sun)" color="#e5a039"/>
+  <use href="#oval" transform="translate(75 167) rotate(-14) scale(.8)" fill="url(#lagoon)" color="#469e9c"/>
+  <use href="#oval" transform="translate(359 103) rotate(-12)" fill="url(#lagoon)" color="#469e9c"/>
+  <use href="#oval" transform="translate(459 104) rotate(20) scale(.82)" fill="url(#sun)" color="#e5a039"/>
+  <use href="#heart" transform="translate(423 179) rotate(14) scale(.96)"/>
+  <g stroke-width="5">
+    <path d="M156 17l6 10m59 207 9-6m95-8-8-9m167 46-5 10" stroke="#e97582"/>
+    <path d="M24 248l-8 8m203-193 9-9m85-38-2 9m30 261-6 9" stroke="#8abfe6"/>
+  </g>
+  <use href="#glint" x="191" y="53"/><use href="#glint" x="45" y="294"/>
+  <use href="#glint" x="304" y="174"/><use href="#glint" x="481" y="300"/>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 255" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="6" r="2.4" fill="#fff9e8"/>
+    </pattern>
+    <pattern id="stripes" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="5" height="13" fill="#fffcf1"/>
+    </pattern>
+    <path id="flag" d="M-34 0H34L1 83Z"/>
+    <g id="star">
+      <path d="M0-22L7-8L23-5L11 6L14 22L0 14L-15 21L-12 6L-23-6L-7-8Z" fill="#ffcf52" stroke="#d18b2d" stroke-width="2"/>
+      <path d="M-17-3L-5-5L0-16M-9 13L-8 8" stroke="#fff6bf" stroke-width="3"/>
+    </g>
+  </defs>
+  <path d="M66 94V207M222 84V198M364 33V114" stroke="#b98849" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <use href="#star" transform="translate(66 214) rotate(-12) scale(1.12)"/>
+  <use href="#star" transform="translate(222 199) rotate(10) scale(.65)"/>
+  <use href="#star" transform="translate(364 119) rotate(8) scale(.72)"/>
+  <g transform="translate(23 94) rotate(4)">
+    <use href="#flag" fill="#f57772"/><use href="#flag" fill="url(#stripes)" opacity=".62"/>
+  </g>
+  <g transform="translate(105 94) rotate(-4)">
+    <use href="#flag" fill="#64baa9"/><use href="#flag" fill="url(#dots)" opacity=".84"/>
+  </g>
+  <g transform="translate(183 83) rotate(-12)">
+    <use href="#flag" fill="#ffcd50"/>
+    <path d="M0 38C-4 34-17 27-12 19Q-7 12 0 20Q8 12 12 19C17 26 6 33 0 38" fill="#fffaf1"/>
+  </g>
+  <g transform="translate(260 62) rotate(-18)">
+    <use href="#flag" fill="#f490a7"/><use href="#flag" fill="url(#stripes)" opacity=".52"/>
+  </g>
+  <g transform="translate(333 33) rotate(-25)">
+    <use href="#flag" fill="#87bde7"/><use href="#flag" fill="url(#dots)" opacity=".84"/>
+  </g>
+  <use href="#flag" transform="translate(406 -5) rotate(-32)" fill="#f48a65"/>
+  <path d="M-10 91Q204 121 438-24" stroke="#976e4a" stroke-width="3"/>
+  <path d="M-10 89Q204 119 438-26" stroke="#ffeaba" stroke-width="1.5"/>
+</svg>

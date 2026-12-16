@@ -3,6 +3,7 @@ const journalIcons = {
     ArrowUpRight: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
     ArrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
     ArrowLeft: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+    RotateCcw: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
     ChevronRight: '<path d="m9 18 6-6-6-6"/>',
     ChevronLeft: '<path d="m15 18-6-6 6-6"/>',
     X: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',

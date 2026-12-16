@@ -12,11 +12,11 @@
     <nav class="page-nav" aria-label="页面导航"></nav>
 
     <main id="birthdayStage" class="birthday-stage" aria-label="生日蛋糕，点击任意位置吹灭蜡烛">
-        <div class="flags" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="flags right" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="garlands" aria-hidden="true"></div>
+        <div class="balloons" aria-hidden="true"></div>
         <div class="cake-dock">
             <h1>Happy Birthday</h1>
-            <p>宝宝，22 岁生日快乐！</p>
+            <p class="wish">宝宝，22 岁生日快乐！</p>
             <button class="cake-scene" id="blowCandles" type="button">
                 <svg class="birthday-cake-art" viewBox="0 0 400 360" fill="none" aria-hidden="true" focusable="false">
                     <defs>
@@ -61,16 +61,18 @@
 
         <section id="celebrationPanel" class="celebration-panel" aria-label="22 岁生日主界面" aria-hidden="true" inert>
             <h2>Happy Birthday</h2>
-            <span class="age-number">22</span>
-            <p class="birthday-date">2005.01.05</p>
+            <div class="birthday-emblem">
+                <img class="age-number" src="../assets/gzc_jy_Img/birthday-age.svg" alt="22">
+                <p class="birthday-date">2005.01.05</p>
+            </div>
             <div class="birthday-actions">
                 <button id="letterTrigger" class="letter-trigger" type="button" aria-label="打开给宝宝的一封信" title="给宝宝的一封信">
-                    <span class="letter-envelope" aria-hidden="true"><i class="letter-seal" data-icon="Heart"></i></span>
-                    <span>一封信</span>
+                    <img src="../assets/gzc_jy_Img/birthday-letter.svg" alt="">
+                    <span>一封信 <i data-icon="ArrowUpRight"></i></span>
                 </button>
                 <button id="giftTrigger" class="gift-trigger" type="button" aria-label="抽取生日礼物" title="生日礼物">
                     <img class="gift-box" src="../assets/gzc_jy_Img/birthday-gift.svg" alt="">
-                    <span>生日礼物</span>
+                    <span>生日礼物 <i data-icon="ArrowUpRight"></i></span>
                 </button>
             </div>
         </section>
@@ -81,7 +83,7 @@
         <article class="letter-paper sheet">
             <button id="letterClose" class="icon-button" data-icon="X" type="button" aria-label="关闭信件" title="关闭"></button>
             <section>
-                <span class="kicker">For you</span>
+                <span class="kicker">For you <i data-icon="Heart"></i></span>
                 <h2 id="letterTitle" class="letter-title">给宝宝的一封信</h2>
                 <p class="letter-body">这是一封信，这是一封信，这是一封信……
 
@@ -95,20 +97,40 @@
     <div id="giftDialog" class="gift-dialog overlay" role="dialog" aria-modal="true" aria-labelledby="giftTitle" hidden>
         <article id="giftPaper" class="gift-paper">
             <button id="giftClose" class="gift-close icon-button" data-icon="X" type="button" aria-label="关闭生日礼物" title="关闭"></button>
+            <button id="giftReset" class="gift-reset icon-button" data-icon="RotateCcw" type="button" aria-label="重置抽奖次数" title="测试：重置抽奖次数"></button>
             <div class="gift-content">
                 <header class="gift-heading">
-                    <p class="kicker">A little surprise</p>
+                    <p class="kicker"><i data-icon="Sparkles"></i> A little surprise <i data-icon="Sparkles"></i></p>
                     <h2 id="giftTitle" class="gift-title">转一份生日好运</h2>
                 </header>
                 <section id="giftPool" class="gift-wheel-stage" aria-label="九格生日转盘，六份礼物和三个下次好运">
-                    <svg id="giftWheel" class="gift-wheel" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
-                        <circle cx="200" cy="200" r="188" fill="#fffaf0" stroke="#e1c58a" stroke-width="2"/>
-                        <g id="giftSectors"></g>
-                        <circle cx="200" cy="200" r="181" fill="none" stroke="#d8b874" stroke-width="2"/>
-                        <circle cx="200" cy="200" r="188" fill="none" stroke="#d3ac60" stroke-width="4" stroke-dasharray="1 32" stroke-linecap="round"/>
+                    <svg class="gift-wheel" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+                        <defs>
+                            <g id="parcel" stroke-linejoin="round">
+                                <path d="M0-9C-7-23-18-9 0-9C16-9 9-23 0-9" fill="none" stroke="#ce4b56" stroke-width="3"/>
+                                <rect x="-13" y="-6" width="26" height="20" rx="2" fill="currentColor" stroke="#77514a" stroke-width="1.5"/>
+                                <rect x="-15" y="-9" width="30" height="7" rx="1.5" fill="currentColor" stroke="#77514a" stroke-width="1.5"/>
+                                <path d="M-3-9H3V14H-3Z" fill="#fff3c3"/>
+                            </g>
+                            <g id="lucky-heart">
+                                <path d="M0 14C-4 9-20 1-15-9Q-9-18 0-8Q9-18 15-9C20 1 4 9 0 14Z" fill="#fa8893" stroke="#b44257" stroke-width="1.8"/>
+                                <path d="M-11-5Q-11-9-7-9" fill="none" stroke="#fff5d9" stroke-width="3" stroke-linecap="round"/>
+                            </g>
+                        </defs>
+                        <circle cx="200" cy="200" r="181" fill="#fff8da" stroke="#c78639" stroke-width="3"/>
+                        <g id="giftWheel">
+                            <g id="giftSectors"></g>
+                            <circle class="marquee" cx="200" cy="200" r="190" fill="none" stroke="#fff9d2" stroke-width="8" pathLength="36" stroke-dasharray=".01 .99" stroke-linecap="round"/>
+                        </g>
                     </svg>
-                    <span class="gift-wheel-pointer" aria-hidden="true"></span>
-                    <span class="gift-wheel-hub" aria-hidden="true">♥</span>
+                    <span class="gift-wheel-pointer" aria-hidden="true"><i data-icon="Heart"></i></span>
+                    <label class="gift-wheel-hub" for="giftDraw" aria-hidden="true">
+                        <svg viewBox="-32 -32 64 64" focusable="false">
+                            <path d="M-5-22Q0-32 5-22L10-12L22-10Q32-8 25 0L16 9L18 21Q19 30 10 26L0 20L-11 26Q-20 30-18 20L-16 8L-25 0Q-32-8-22-10L-10-12Z" fill="#ffdf50" stroke="#ffac32" stroke-width="2"/>
+                            <path d="M-8 1V4M8 1V4M-3 6Q0 10 3 6" stroke="#793629" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                            <path d="M-20-5L-10-7M-5-12L-1-21" stroke="white" stroke-width="3.5" stroke-linecap="round"/>
+                        </svg>
+                    </label>
                 </section>
                 <div class="gift-result-slot" aria-live="polite" aria-atomic="true">
                     <div id="giftResult" class="gift-result" hidden>
@@ -125,14 +147,13 @@
                         </div>
                         <h3 id="giftResultName"></h3>
                     </div>
+                    <p id="giftStatus" class="gift-status">三次机会，转一份生日好运。</p>
                 </div>
             </div>
             <div class="gift-footer">
                 <button id="giftDraw" class="gift-draw" type="button">转动生日好运</button>
-                <p id="giftStatus" class="gift-status" role="status" aria-live="polite">三次机会，转一份生日好运。</p>
-                <div class="gift-test-controls">
-                    <span id="giftTestCount" class="gift-test-count" role="status">已抽 0 / 3 次</span>
-                    <button id="giftReset" class="gift-reset" type="button">测试：重置抽奖次数</button>
+                <div class="gift-progress"><span id="giftTestCount" role="status">已抽 0 / 3 次</span>
+                    <span class="gift-stamps" aria-hidden="true"><i data-icon="Heart"></i><i data-icon="Heart"></i><i data-icon="Heart"></i></span>
                 </div>
             </div>
         </article>
@@ -142,7 +163,7 @@
     <script src="../assets/js/journal.js"></script>
     <script src="../assets/data/birthday-gifts.js?v=20261216-box"></script>
     <script src="../assets/js/birthday-gifts.js?v=20261216-box"></script>
-    <script src="../assets/js/birthday-gift-wheel.js?v=20261216-box"></script>
+    <script src="../assets/js/birthday-gift-wheel.js?v=20261216-stars"></script>
     <script>
     (function () {
         const stage = document.getElementById('birthdayStage');

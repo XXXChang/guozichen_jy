@@ -17,13 +17,14 @@
         } = options;
         const wheelTitle = title.textContent;
         const cards = new Map();
+        const labels = [];
         let state = game.read();
         let drawing = false;
         let timer = null;
         let round = 0;
         let rotation = 0;
 
-        function svg(tag, attributes, text) {
+        function svg(tag, attributes = {}, text) {
             const element = document.createElementNS(svgNamespace, tag);
             Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
             if (text !== undefined) element.textContent = text;
@@ -46,17 +47,19 @@
             group.append(svg('path', {
                 class: 'gift-sector-shape',
                 d: `M200 200L${start.join(' ')}A178 178 0 0 1 ${end.join(' ')}Z`,
-                fill: prize.isRetry ? '#f4d9dc' : (index % 3 === 0 ? '#dcece0' : '#fff2d6')
+                fill: prize.isRetry ? '#ffd8d8' : (index % 3 === 0 ? '#c6eddf' : '#fff0bb')
             }));
-            const label = svg('g', {
-                transform: `translate(200 200) rotate(${index * slice}) translate(0 -119)`
-            });
+            const position = svg('g', { transform: `translate(${point(index * slice, 126)})` });
+            const label = svg('g');
+            labels.push(label);
             label.append(
-                svg('text', { class: 'gift-sector-ordinal', y: -14 }, prize.isRetry ? '♡' : '✦'),
-                svg('text', { class: 'gift-sector-label', y: 10 },
+                svg('use', { href: prize.isRetry ? '#lucky-heart' : '#parcel', y: -14,
+                    color: index % 3 === 0 ? '#fa8690' : '#68c4b3' }),
+                svg('text', { class: 'gift-sector-label', y: 15 },
                     prize.isRetry ? '下次好运' : prize.name)
             );
-            group.append(label);
+            position.append(label);
+            group.append(position);
             sectors.append(group);
             cards.set(prize.id, group);
         });
@@ -71,6 +74,7 @@
 
         function updateCount() {
             count.textContent = `已抽 ${state.history.length} / ${game.maxDraws} 次`;
+            count.setAttribute('data-used', state.history.length);
         }
 
         function setRotation(angle, duration = 0) {
@@ -82,6 +86,11 @@
                 ? `transform ${duration}ms cubic-bezier(.12,.65,.16,1)` : 'none';
             rotation = angle;
             wheel.style.transform = `rotate(${rotation}deg)`;
+            // 抵消转盘的旋转，图案和文字始终朝上。
+            labels.forEach(label => {
+                label.style.transition = wheel.style.transition;
+                label.style.transform = `rotate(${-rotation}deg)`;
+            });
         }
 
         function render(animate = false) {
