@@ -11,13 +11,13 @@
 <body data-page="birthday">
     <nav class="page-nav" aria-label="页面导航"></nav>
 
-    <main id="birthdayStage" class="birthday-stage" aria-label="生日蛋糕，点击任意位置吹灭蜡烛">
+    <main id="birthdayStage" class="birthday-stage" aria-label="生日蛋糕，点击蛋糕熄灭蜡烛">
         <div class="garlands" aria-hidden="true"></div>
         <div class="balloons" aria-hidden="true"></div>
         <div class="cake-dock">
             <h1>Happy Birthday</h1>
             <p class="wish">宝宝，22 岁生日快乐！</p>
-            <button class="cake-scene" id="blowCandles" type="button">
+            <button class="cake-scene" id="cakeTrigger" type="button" aria-label="点击蛋糕熄灭蜡烛">
                 <svg class="birthday-cake-art" viewBox="0 0 400 360" fill="none" aria-hidden="true" focusable="false">
                     <defs>
                         <linearGradient id="cake-flame" x2="0" y2="1">
@@ -55,7 +55,6 @@
                         <g class="smoke smoke-trail"><path pathLength="120" d="M0 1C8-6-7-12 0-20S8-30 2-36"/></g>
                     </g>
                 </svg>
-                <span class="blow"><i data-icon="Wind"></i>吹蜡烛</span>
             </button>
         </div>
 
@@ -211,7 +210,8 @@
             letterTrigger.focus({ preventScroll: true });
         }
 
-        stage.addEventListener('click', event => {
+        const cakeTrigger = document.getElementById('cakeTrigger');
+        cakeTrigger.addEventListener('click', event => {
             const x = event.detail ? event.clientX : innerWidth / 2;
             const y = event.detail ? event.clientY : innerHeight / 2;
             if (extinguished) {
@@ -221,10 +221,16 @@
 
             scatterHearts(x, y, 13);
             extinguished = true;
-            document.getElementById('blowCandles').disabled = true;
+            cakeTrigger.disabled = true;
             document.body.classList.add('candles-out');
             status.textContent = '蜡烛已经熄灭';
             window.setTimeout(revealCelebration, reduced ? 80 : 2100);
+        });
+        stage.addEventListener('click', event => {
+            if (!extinguished || event.target.closest('button,a')) return;
+            const x = event.detail ? event.clientX : innerWidth / 2;
+            const y = event.detail ? event.clientY : innerHeight / 2;
+            scatterHearts(x, y, 6);
         });
 
         function openDialog(dialog, focusTarget) {
