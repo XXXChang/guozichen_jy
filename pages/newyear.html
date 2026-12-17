@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#171921">
+    <title>跨年倒计时与烟花 | JY &amp; GZC</title>
+    <style>
+        @font-face { font-family: Caveat; src: url("../assets/fonts/caveat-latin-700-normal.woff2"); font-weight: 700; font-display: swap; }
+        @font-face { font-family: WenKai; src: url("../assets/fonts/wenkai-subset.woff2"); font-weight: 700; font-display: swap; }
+        :root { color-scheme: dark; --paper: #fff4df; --muted: #b8b4ba; --rose: #f598a6; --mint: #9fd9cb; --gold: #efc788; }
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { margin: 0; background: #171921; color: var(--paper); font: 15px/1.6 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+        svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+        :focus-visible { outline: 2px solid var(--mint); outline-offset: 6px; }
+        #night, #fireworks { position: fixed; inset: 0; width: 100%; height: 100dvh; pointer-events: none; }
+        #fireworks { z-index: 1; }
+        .night-nav { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; padding: max(24px, env(safe-area-inset-top)) 5%; gap: 12px; }
+        .back { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; }
+        .brand { font: 700 30px/1 Caveat, Georgia, serif; }
+        .back .heart { width: 15px; color: var(--rose); fill: currentColor; stroke: none; margin-left: -5px; }
+        .tools { display: flex; align-items: center; gap: 8px; }
+        .tool { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #fff4df30; border-radius: 50%; transition: background .2s; }
+        .tool:hover { background: #fff4df12; }
+        .tool[aria-pressed="true"] { color: var(--mint); border-color: #9fd9cb80; }
+        #soundToggle[aria-pressed="true"] .mute, #soundToggle[aria-pressed="false"] .waves,
+        #motionToggle[aria-pressed="true"] .pause, #motionToggle[aria-pressed="false"] .play { display: none; }
+        .scene { position: relative; z-index: 2; min-height: calc(100svh - 92px); display: flex; flex-direction: column; align-items: center; padding: 3.5svh 22px max(26px, env(safe-area-inset-bottom)); text-align: center; }
+        .edition { display: flex; align-items: center; justify-content: center; gap: 13px; color: var(--muted); font-size: 12px; }
+        .edition::before, .edition::after { content: ""; width: 30px; height: 1px; background: #fff4df40; }
+        h1 { font: 700 112px/1.2 Caveat, Georgia, serif; margin: 8px 0 0; text-shadow: 0 2px 20px #171921c4; }
+        h1 span { color: var(--gold); }
+        .for-you { margin: 3px 0 26px; font: 700 22px/1.6 WenKai, KaiTi, serif; color: #e8d9d7; }
+        .count-label { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+        .countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(480px, 100%); font-variant-numeric: tabular-nums; }
+        .digit { position: relative; display: grid; justify-items: center; gap: 8px; }
+        .digit + .digit::before { content: ""; position: absolute; left: 0; top: 8px; height: 42px; width: 1px; background: #fff4df26; }
+        .digit strong { font: 400 58px/1 Georgia, "Times New Roman", serif; text-shadow: 0 2px 12px #171921; }
+        .digit:last-child strong { color: var(--rose); }
+        .digit span { font-size: 11px; color: var(--muted); }
+        .date { margin: 16px 0 23px; color: var(--muted); font-size: 11px; }
+        .actions { display: flex; align-items: center; justify-content: center; gap: 22px; flex-wrap: wrap; }
+        .celebrate { display: inline-flex; justify-content: center; align-items: center; min-height: 48px; gap: 10px; padding: 10px 22px; border: 1px solid #f9b6b9; border-radius: 4px; background: #b94f65; box-shadow: inset 0 1px #ffc9c230; transition: background .2s, translate .2s; }
+        .celebrate:hover { background: #cb6175; translate: 0 -2px; }
+        .celebrate:active { translate: 0 1px; }
+        .rehearse { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #e5d6cb; font-size: 13px; border-bottom: 1px solid #e5d6cb50; }
+        .rehearse svg { width: 15px; height: 15px; }
+        .rehearse:hover { color: var(--gold); }
+        .closing { margin-top: auto; padding-top: 72px; text-shadow: 0 1px 8px #171921; }
+        .closing p { margin: 0 0 7px; font: 700 21px/1.6 WenKai, KaiTi, serif; }
+        .sign { display: flex; align-items: center; justify-content: center; gap: 10px; font: 700 23px/1.3 Caveat, Georgia, serif; color: var(--muted); }
+        .sign svg { color: var(--rose); width: 12px; fill: currentColor; stroke: none; }
+        .new-year .countdown { display: none; }
+        .new-year .count-label { color: var(--gold); font: 700 29px/1.5 WenKai, KaiTi, serif; margin: 6px 0 0; }
+        .new-year .date { margin-top: 4px; }
+        .rehearsal { position: fixed; inset: 0; z-index: 4; display: grid; align-content: center; justify-items: center; background: #171921ed; text-align: center; padding: 24px; }
+        .rehearsal p { color: var(--muted); margin: 0; font-size: 13px; }
+        .rehearsal strong { font: 400 164px/1.3 Georgia, serif; color: var(--gold); width: 100%; min-height: 213px; }
+        .rehearsal .rehearse { position: absolute; right: 5%; top: max(24px, env(safe-area-inset-top)); border: 0; }
+        .rehearsal .greeting { font: 700 70px/1.5 Caveat, WenKai, KaiTi, serif; }
+        .rehearsal.finishing { background: #171921a3; pointer-events: none; }
+        .rehearsal.finishing .rehearse { display: none; }
+        .scene[inert], .night-nav[inert] { visibility: hidden; }
+        .sr-only { position: absolute; top: 0; left: 0; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        @media (max-width: 600px) {
+            .night-nav { padding: max(17px, env(safe-area-inset-top)) 22px 12px; }
+            .brand { font-size: 27px; }
+            .back { gap: 7px; }
+            .tools { gap: 7px; }
+            .tool { width: 38px; height: 38px; }
+            .scene { min-height: calc(100svh - 73px); padding-top: 7svh; }
+            h1 { font-size: 76px; margin-top: 14px; }
+            .for-you { font-size: 19px; margin-bottom: 26px; }
+            .digit strong { font-size: 43px; }
+            .digit + .digit::before { top: 5px; height: 33px; }
+            .countdown { max-width: 340px; }
+            .edition { font-size: 11px; gap: 9px; }
+            .edition::before, .edition::after { width: 18px; }
+            .closing { padding-top: 100px; }
+            .closing p { font-size: 18px; }
+            .actions { gap: 18px; }
+        }
+        @media (max-width: 359px) {
+            .night-nav { padding-inline: 16px; }
+            .scene { padding-inline: 18px; padding-top: 4svh; }
+            h1 { font-size: 65px; }
+            .for-you { font-size: 17px; margin-bottom: 20px; }
+            .digit strong { font-size: 37px; }
+            .celebrate { padding-inline: 15px; }
+            .actions { gap: 15px; }
+        }
+        @media (max-height: 650px) {
+            .scene { padding-top: 0; }
+            h1 { font-size: 68px; }
+            .for-you { margin-bottom: 14px; }
+            .date { margin-block: 12px 16px; }
+            .closing { padding-top: 50px; }
+        }
+        @media (max-height: 460px) and (min-width: 480px) {
+            .night-nav { padding-block: 8px; }
+            .scene { min-height: calc(100svh - 60px); padding-bottom: 12px; }
+            .edition, .closing { display: none; }
+            h1 { font-size: 50px; margin-top: 0; }
+            .for-you { margin-block: 0 8px; font-size: 16px; }
+            .count-label { margin-bottom: 5px; font-size: 11px; }
+            .digit strong { font-size: 32px; }
+            .digit { gap: 2px; }
+            .digit + .digit::before { height: 26px; }
+            .countdown { width: 330px; }
+            .date { margin-block: 6px 9px; }
+            .celebrate { min-height: 40px; padding-block: 6px; }
+            .rehearsal strong { font-size: 100px; min-height: 130px; }
+            .rehearsal .greeting { font-size: 56px; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="night" aria-hidden="true"></canvas>
+    <canvas id="fireworks" aria-hidden="true"></canvas>
+    <header class="night-nav">
+        <a class="back" href="../index.html" aria-label="返回我们的手记" title="返回手记">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            <span class="brand">Our Diary</span>
+            <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C-10 7 5-4 12 6C20-5 33 8 12 22Z"/></svg>
+        </a>
+        <div class="tools">
+            <button class="tool" id="soundToggle" type="button" aria-label="开启烟花声音" aria-pressed="false" title="开启烟花声音">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5-6 4H2v6h3l6 4Z"/><path class="mute" d="m17 9 5 6m0-6-5 6"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/></svg>
+            </button>
+            <button class="tool" id="motionToggle" type="button" aria-label="暂停烟花动画" aria-pressed="false" title="暂停烟花动画">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14"/><path class="play" d="m8 4 12 8-12 8Z"/></svg>
+            </button>
+        </div>
+    </header>
+    <main class="scene">
+        <div class="edition">2026.12.31 <span aria-hidden="true">—</span> 2027.01.01</div>
+        <h1 id="yearTitle">Hello, <span>2027</span></h1>
+        <p class="for-you">和宝宝，一起跨年。</p>
+        <p class="count-label" id="countLabel">距离新的一年，还有</p>
+        <div id="countdown" class="countdown" role="timer" aria-label="距离北京时间 2027 年 1 月 1 日零点">
+            <div class="digit"><strong id="days">00</strong><span>天</span></div>
+            <div class="digit"><strong id="hours">00</strong><span>时</span></div>
+            <div class="digit"><strong id="minutes">00</strong><span>分</span></div>
+            <div class="digit"><strong id="seconds">00</strong><span>秒</span></div>
+        </div>
+        <p class="date" id="targetDate">2027 年 1 月 1 日 00:00 · 北京时间</p>
+        <div class="actions">
+            <button class="celebrate" id="celebrate" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2 7 7 2-7 2-2 7-2-7-7-2 7-2ZM20 2v4m2-2h-4M3 19v3m1.5-1.5h-3"/></svg>
+                放一场烟花
+            </button>
+            <button class="rehearse" id="rehearse" type="button">提前跨年
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+            </button>
+        </div>
+        <div class="closing">
+            <p>新的一年，也要一起走。</p>
+            <div class="sign">JY <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C-10 7 5-4 12 6C20-5 33 8 12 22Z"/></svg> GZC</div>
+        </div>
+    </main>
+    <section id="rehearsal" class="rehearsal" role="dialog" aria-modal="true" aria-label="跨年预演" tabindex="-1" hidden>
+        <button class="rehearse" id="cancelRehearsal" type="button">返回
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
+        </button>
+        <p id="rehearsalLabel">提前和宝宝，倒数十秒</p>
+        <strong id="rehearsalNumber" role="timer" aria-live="off">10</strong>
+        <p id="rehearsalNote">把第一场烟花，送给我们。</p>
+    </section>
+    <p class="sr-only" id="announcement" role="status"></p>
+    <noscript><p style="position:relative;text-align:center">开启 JavaScript 后即可查看倒计时和烟花。</p></noscript>
+    <script>
+    (() => {
+        const $ = id => document.getElementById(id);
+        const target = Date.parse('2027-01-01T00:00:00+08:00');
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        const sky = $('night').getContext('2d');
+        const ctx = $('fireworks').getContext('2d');
+        const palette = ['#ffd996', '#f89caf', '#9ae1d2', '#d0c0fa', '#fff0c6'];
+        const TAU = Math.PI * 2;
+        const rand = (a, b) => a + Math.random() * (b - a);
+        let width, height, horizon, ratio, stars = [];
+        let particles = [], rockets = [], frame = 0, last = 0, nextRocket = 0;
+        let paused = reduced.matches, sound = false, audio, noise, previousSound = 0;
+        let celebrated = false, rehearsalUntil = 0, finishUntil = 0, ticker;
+        const burstQueue = [];
+
+        function night() {
+            sky.clearRect(0, 0, width, height);
+            const skyWash = sky.createLinearGradient(0, 0, 0, height);
+            skyWash.addColorStop(0, '#171921');
+            skyWash.addColorStop(.68, '#28232c');
+            skyWash.addColorStop(1, '#1b2b30');
+            sky.fillStyle = skyWash;
+            sky.fillRect(0, 0, width, height);
+            for (const star of stars) {
+                sky.fillStyle = `rgba(255,237,207,${star.a})`;
+                sky.fillRect(star.x * width, star.y * horizon, star.r, star.r);
+            }
+            // 月牙、远岸和灯塔，与首页的海边封面呼应。
+            const moonX = width * .84, moonY = Math.max(100, height * .18), moonR = width < 600 ? 14 : 21;
+            sky.save();
+            sky.translate(moonX, moonY);
+            sky.rotate(-.7);
+            sky.fillStyle = '#eedfc1';
+            sky.beginPath();
+            sky.arc(0, 0, moonR, -.6, Math.PI + .6);
+            sky.quadraticCurveTo(moonR * .25, moonR * .18, moonR * Math.cos(-.6), moonR * Math.sin(-.6));
+            sky.fill();
+            sky.restore();
+            sky.fillStyle = '#142127';
+            sky.fillRect(0, horizon, width, height - horizon);
+            sky.beginPath();
+            sky.moveTo(0, horizon);
+            for (let x = 0; x <= width + 8; x += 8) {
+                sky.lineTo(x, horizon - 4 - 12 * Math.sin(x * .013) ** 2 - (x > width * .67 ? 9 : 0));
+            }
+            sky.lineTo(width, horizon + 6);
+            sky.lineTo(0, horizon + 6);
+            sky.fillStyle = '#111b21';
+            sky.fill();
+            const lx = width * .87, ly = horizon - 20;
+            sky.fillStyle = '#384246';
+            sky.beginPath();
+            sky.moveTo(lx - 5, ly); sky.lineTo(lx - 3, ly - 41);
+            sky.lineTo(lx + 3, ly - 41); sky.lineTo(lx + 5, ly); sky.fill();
+            sky.fillStyle = '#edd8a4';
+            sky.fillRect(lx - 4, ly - 45, 8, 5);
+            sky.fillStyle = '#8b5860';
+            sky.beginPath();
+            sky.moveTo(lx - 7, ly - 46); sky.lineTo(lx, ly - 52); sky.lineTo(lx + 7, ly - 46); sky.fill();
+            for (let i = 0; i < 140; i++) {
+                const t = i / 140, y = horizon + (height - horizon) * t;
+                sky.fillStyle = i % 4 ? '#87a8a512' : '#dfbd7b25';
+                const x = moonX + Math.sin(i * 23.4) * (8 + t * 53);
+                sky.fillRect(x, y, 2 + t * 18, .6 + t * .6);
+                sky.fillStyle = '#a2bcc00e';
+                sky.fillRect((i * 173.17) % width, y, 8 + t * 30, .65);
+            }
+        }
+
+        function size() {
+            width = innerWidth;
+            height = $('night').clientHeight || innerHeight;
+            horizon = height * .8;
+            ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2200000 / (width * height)));
+            for (const c of [sky, ctx]) {
+                c.canvas.width = width * ratio;
+                c.canvas.height = height * ratio;
+                c.setTransform(ratio, 0, 0, ratio, 0, 0);
+            }
+            if (!stars.length) stars = Array.from({ length: 120 }, () => ({ x: Math.random(), y: Math.random(), r: rand(.5, 1.3), a: rand(.12, .48) }));
+            particles = []; rockets = []; burstQueue.length = 0;
+            night();
+            if (paused) stillFireworks();
+        }
+
+        function boom() {
+            if (!sound || !audio || audio.state !== 'running' || audio.currentTime - previousSound < .25) return;
+            previousSound = audio.currentTime;
+            const source = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain();
+            source.buffer = noise;
+            filter.type = 'lowpass'; filter.frequency.value = 720;
+            gain.gain.setValueAtTime(.0001, audio.currentTime);
+            gain.gain.exponentialRampToValueAtTime(.19, audio.currentTime + .015);
+            gain.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + .65);
+            source.connect(filter).connect(gain).connect(audio.destination);
+            source.start(); source.stop(audio.currentTime + .7);
+            source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
+        }
+
+        function burst(x, y, color, heart = false) {
+            const count = width < 600 ? 94 : 140;
+            const radius = Math.min(width * .25, height * .2, 170);
+            for (let i = 0; i < count; i++) {
+                const a = TAU * i / count, speed = rand(.7, 1.08);
+                let vx = Math.cos(a), vy = Math.sin(a);
+                if (heart) {
+                    vx = Math.sin(a) ** 3;
+                    vy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16;
+                }
+                const life = rand(1.35, 2.6);
+                particles.push({ x, y, px: x, py: y, vx: vx * radius * speed, vy: vy * radius * speed,
+                    life, max: life, color, radius: rand(.7, 1.6), seed: rand(0, 10), tail: i % 3 === 0 });
+            }
+            if (particles.length > 1500) particles.splice(0, particles.length - 1500);
+        }
+
+        function launch(x, y, heart, color = palette[Math.floor(Math.random() * palette.length)]) {
+            if (rockets.length >= 6) return;
+            rockets.push({ x: x + rand(-35, 35), y: height + 8, tx: x, ty: y, startX: x, age: 0,
+                duration: rand(.7, 1.05), heart, color });
+        }
+
+        function stillFireworks() {
+            ctx.clearRect(0, 0, width, height);
+            for (const [u, v, color, heart] of [[.18, .28, palette[0], false], [.81, .37, palette[1], true], [.68, .13, palette[2], false]]) {
+                burst(width * u, height * v, color, heart);
+            }
+            for (const p of particles) {
+                ctx.globalAlpha = .65;
+                ctx.strokeStyle = p.color; ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.moveTo(p.x + p.vx * .55, p.y + p.vy * .55);
+                ctx.lineTo(p.x + p.vx * .74, p.y + p.vy * .74 + 3);
+                ctx.stroke();
+            }
+            ctx.globalAlpha = 1;
+            particles = [];
+        }
+
+        function render(now) {
+            frame = 0;
+            if (paused || document.hidden) return;
+            const dt = Math.min((now - (last || now)) / 1000, .04);
+            if (now - last < 30) { frame = requestAnimationFrame(render); return; }
+            last = now;
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = `rgba(0,0,0,${1 - Math.exp(-dt * 7)})`;
+            ctx.fillRect(0, 0, width, height);
+            ctx.globalCompositeOperation = 'lighter';
+            if (now >= nextRocket && !rehearsalUntil) {
+                const side = Math.random() > .5;
+                launch(width * rand(side ? .72 : .08, side ? .94 : .28), height * rand(.14, .46), Math.random() > .65);
+                nextRocket = now + rand(1000, 1800);
+            }
+            while (burstQueue.length && now >= burstQueue[0].time) {
+                const b = burstQueue.shift();
+                launch(b.x, b.y, b.heart, b.color);
+            }
+            for (let i = rockets.length - 1; i >= 0; i--) {
+                const r = rockets[i], oldX = r.x, oldY = r.y;
+                r.age += dt;
+                const p = Math.min(1, r.age / r.duration), eased = 1 - (1 - p) ** 2;
+                r.x = r.startX + (r.tx - r.startX) * eased;
+                r.y = height + (r.ty - height) * eased;
+                ctx.globalAlpha = .8;
+                ctx.strokeStyle = r.color; ctx.lineWidth = 1.7;
+                ctx.beginPath(); ctx.moveTo(oldX, oldY + 10); ctx.lineTo(r.x, r.y); ctx.stroke();
+                ctx.fillStyle = '#fff5de'; ctx.fillRect(r.x - 1, r.y - 2, 2, 4);
+                if (p === 1) { burst(r.x, r.y, r.color, r.heart); boom(); rockets.splice(i, 1); }
+            }
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.life -= dt;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                p.px = p.x; p.py = p.y;
+                const drag = Math.exp(-dt * 1.02);
+                p.vx *= drag; p.vy = p.vy * drag + 28 * dt;
+                p.x += p.vx * dt; p.y += p.vy * dt;
+                const fade = Math.min(1, p.life / .8) * (p.tail ? .72 + .28 * Math.sin(now * .018 + p.seed) ** 2 : 1);
+                ctx.globalAlpha = fade;
+                ctx.strokeStyle = p.color; ctx.lineWidth = p.radius;
+                ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+                ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.radius, p.radius);
+                // 同一束烟花在海面上拉成长短不一的倒影。
+                const reflectionY = horizon + (horizon - p.y) * .35;
+                if (reflectionY < height && p.y < horizon && i % 3 === 0) {
+                    ctx.globalAlpha = fade * .17;
+                    ctx.fillRect(p.x + 5 * Math.sin(p.y + now * .001), reflectionY, 3 + p.radius * 3, 1);
+                }
+            }
+            ctx.globalAlpha = 1;
+            ctx.globalCompositeOperation = 'source-over';
+            frame = requestAnimationFrame(render);
+        }
+
+        function start() {
+            if (!frame && !paused && !document.hidden) { last = performance.now(); frame = requestAnimationFrame(render); }
+        }
+        function stop() { cancelAnimationFrame(frame); frame = 0; }
+        function displayMotion() {
+            $('motionToggle').setAttribute('aria-pressed', String(paused));
+            const label = paused ? '播放烟花动画' : '暂停烟花动画';
+            $('motionToggle').setAttribute('aria-label', label); $('motionToggle').title = label;
+        }
+        function show() {
+            if (paused) { stillFireworks(); boom(); return; }
+            const now = performance.now();
+            burstQueue.length = 0;
+            for (let i = 0; i < 7; i++) burstQueue.push({
+                time: now + i * 320, x: width * (.13 + (i * .173) % .75), y: height * rand(.15, .4),
+                heart: i % 3 === 1, color: palette[i % palette.length]
+            });
+            start();
+        }
+
+        function closeRehearsal() {
+            rehearsalUntil = finishUntil = 0;
+            $('rehearsal').hidden = true;
+            $('rehearsal').classList.remove('finishing');
+            $('rehearsalNumber').classList.remove('greeting');
+            document.querySelector('.scene').inert = false;
+            document.querySelector('.night-nav').inert = false;
+            $('rehearse').focus({ preventScroll: true });
+        }
+        function finale(real) {
+            $('announcement').textContent = real ? '新年快乐！宝宝，2027 年也要在一起。' : '跨年预演结束，新年快乐！';
+            show();
+        }
+        function update() {
+            const now = Date.now(), remaining = Math.max(0, Math.ceil((target - now) / 1000));
+            for (const [id, value] of Object.entries({
+                days: Math.floor(remaining / 86400), hours: Math.floor(remaining / 3600) % 24,
+                minutes: Math.floor(remaining / 60) % 60, seconds: remaining % 60
+            })) $(id).textContent = String(value).padStart(2, '0');
+            if (now >= target && !celebrated) {
+                celebrated = true;
+                if (rehearsalUntil || finishUntil) closeRehearsal();
+                document.body.classList.add('new-year');
+                $('countLabel').textContent = '宝宝，新年快乐！';
+                $('targetDate').textContent = '2027 的第一场烟花，和你一起看。';
+                $('rehearse').firstChild.textContent = '再倒数一次 ';
+                finale(true);
+            }
+            if (rehearsalUntil) {
+                const left = Math.ceil((rehearsalUntil - now) / 1000);
+                if (left > 0) $('rehearsalNumber').textContent = left;
+                else {
+                    rehearsalUntil = 0; finishUntil = now + 2600;
+                    $('rehearsal').classList.add('finishing');
+                    $('rehearsalNumber').classList.add('greeting');
+                    $('rehearsalNumber').textContent = 'Hello, 2027';
+                    $('rehearsalLabel').textContent = '宝宝，新年快乐！';
+                    $('rehearsalNote').textContent = '预演结束，真正的新年还在向我们走来。';
+                    if (celebrated) $('rehearsalNote').textContent = '新的一年，也要一起走。';
+                    finale(false);
+                }
+            }
+            if (finishUntil && now >= finishUntil) closeRehearsal();
+        }
+
+        $('celebrate').addEventListener('click', show);
+        $('motionToggle').addEventListener('click', () => {
+            paused = !paused; displayMotion();
+            if (paused) stop(); else { nextRocket = 0; start(); }
+        });
+        $('soundToggle').addEventListener('click', async () => {
+            const button = $('soundToggle');
+            try {
+                if (!sound) {
+                    const Audio = window.AudioContext || window.webkitAudioContext;
+                    if (!Audio) throw new Error('Audio unavailable');
+                    audio ||= new Audio();
+                    await audio.resume();
+                    if (!noise) {
+                        noise = audio.createBuffer(1, audio.sampleRate * .7, audio.sampleRate);
+                        const data = noise.getChannelData(0);
+                        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+                    }
+                }
+                sound = !sound;
+                if (!sound) await audio?.suspend();
+                button.setAttribute('aria-pressed', String(sound));
+                const label = sound ? '关闭烟花声音' : '开启烟花声音';
+                button.setAttribute('aria-label', label); button.title = label;
+            } catch { $('announcement').textContent = '当前浏览器暂时无法开启声音，仍可以欣赏烟花。'; }
+        });
+        $('rehearse').addEventListener('click', () => {
+            if (rehearsalUntil || finishUntil) return;
+            rehearsalUntil = Date.now() + 10000;
+            $('rehearsalLabel').textContent = celebrated ? '再和宝宝，倒数十秒' : '提前和宝宝，倒数十秒';
+            $('rehearsalNote').textContent = '把第一场烟花，送给我们。';
+            $('rehearsalNumber').textContent = '10';
+            $('rehearsal').hidden = false;
+            document.querySelector('.scene').inert = true;
+            document.querySelector('.night-nav').inert = true;
+            $('cancelRehearsal').focus();
+        });
+        $('cancelRehearsal').addEventListener('click', closeRehearsal);
+        $('rehearsal').addEventListener('keydown', event => {
+            if (event.key === 'Escape') closeRehearsal();
+            if (event.key === 'Tab') { event.preventDefault(); $('cancelRehearsal').focus(); }
+        });
+        document.addEventListener('pointerdown', event => {
+            if (event.target.closest('button,a,.rehearsal') || paused || rehearsalUntil || finishUntil) return;
+            launch(Math.max(24, Math.min(width - 24, event.clientX)), Math.min(horizon - 30, Math.max(65, event.clientY)), true, palette[1]);
+        });
+        reduced.addEventListener('change', event => {
+            paused = event.matches; displayMotion();
+            if (paused) { stop(); stillFireworks(); } else start();
+        });
+        window.addEventListener('resize', size);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) { stop(); audio?.suspend(); }
+            else { update(); start(); if (sound) audio?.resume().catch(() => {}); }
+        });
+        window.addEventListener('pagehide', () => { stop(); clearInterval(ticker); audio?.suspend(); });
+        function startTicker() { clearInterval(ticker); ticker = setInterval(update, 200); update(); }
+        window.addEventListener('pageshow', () => { startTicker(); start(); });
+        displayMotion(); size(); update();
+        if (!paused && !celebrated) {
+            burst(width * .17, height * .26, palette[0]);
+            burst(width * .82, height * .34, palette[1], true);
+        }
+        startTicker(); start();
+
+        async function cachePage() {
+            if (location.protocol === 'file:' || !('serviceWorker' in navigator) || !navigator.onLine) return;
+            try {
+                await navigator.serviceWorker.register('../sw.js');
+                const { active } = await navigator.serviceWorker.ready;
+                active?.postMessage({ type: 'warm', loaded: performance.getEntriesByType('resource').map(e => e.name), previews: [] });
+            } catch { /* 下次联网时继续缓存。 */ }
+        }
+        cachePage();
+        window.addEventListener('online', cachePage);
+    })();
+    </script>
+</body>
+</html>
