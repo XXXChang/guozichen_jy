@@ -11,7 +11,8 @@
         :root { color-scheme: dark; --ink: #f7eee0; --muted: #a9bdb5; --gold: #f5d779; --rose: #e6abb1; }
         * { box-sizing: border-box; }
         [hidden] { display: none !important; }
-        body { margin: 0; min-width: 280px; background: #172424; color: var(--ink); font: 14px/1.6 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+        html { height: 100%; overflow: hidden; overscroll-behavior: none; }
+        body { position: fixed; inset: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); margin: 0; min-width: 280px; height: 100%; height: 100dvh; overflow: hidden; overscroll-behavior: none; background: #172424; color: var(--ink); font: 14px/1.6 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
         body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(155deg, #20282d, #152323 55%, #283d35); }
         button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
         button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
@@ -21,30 +22,31 @@
         .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
         .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
         #sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-        .sky-nav { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: max(22px, env(safe-area-inset-top)) 5% 12px; }
-        .back { display: inline-flex; gap: 11px; align-items: center; min-height: 44px; }
+        .sky-nav { grid-row: 1; position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: max(22px, env(safe-area-inset-top)) 5% 12px; pointer-events: none; }
+        .back { display: inline-flex; gap: 11px; align-items: center; min-height: 44px; pointer-events: auto; }
         .brand { font: 700 29px/1 Caveat, Georgia, serif; }
         .heart { color: var(--rose); width: 13px; height: 13px; fill: currentColor; stroke: none; }
         .tools { display: flex; gap: 9px; }
-        .tool { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #f7eee033; border-radius: 50%; transition: background .2s; }
+        .opening .tools::before { content: ""; width: 42px; }
+        .tool { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #f7eee033; border-radius: 50%; transition: background .2s; pointer-events: auto; }
         .tool:hover { background: #f7eee012; }
         .tool[aria-pressed="true"] { color: var(--gold); }
         #motionToggle[aria-pressed="true"] .pause, #motionToggle[aria-pressed="false"] .play { display: none; }
-        .scene { position: relative; display: flex; flex-direction: column; align-items: center; min-height: calc(100svh - 78px); padding: 15px 20px max(26px, env(safe-area-inset-bottom)); text-align: center; }
+        .scene { grid-row: 2; position: relative; display: flex; flex-direction: column; align-items: center; min-height: 0; overflow: hidden; padding: 15px 20px max(26px, env(safe-area-inset-bottom)); text-align: center; }
         .intro { position: relative; z-index: 2; pointer-events: none; }
         .edition { display: flex; align-items: center; justify-content: center; gap: 13px; color: var(--muted); font: 11px/1.5 Georgia, serif; }
         .edition::before, .edition::after { content: ""; width: 30px; height: 1px; background: #b9cabc50; }
         h1 { margin: 12px 0 6px; font: 700 37px/1.5 WenKai, KaiTi, serif; }
         .intro p { margin: 0; color: #c3cfc5; font: 700 17px/1.7 WenKai, KaiTi, serif; }
-        .bottle-stage { position: relative; display: grid; place-items: center; flex: 1; width: min(360px, 100%); margin: 6px 0 12px; }
-        .bottle { position: relative; display: grid; justify-items: center; width: 100%; padding-bottom: 8px; outline-offset: -9px; }
-        .bottle-art { display: block; width: 100%; height: auto; max-height: 447px; overflow: visible; transition: translate .45s; }
+        .bottle-stage { position: relative; display: grid; place-items: center; flex: 1; min-height: 0; width: min(360px, 100%); margin: 6px 0 12px; }
+        .bottle { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; width: 100%; height: 100%; max-height: 500px; min-height: 0; padding-bottom: 8px; outline-offset: -9px; }
+        .bottle-art { display: block; width: 100%; height: 100%; min-height: 0; max-height: 447px; overflow: visible; transition: translate .45s; }
         .bottle:hover:not(:disabled) .bottle-art { translate: 0 -5px; }
         .bottle-label { display: inline-flex; align-items: center; gap: 12px; padding: 9px 2px; border-bottom: 1px solid #e6d59870; font: 700 17px/1.6 WenKai, KaiTi, serif; color: #f8e5ad; }
         .bottle-label .icon { width: 17px; }
         .jar-glint { transform-box: fill-box; transform-origin: center; animation: glimmer 3.6s ease-in-out infinite alternate; }
         .bottle-stars { filter: url(#starShadow); }
-        .bottle-stars > use { transform-box: fill-box; transform-origin: center; animation: nestle 5s ease-in-out infinite alternate; animation-delay: var(--delay); }
+        .bottle-stars > use { transform-box: fill-box; transform-origin: center; animation: glimmer 3.5s ease-in-out infinite alternate; animation-delay: var(--delay); }
         .bottle-stars > use:nth-child(3n) { animation-direction: alternate-reverse; }
         .closing { position: relative; z-index: 2; margin-top: auto; pointer-events: none; }
         .closing p { margin: 0 0 6px; color: #cad3c9; font: 700 17px/1.7 WenKai, KaiTi, serif; }
@@ -52,23 +54,18 @@
         .signature .heart { width: 10px; height: 10px; }
         .star-field { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
         .wish-star { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; margin: -24px 0 0 -24px; pointer-events: auto; border-radius: 50%; }
-        .wish-star svg { width: var(--size); height: var(--size); overflow: visible; filter: drop-shadow(0 2px 3px #efce6440); transition: scale .25s, filter .25s; }
-        .wish-star .star-inner { display: grid; place-items: center; width: 100%; height: 100%; animation: drift var(--duration) ease-in-out var(--delay) infinite alternate; }
-        .wish-star:hover svg, .wish-star:focus-visible svg { scale: 1.2; filter: drop-shadow(0 0 8px #ffe69f80); }
+        .wish-star svg { width: var(--size); height: var(--size); overflow: visible; filter: drop-shadow(0 0 3px #ffd343b0); transition: scale .25s, filter .25s; }
+        .wish-star .star-inner { display: grid; place-items: center; width: 100%; height: 100%; animation: shimmer var(--duration) ease-in-out var(--delay) infinite; }
+        .wish-star:hover svg, .wish-star:focus-visible svg { scale: 1.2; filter: drop-shadow(0 0 7px #ffdd6fb0); }
         .wish-star[data-opened]::after { content: ""; position: absolute; bottom: 0; width: 3px; height: 3px; border-radius: 50%; background: #f5e6bc; }
-        .star-glint { position: absolute; width: 11px; height: 11px; right: 1px; top: 0; animation: glimmer var(--duration) ease-in-out var(--delay) infinite alternate; }
-        .star-glint::before, .star-glint::after { content: ""; position: absolute; background: #fff3cd; border-radius: 50%; }
-        .star-glint::before { width: 1px; height: 100%; left: 5px; top: 0; }
-        .star-glint::after { width: 100%; height: 1px; top: 5px; left: 0; }
         .opening .cork { transform-origin: 180px 92px; animation: uncork .85s cubic-bezier(.2,.7,.3,1) both; }
         .opening .jar { transform-origin: 180px 380px; animation: shiver .6s ease-in-out both; }
         .opening .bottle-stage { animation: bottle-away .65s .8s ease-in both; }
         .opening .bottle-label { visibility: hidden; }
         .released .scene { pointer-events: none; }
-        .released .scene { min-height: calc(100dvh - 78px); }
         .released h1 { font-size: 30px; }
         .released .intro p { font-size: 15px; }
-        dialog { width: min(354px, calc(100% - 44px)); max-height: calc(100dvh - 44px); padding: 0; border: 0; background: none; color: #4e493e; overflow: auto; color-scheme: light; }
+        dialog { position: fixed; width: min(354px, calc(100% - 44px)); max-height: calc(100dvh - 44px); padding: 0; border: 0; background: none; color: #4e493e; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; color-scheme: light; }
         dialog::backdrop { background: #0b171b99; backdrop-filter: blur(5px); }
         .note-paper { position: relative; padding: 37px 29px 28px; background: #fff9e9; box-shadow: inset 0 0 0 1px #e6d9bd; clip-path: polygon(0 0, 100% 0, 100% 98%, 96% 100%, 92% 98%, 88% 100%, 84% 98%, 80% 100%, 76% 98%, 72% 100%, 68% 98%, 64% 100%, 60% 98%, 56% 100%, 52% 98%, 48% 100%, 44% 98%, 40% 100%, 36% 98%, 32% 100%, 28% 98%, 24% 100%, 20% 98%, 16% 100%, 12% 98%, 8% 100%, 4% 98%, 0 100%); text-align: center; }
         dialog[open] .note-paper { animation: unfold .4s ease-out both; }
@@ -85,8 +82,7 @@
         .still *, .dormant * { animation-play-state: paused !important; }
         .still dialog[open] .note-paper { animation: none; }
         @keyframes glimmer { from { opacity: .25; } to { opacity: .95; } }
-        @keyframes nestle { from { translate: 0 0; } to { translate: 0 -3px; } }
-        @keyframes drift { from { transform: translateY(-4px) rotate(-6deg); } to { transform: translateY(4px) rotate(7deg); } }
+        @keyframes shimmer { 0%, 100% { opacity: .4; transform: scale(.68); } 38% { opacity: .7; transform: scale(.9); } 56% { opacity: 1; transform: scale(1.1); } 76% { opacity: .6; transform: scale(.82); } }
         @keyframes uncork { 15% { transform: translateY(3px) rotate(-4deg); } 58% { opacity: 1; } to { transform: translate(37px, -88px) rotate(26deg); opacity: 0; } }
         @keyframes shiver { 20% { rotate: -2deg; } 45% { rotate: 2deg; } 70% { rotate: -1deg; } to { rotate: 0deg; } }
         @keyframes bottle-away { to { opacity: 0; translate: 0 35px; scale: .92; } }
@@ -96,12 +92,12 @@
             .brand { font-size: 26px; }
             .back { gap: 8px; }
             .tool { width: 39px; height: 39px; }
-            .scene { min-height: calc(100svh - 66px); padding-top: 18px; padding-bottom: max(25px, env(safe-area-inset-bottom)); }
+            .opening .tools::before { width: 39px; }
+            .scene { padding-top: 18px; padding-bottom: max(25px, env(safe-area-inset-bottom)); }
             h1 { font-size: 31px; margin-top: 13px; }
             .intro p { font-size: 16px; }
             .bottle-stage { width: min(326px, 100%); margin-block: 8px 20px; }
             .closing p { font-size: 15px; }
-            .released .scene { min-height: calc(100dvh - 66px); }
             .released h1 { font-size: 26px; }
             .released .intro p { font-size: 14px; }
         }
@@ -121,11 +117,17 @@
         }
         @media (max-height: 460px) and (min-width: 460px) {
             .sky-nav { padding-block: 8px; }
-            .scene { min-height: calc(100svh - 60px); padding-top: 0; }
+            .scene { padding-top: 0; }
             .bottle-stage { width: 170px; margin-block: -14px 0; }
             .intro h1 { font-size: 23px; }
             .intro p, .closing p, .bottle-label { display: none; }
-            .released .scene { min-height: calc(100dvh - 60px); }
+        }
+        @media (max-width: 359px) {
+            .sky-nav { padding-inline: 14px; gap: 8px; }
+            .brand { font-size: 24px; }
+            .back { gap: 7px; }
+            .tool { width: 36px; height: 36px; }
+            .opening .tools::before { width: 36px; }
         }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { scroll-behavior: auto !important; }
@@ -137,14 +139,12 @@
     <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
         <defs>
             <linearGradient id="starGold" x1="0" y1="0" x2=".75" y2="1">
-                <stop stop-color="#fff7bf"/><stop offset=".48" stop-color="#ffdc6b"/><stop offset="1" stop-color="#e9ac3e"/>
+                <stop stop-color="#fff3a0"/><stop offset=".5" stop-color="#ffdf58"/><stop offset="1" stop-color="#f4bd37"/>
             </linearGradient>
-            <symbol id="paperStar" viewBox="0 0 100 100">
-                <path d="M50 6Q54 6 63 30L86 33Q97 34 88 44L72 60 76 83Q78 95 67 89L50 79 31 90Q20 95 23 83L27 60 11 45Q2 36 14 34L37 30 46 10Q48 6 50 6Z" fill="url(#starGold)" stroke="#ffe7a0" stroke-width="1.3"/>
-                <path d="M50 51 50 8 63 31ZM50 51 88 36 71 60Z" fill="#fff8cf" opacity=".55"/>
-                <path d="m50 51 24 35-4-26ZM50 51 24 85 28 60Z" fill="#d79624" opacity=".28"/>
-                <path d="m50 51-36-14 24-5Z" fill="#fff0a2" opacity=".7"/>
-                <path d="m40 30 9-19M17 37l19-3" fill="none" stroke="#fffce1" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+            <symbol id="lightStar" viewBox="0 0 100 100">
+                <path d="M50 2C53 39 59 46 96 50C59 54 53 61 50 98C47 61 41 54 4 50C41 46 47 39 50 2Z" fill="url(#starGold)"/>
+                <path d="M50 13Q51 48 84 50Q51 52 50 87Q49 52 16 50Q49 48 50 13Z" fill="#fff4ba" opacity=".85"/>
+                <path d="m50 44 6 6-6 6-6-6Z" fill="#fffce3"/>
             </symbol>
             <symbol id="sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2ZM20 2v4m-2-2h4M4 18v4m-2-2h4"/></symbol>
         </defs>
@@ -182,7 +182,7 @@
                         <linearGradient id="lip" x2="0" y2="1"><stop stop-color="#e2f9e5" stop-opacity=".35"/><stop offset=".5" stop-color="#91b7a7" stop-opacity=".05"/><stop offset="1" stop-color="#d4ead9" stop-opacity=".28"/></linearGradient>
                         <path id="jarShape" d="M140 105V132C140 143 113 148 96 171C84 188 82 202 82 226V345C82 368 106 382 180 382S278 368 278 345V226C278 202 276 188 264 171C247 148 220 143 220 132V105Z"/>
                         <clipPath id="jarClip"><use href="#jarShape"/></clipPath>
-                        <filter id="starShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#e5ba48" flood-opacity=".2"/></filter>
+                        <filter id="starShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="0" stdDeviation="2" flood-color="#ffd765" flood-opacity=".6"/></filter>
                     </defs>
                     <ellipse cx="180" cy="401" rx="109" ry="7" fill="#071310" opacity=".3"/>
                     <path d="M112 398Q180 408 248 398" fill="none" stroke="#cfe6c0" stroke-opacity=".12"/>
@@ -209,7 +209,7 @@
                         <g transform="rotate(13 253 179)">
                             <path d="m235 158 10-11h18l10 11v52h-38Z" fill="#e9dfc4" stroke="#b8a780" stroke-width=".7"/>
                             <circle cx="254" cy="155" r="2" fill="#697b69"/>
-                            <use href="#paperStar" x="244" y="168" width="20" height="20"/>
+                            <use href="#lightStar" x="244" y="168" width="20" height="20"/>
                             <text x="254" y="201" text-anchor="middle" fill="#7b6950" font-family="Georgia, serif" font-size="7">FOR YOU</text>
                         </g>
                         <g class="jar-glint" stroke="#f7f9d7" stroke-width="1" stroke-linecap="round">
@@ -230,7 +230,7 @@
     <dialog id="noteDialog" aria-labelledby="noteText" aria-describedby="noteNumber">
         <div class="note-paper">
             <button class="close-note" id="closeNote" aria-label="收好字条" title="收好字条" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
-            <svg class="note-star" aria-hidden="true"><use href="#paperStar"/></svg>
+            <svg class="note-star" aria-hidden="true"><use href="#lightStar"/></svg>
             <p class="note-edition">A LITTLE NOTE, JUST FOR YOU</p>
             <span class="note-number" id="noteNumber"></span>
             <p class="note-text" id="noteText"></p>
@@ -251,17 +251,15 @@
         const random = (min, max) => min + Math.random() * (max - min);
         const sky = $('sky'), ctx = sky.getContext('2d');
 
-        for (let row = 0; row < 5; row++) {
-            for (let column = 0; column < 5; column++) {
-                const star = document.createElementNS(svgNS, 'use');
-                const size = random(31, 44), x = 92 + column * 31 + random(-5, 5), y = 188 + row * 32 + random(-6, 6);
-                star.setAttribute('href', '#paperStar');
-                star.setAttribute('x', x); star.setAttribute('y', y);
-                star.setAttribute('width', size); star.setAttribute('height', size);
-                star.setAttribute('transform', `rotate(${random(-32, 32)} ${x + size / 2} ${y + size / 2})`);
-                star.style.setProperty('--delay', `${random(-5, 0)}s`);
-                $('bottledStars').append(star);
-            }
+        for (let index = 0; index < 28; index++) {
+            const star = document.createElementNS(svgNS, 'use');
+            const size = random(24, 39), x = random(95, 240), y = random(184, 338);
+            star.setAttribute('href', '#lightStar');
+            star.setAttribute('x', x); star.setAttribute('y', y);
+            star.setAttribute('width', size); star.setAttribute('height', size);
+            star.setAttribute('transform', `rotate(${random(-6, 6)} ${x + size / 2} ${y + size / 2})`);
+            star.style.setProperty('--delay', `${random(-5, 0)}s`);
+            $('bottledStars').append(star);
         }
 
         function drawSky(time = 0) {
@@ -299,20 +297,16 @@
             else drawSky();
         }
         function starPositions() {
-            const top = Math.max(136, document.querySelector('.intro').getBoundingClientRect().bottom + 25);
-            const bottom = Math.min(height - 38, document.querySelector('.closing').getBoundingClientRect().top - 25);
-            const cols = Math.min(10, Math.max(4, Math.floor((width - 28) / 65)));
-            const rows = Math.min(7, Math.max(2, Math.floor((bottom - top) / 62)));
-            const count = Math.min(50, cols * rows);
-            return Array.from({ length: count }, (_, index) => {
-                const row = Math.floor(index / cols), column = index % cols;
-                const rowCount = Math.min(cols, count - row * cols);
-                const cellWidth = (width - 52) / rowCount, cellHeight = Math.max(50, bottom - top) / Math.ceil(count / cols);
-                return {
-                    x: 26 + (column + .5) * cellWidth + random(-1, 1) * Math.max(0, (cellWidth - 54) / 2),
-                    y: top + (row + .5) * cellHeight + random(-1, 1) * Math.max(0, (cellHeight - 54) / 2)
-                };
-            });
+            const obstacles = ['.back', '.tools', '.intro', '.closing'].map(selector => document.querySelector(selector).getBoundingClientRect());
+            const points = [], count = Math.min(64, Math.round(width * height / 10500));
+            // 在整个视口中随机取点，给文字和触控区域留出空间。
+            for (let attempt = 0; points.length < count && attempt < count * 120; attempt++) {
+                const point = { x: random(28, width - 28), y: random(28, height - 28) };
+                if (obstacles.some(rect => point.x > rect.left - 31 && point.x < rect.right + 31 && point.y > rect.top - 31 && point.y < rect.bottom + 31)) continue;
+                if (points.some(other => Math.abs(point.x - other.x) < 54 && Math.abs(point.y - other.y) < 54)) continue;
+                points.push(point);
+            }
+            return points.sort((a, b) => a.y - b.y || a.x - b.x);
         }
         function scatter(origin) {
             const previous = [...field.children];
@@ -325,8 +319,8 @@
                 if (!previous[index]) {
                     star.className = 'wish-star'; star.type = 'button';
                     star.ariaLabel = `打开第${index + 1}颗星星的字条`; star.title = '打开一张字条';
-                    star.style.cssText = `--size:${random(29, 42)}px;--duration:${random(3.5, 6)}s;--delay:${random(-6, 0)}s`;
-                    star.innerHTML = '<span class="star-inner"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#paperStar"/></svg><span class="star-glint"></span></span>';
+                    star.style.cssText = `--size:${random(27, 46)}px;--duration:${random(2.6, 6.4)}s;--delay:${random(-7, 0)}s`;
+                    star.innerHTML = '<span class="star-inner"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#lightStar"/></svg></span>';
                     field.append(star);
                 }
                 star.style.left = `${point.x}px`; star.style.top = `${point.y}px`;
@@ -348,7 +342,8 @@
             if (mode !== 'bottled') return;
             mode = 'opening'; bottle.disabled = true;
             const rect = $('bottleArt').getBoundingClientRect();
-            const origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height * .24 };
+            const scale = Math.min(rect.width / 360, rect.height / 426);
+            const origin = { x: rect.left + rect.width / 2, y: rect.top + (rect.height - 426 * scale) / 2 + 102 * scale };
             document.body.classList.add('opening', 'released');
             $('sceneTitle').textContent = '一整片星光，都给宝宝';
             $('sceneSubtitle').textContent = '每一颗，都是藏不住的偏爱。';
