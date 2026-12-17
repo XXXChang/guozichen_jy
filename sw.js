@@ -1,6 +1,6 @@
 const root = self.registration.scope;
 const cacheName = `jy-diary:${root}`;
-const pages = ['index.html', 'pages/days.html', 'pages/story.html', 'pages/photos.html', 'pages/birthday.html', 'pages/newyear.html'];
+const pages = ['index.html', 'pages/days.html', 'pages/story.html', 'pages/photos.html', 'pages/birthday.html', 'pages/newyear.html', 'pages/wishes.html'];
 const essentials = [
     ...pages,
     ...['journal', 'home', 'days', 'story', 'photos', 'birthday', 'birthday-gifts'].map(name => `assets/css/${name}.css`),

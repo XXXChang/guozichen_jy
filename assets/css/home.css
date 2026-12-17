@@ -26,16 +26,19 @@
 .together::before, .together::after, footer::before, footer::after { content: ""; width: 32px; height: 1px; background: #8a9196; margin: 0 8px; }
 .together strong { position: relative; color: var(--rose); font: 700 49px/1.2 var(--hand); }
 .together .underline::after { bottom: -3px; border-color: #ef9a8b; }
-.newyear-entry {
+.activities { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 10px; margin-top: 16px; }
+.activity-entry {
     display: flex; align-items: center; justify-content: center; gap: 7px; width: fit-content; max-width: 100%;
-    margin: 16px auto 0; padding: 6px 10px; border-block: 1px dashed #ce4f5240;
+    min-height: 40px; padding: 6px 3px; border-block: 1px dashed #ce4f5240;
     color: #a9494f; font: 600 13px/1.5 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     transition: color .2s, background .2s;
 }
 .newyear-entry small { font: 700 19px/1 var(--hand); color: #986c26; }
-.newyear-entry .icon { width: 15px; height: 15px; }
-.newyear-entry i:first-child { color: #ba842d; }
-.newyear-entry:hover { color: #ce4f52; background: #fbe8e380; }
+.activity-entry .icon { width: 15px; height: 15px; }
+.activity-entry i:first-child { color: #ba842d; }
+.activity-entry:hover { color: #ce4f52; background: #fbe8e380; }
+.wishes-entry { color: #84642d; border-color: #ae8a494a; }
+.wishes-entry i:first-child .icon { fill: #f5d67d; stroke-width: 1.5; }
 .entries { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 .entry {
     position: relative; display: grid; justify-items: center; align-content: center; gap: 5px;

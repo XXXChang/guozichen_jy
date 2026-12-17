@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#172424">
+    <title>星星许愿瓶 | JY &amp; GZC</title>
+    <style>
+        @font-face { font-family: Caveat; src: url("../assets/fonts/caveat-latin-700-normal.woff2"); font-weight: 700; font-display: swap; }
+        @font-face { font-family: WenKai; src: url("../assets/fonts/wenkai-subset.woff2"); font-weight: 700; font-display: swap; }
+        :root { color-scheme: dark; --ink: #f7eee0; --muted: #a9bdb5; --gold: #f5d779; --rose: #e6abb1; }
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+        body { margin: 0; min-width: 280px; background: #172424; color: var(--ink); font: 14px/1.6 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+        body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: linear-gradient(155deg, #20282d, #152323 55%, #283d35); }
+        button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+        button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+        a { color: inherit; text-decoration: none; }
+        button:disabled { cursor: default; }
+        :focus-visible { outline: 2px solid var(--gold); outline-offset: 5px; }
+        .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+        .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+        #sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        .sky-nav { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: max(22px, env(safe-area-inset-top)) 5% 12px; }
+        .back { display: inline-flex; gap: 11px; align-items: center; min-height: 44px; }
+        .brand { font: 700 29px/1 Caveat, Georgia, serif; }
+        .heart { color: var(--rose); width: 13px; height: 13px; fill: currentColor; stroke: none; }
+        .tools { display: flex; gap: 9px; }
+        .tool { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #f7eee033; border-radius: 50%; transition: background .2s; }
+        .tool:hover { background: #f7eee012; }
+        .tool[aria-pressed="true"] { color: var(--gold); }
+        #motionToggle[aria-pressed="true"] .pause, #motionToggle[aria-pressed="false"] .play { display: none; }
+        .scene { position: relative; display: flex; flex-direction: column; align-items: center; min-height: calc(100svh - 78px); padding: 15px 20px max(26px, env(safe-area-inset-bottom)); text-align: center; }
+        .intro { position: relative; z-index: 2; pointer-events: none; }
+        .edition { display: flex; align-items: center; justify-content: center; gap: 13px; color: var(--muted); font: 11px/1.5 Georgia, serif; }
+        .edition::before, .edition::after { content: ""; width: 30px; height: 1px; background: #b9cabc50; }
+        h1 { margin: 12px 0 6px; font: 700 37px/1.5 WenKai, KaiTi, serif; }
+        .intro p { margin: 0; color: #c3cfc5; font: 700 17px/1.7 WenKai, KaiTi, serif; }
+        .bottle-stage { position: relative; display: grid; place-items: center; flex: 1; width: min(360px, 100%); margin: 6px 0 12px; }
+        .bottle { position: relative; display: grid; justify-items: center; width: 100%; padding-bottom: 8px; outline-offset: -9px; }
+        .bottle-art { display: block; width: 100%; height: auto; max-height: 447px; overflow: visible; transition: translate .45s; }
+        .bottle:hover:not(:disabled) .bottle-art { translate: 0 -5px; }
+        .bottle-label { display: inline-flex; align-items: center; gap: 12px; padding: 9px 2px; border-bottom: 1px solid #e6d59870; font: 700 17px/1.6 WenKai, KaiTi, serif; color: #f8e5ad; }
+        .bottle-label .icon { width: 17px; }
+        .jar-glint { transform-box: fill-box; transform-origin: center; animation: glimmer 3.6s ease-in-out infinite alternate; }
+        .bottle-stars { filter: url(#starShadow); }
+        .bottle-stars > use { transform-box: fill-box; transform-origin: center; animation: nestle 5s ease-in-out infinite alternate; animation-delay: var(--delay); }
+        .bottle-stars > use:nth-child(3n) { animation-direction: alternate-reverse; }
+        .closing { position: relative; z-index: 2; margin-top: auto; pointer-events: none; }
+        .closing p { margin: 0 0 6px; color: #cad3c9; font: 700 17px/1.7 WenKai, KaiTi, serif; }
+        .signature { display: flex; justify-content: center; align-items: center; gap: 10px; color: var(--muted); font: 700 23px/1.3 Caveat, Georgia, serif; }
+        .signature .heart { width: 10px; height: 10px; }
+        .star-field { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+        .wish-star { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; margin: -24px 0 0 -24px; pointer-events: auto; border-radius: 50%; }
+        .wish-star svg { width: var(--size); height: var(--size); overflow: visible; filter: drop-shadow(0 2px 3px #efce6440); transition: scale .25s, filter .25s; }
+        .wish-star .star-inner { display: grid; place-items: center; width: 100%; height: 100%; animation: drift var(--duration) ease-in-out var(--delay) infinite alternate; }
+        .wish-star:hover svg, .wish-star:focus-visible svg { scale: 1.2; filter: drop-shadow(0 0 8px #ffe69f80); }
+        .wish-star[data-opened]::after { content: ""; position: absolute; bottom: 0; width: 3px; height: 3px; border-radius: 50%; background: #f5e6bc; }
+        .star-glint { position: absolute; width: 11px; height: 11px; right: 1px; top: 0; animation: glimmer var(--duration) ease-in-out var(--delay) infinite alternate; }
+        .star-glint::before, .star-glint::after { content: ""; position: absolute; background: #fff3cd; border-radius: 50%; }
+        .star-glint::before { width: 1px; height: 100%; left: 5px; top: 0; }
+        .star-glint::after { width: 100%; height: 1px; top: 5px; left: 0; }
+        .opening .cork { transform-origin: 180px 92px; animation: uncork .85s cubic-bezier(.2,.7,.3,1) both; }
+        .opening .jar { transform-origin: 180px 380px; animation: shiver .6s ease-in-out both; }
+        .opening .bottle-stage { animation: bottle-away .65s .8s ease-in both; }
+        .opening .bottle-label { visibility: hidden; }
+        .released .scene { pointer-events: none; }
+        .released .scene { min-height: calc(100dvh - 78px); }
+        .released h1 { font-size: 30px; }
+        .released .intro p { font-size: 15px; }
+        dialog { width: min(354px, calc(100% - 44px)); max-height: calc(100dvh - 44px); padding: 0; border: 0; background: none; color: #4e493e; overflow: auto; color-scheme: light; }
+        dialog::backdrop { background: #0b171b99; backdrop-filter: blur(5px); }
+        .note-paper { position: relative; padding: 37px 29px 28px; background: #fff9e9; box-shadow: inset 0 0 0 1px #e6d9bd; clip-path: polygon(0 0, 100% 0, 100% 98%, 96% 100%, 92% 98%, 88% 100%, 84% 98%, 80% 100%, 76% 98%, 72% 100%, 68% 98%, 64% 100%, 60% 98%, 56% 100%, 52% 98%, 48% 100%, 44% 98%, 40% 100%, 36% 98%, 32% 100%, 28% 98%, 24% 100%, 20% 98%, 16% 100%, 12% 98%, 8% 100%, 4% 98%, 0 100%); text-align: center; }
+        dialog[open] .note-paper { animation: unfold .4s ease-out both; }
+        .close-note { position: absolute; top: 9px; right: 9px; display: grid; place-items: center; width: 40px; height: 40px; color: #83765c; }
+        .close-note:hover { color: #b04f59; }
+        .note-star { display: block; width: 49px; height: 49px; margin: 0 auto 13px; rotate: -10deg; }
+        .note-edition { margin: 0; color: #927e55; font: 10px/1.6 Georgia, serif; }
+        .note-number { display: block; margin: 13px 0 0; color: #a3885a; font: 12px/1.5 Georgia, serif; }
+        .note-text { display: grid; place-items: center; min-height: 116px; margin: 0; padding: 18px 0; overflow-wrap: anywhere; font: 700 29px/1.8 WenKai, KaiTi, serif; background: repeating-linear-gradient(transparent 0 35px, #c4ad7c22 35px 36px); }
+        .note-paper .signature { margin-top: 19px; color: #8b785d; font-size: 22px; }
+        .more-notes { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 14px; padding: 3px 9px; color: #8d6641; font: 700 15px/1.6 WenKai, KaiTi, serif; border-bottom: 1px solid #a88c5c70; }
+        .more-notes .icon { width: 15px; }
+        .sr-only { position: absolute; top: 0; left: 0; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        .still *, .dormant * { animation-play-state: paused !important; }
+        .still dialog[open] .note-paper { animation: none; }
+        @keyframes glimmer { from { opacity: .25; } to { opacity: .95; } }
+        @keyframes nestle { from { translate: 0 0; } to { translate: 0 -3px; } }
+        @keyframes drift { from { transform: translateY(-4px) rotate(-6deg); } to { transform: translateY(4px) rotate(7deg); } }
+        @keyframes uncork { 15% { transform: translateY(3px) rotate(-4deg); } 58% { opacity: 1; } to { transform: translate(37px, -88px) rotate(26deg); opacity: 0; } }
+        @keyframes shiver { 20% { rotate: -2deg; } 45% { rotate: 2deg; } 70% { rotate: -1deg; } to { rotate: 0deg; } }
+        @keyframes bottle-away { to { opacity: 0; translate: 0 35px; scale: .92; } }
+        @keyframes unfold { from { opacity: 0; transform: translateY(14px) rotate(-3deg) scale(.94); } to { opacity: 1; transform: none; } }
+        @media (max-width: 600px) {
+            .sky-nav { padding: max(14px, env(safe-area-inset-top)) 20px 8px; }
+            .brand { font-size: 26px; }
+            .back { gap: 8px; }
+            .tool { width: 39px; height: 39px; }
+            .scene { min-height: calc(100svh - 66px); padding-top: 18px; padding-bottom: max(25px, env(safe-area-inset-bottom)); }
+            h1 { font-size: 31px; margin-top: 13px; }
+            .intro p { font-size: 16px; }
+            .bottle-stage { width: min(326px, 100%); margin-block: 8px 20px; }
+            .closing p { font-size: 15px; }
+            .released .scene { min-height: calc(100dvh - 66px); }
+            .released h1 { font-size: 26px; }
+            .released .intro p { font-size: 14px; }
+        }
+        @media (max-height: 740px) {
+            .scene { padding-top: 2px; }
+            .bottle-stage { width: min(280px, 100%); margin-block: 0 9px; }
+            .bottle-label { font-size: 16px; padding-block: 5px; }
+            h1 { margin-block: 6px 2px; font-size: 29px; }
+            .intro p { font-size: 15px; }
+            .closing p { font-size: 14px; }
+        }
+        @media (max-height: 590px) {
+            .bottle-stage { width: min(225px, 100%); }
+            .scene { padding-bottom: 15px; }
+            .intro .edition { display: none; }
+            .closing p { margin-bottom: 2px; }
+        }
+        @media (max-height: 460px) and (min-width: 460px) {
+            .sky-nav { padding-block: 8px; }
+            .scene { min-height: calc(100svh - 60px); padding-top: 0; }
+            .bottle-stage { width: 170px; margin-block: -14px 0; }
+            .intro h1 { font-size: 23px; }
+            .intro p, .closing p, .bottle-label { display: none; }
+            .released .scene { min-height: calc(100dvh - 60px); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; }
+            dialog[open] .note-paper { animation: none; }
+        }
+    </style>
+</head>
+<body>
+    <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <linearGradient id="starGold" x1="0" y1="0" x2=".75" y2="1">
+                <stop stop-color="#fff7bf"/><stop offset=".48" stop-color="#ffdc6b"/><stop offset="1" stop-color="#e9ac3e"/>
+            </linearGradient>
+            <symbol id="paperStar" viewBox="0 0 100 100">
+                <path d="M50 6Q54 6 63 30L86 33Q97 34 88 44L72 60 76 83Q78 95 67 89L50 79 31 90Q20 95 23 83L27 60 11 45Q2 36 14 34L37 30 46 10Q48 6 50 6Z" fill="url(#starGold)" stroke="#ffe7a0" stroke-width="1.3"/>
+                <path d="M50 51 50 8 63 31ZM50 51 88 36 71 60Z" fill="#fff8cf" opacity=".55"/>
+                <path d="m50 51 24 35-4-26ZM50 51 24 85 28 60Z" fill="#d79624" opacity=".28"/>
+                <path d="m50 51-36-14 24-5Z" fill="#fff0a2" opacity=".7"/>
+                <path d="m40 30 9-19M17 37l19-3" fill="none" stroke="#fffce1" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+            </symbol>
+            <symbol id="sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2ZM20 2v4m-2-2h4M4 18v4m-2-2h4"/></symbol>
+        </defs>
+    </svg>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <header class="sky-nav">
+        <a class="back" href="../index.html" aria-label="返回我们的手记" title="返回手记">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            <span class="brand">Our Diary</span>
+            <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+        </a>
+        <div class="tools">
+            <button class="tool" id="resetBottle" hidden aria-label="把星星装回瓶子" title="把星星装回瓶子">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.7 6.4M3 4v7h7"/></svg>
+            </button>
+            <button class="tool" id="motionToggle" aria-pressed="false" aria-label="暂停动画" title="暂停动画">
+                <svg class="icon pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+                <svg class="icon play" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg>
+            </button>
+        </div>
+    </header>
+    <main class="scene">
+        <div class="intro">
+            <div class="edition">A BOTTLE OF LITTLE WISHES</div>
+            <h1 id="sceneTitle">星星许愿瓶</h1>
+            <p id="sceneSubtitle">攒了一整瓶星光，等宝宝来拆。</p>
+        </div>
+        <div class="bottle-stage" id="bottleStage">
+            <button class="bottle" id="bottle" aria-label="打开星星瓶">
+                <svg class="bottle-art" id="bottleArt" viewBox="0 0 360 426" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="glass" x1="0" y1=".1" x2="1" y2=".4"><stop stop-color="#d9fff3" stop-opacity=".2"/><stop offset=".15" stop-color="#c6e9d8" stop-opacity=".04"/><stop offset=".7" stop-color="#d5e7dd" stop-opacity=".025"/><stop offset=".94" stop-color="#e6fff3" stop-opacity=".15"/><stop offset="1" stop-color="#b6e2cc" stop-opacity=".24"/></linearGradient>
+                        <linearGradient id="edge" x1="0" y1="0" x2="1" y2=".9"><stop stop-color="#f0fff4" stop-opacity=".7"/><stop offset=".35" stop-color="#a5cfc4" stop-opacity=".22"/><stop offset=".74" stop-color="#c3e7d7" stop-opacity=".2"/><stop offset="1" stop-color="#eeffef" stop-opacity=".55"/></linearGradient>
+                        <linearGradient id="cork" x2=".8" y2="1"><stop stop-color="#e3bf87"/><stop offset=".55" stop-color="#bc925d"/><stop offset="1" stop-color="#9a734a"/></linearGradient>
+                        <linearGradient id="lip" x2="0" y2="1"><stop stop-color="#e2f9e5" stop-opacity=".35"/><stop offset=".5" stop-color="#91b7a7" stop-opacity=".05"/><stop offset="1" stop-color="#d4ead9" stop-opacity=".28"/></linearGradient>
+                        <path id="jarShape" d="M140 105V132C140 143 113 148 96 171C84 188 82 202 82 226V345C82 368 106 382 180 382S278 368 278 345V226C278 202 276 188 264 171C247 148 220 143 220 132V105Z"/>
+                        <clipPath id="jarClip"><use href="#jarShape"/></clipPath>
+                        <filter id="starShadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#e5ba48" flood-opacity=".2"/></filter>
+                    </defs>
+                    <ellipse cx="180" cy="401" rx="109" ry="7" fill="#071310" opacity=".3"/>
+                    <path d="M112 398Q180 408 248 398" fill="none" stroke="#cfe6c0" stroke-opacity=".12"/>
+                    <g class="jar">
+                        <use href="#jarShape" fill="url(#glass)" stroke="url(#edge)" stroke-width="1.5"/>
+                        <g clip-path="url(#jarClip)">
+                            <g class="bottle-stars" id="bottledStars"></g>
+                            <path d="M96 207Q100 176 125 165M95 223V320" fill="none" stroke="#effff5" stroke-width="5" stroke-linecap="round" opacity=".19"/>
+                            <path d="M104 224V274M266 236V326" fill="none" stroke="#f6fff4" stroke-width="1.5" stroke-linecap="round" opacity=".42"/>
+                            <path d="M93 349Q180 374 268 349" fill="none" stroke="#dcf7dc" stroke-width="4" opacity=".09"/>
+                            <path d="M101 360Q180 382 259 360" fill="none" stroke="#e3f4dc" stroke-width="1" opacity=".4"/>
+                        </g>
+                        <path d="M145 112V133M214 114V134" stroke="#e7f9e9" stroke-width="2" stroke-linecap="round" opacity=".3"/>
+                        <g class="cork">
+                            <path d="m145 75 4 29Q180 112 211 104L215 75Z" fill="url(#cork)" stroke="#e5c996" stroke-width=".6"/>
+                            <ellipse cx="180" cy="75" rx="35" ry="8" fill="#d6b17c" stroke="#f0d8a6" stroke-width="1"/>
+                            <ellipse cx="180" cy="74" rx="28" ry="5" fill="none" stroke="#ac8553" stroke-width=".7" opacity=".65"/>
+                            <path d="m154 85 5 1m13 6 3-1m12 9 5 1m10-15 3-1m-42 15 2 1m18-20 3 1" stroke="#755635" stroke-linecap="round" opacity=".55"/>
+                        </g>
+                        <rect x="135" y="102" width="90" height="16" rx="7" fill="url(#lip)" stroke="#d6f2df" stroke-opacity=".4"/>
+                        <ellipse cx="180" cy="104" rx="44" ry="4" fill="none" stroke="#e7ffe9" stroke-opacity=".5"/>
+                        <path d="M138 125Q180 135 222 125M138 128Q180 139 222 128" fill="none" stroke="#c9ad78" stroke-width="2"/>
+                        <path d="M214 130Q235 129 238 145L252 184" fill="none" stroke="#c9ad78" stroke-width="1.2"/>
+                        <g transform="rotate(13 253 179)">
+                            <path d="m235 158 10-11h18l10 11v52h-38Z" fill="#e9dfc4" stroke="#b8a780" stroke-width=".7"/>
+                            <circle cx="254" cy="155" r="2" fill="#697b69"/>
+                            <use href="#paperStar" x="244" y="168" width="20" height="20"/>
+                            <text x="254" y="201" text-anchor="middle" fill="#7b6950" font-family="Georgia, serif" font-size="7">FOR YOU</text>
+                        </g>
+                        <g class="jar-glint" stroke="#f7f9d7" stroke-width="1" stroke-linecap="round">
+                            <path d="M112 181v14m-7-7h14M247 295v10m-5-5h10"/>
+                        </g>
+                    </g>
+                </svg>
+                <span class="bottle-label">打开星星瓶 <svg class="icon" aria-hidden="true"><use href="#sparkles"/></svg></span>
+            </button>
+        </div>
+        <footer class="closing">
+            <p id="closingText">星星很小，喜欢你这件事很大。</p>
+            <div class="signature">JY <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg> GZC</div>
+        </footer>
+    </main>
+    <div class="star-field" id="starField" role="group" aria-label="给宝宝的星光字条" hidden></div>
+    <p class="sr-only" id="status" role="status"></p>
+    <dialog id="noteDialog" aria-labelledby="noteText" aria-describedby="noteNumber">
+        <div class="note-paper">
+            <button class="close-note" id="closeNote" aria-label="收好字条" title="收好字条" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
+            <svg class="note-star" aria-hidden="true"><use href="#paperStar"/></svg>
+            <p class="note-edition">A LITTLE NOTE, JUST FOR YOU</p>
+            <span class="note-number" id="noteNumber"></span>
+            <p class="note-text" id="noteText"></p>
+            <div class="signature">JY <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg> GZC</div>
+            <button class="more-notes" id="moreNotes">再选一颗 <svg class="icon" aria-hidden="true"><use href="#sparkles"/></svg></button>
+        </div>
+    </dialog>
+    <script>
+    (() => {
+        // 将这里的占位内容替换成正式字条，每个字符串是一张。
+        const notes = Array.from({ length: 50 }, (_, index) => `字条${index + 1}`);
+        const $ = id => document.getElementById(id);
+        const bottle = $('bottle'), stage = $('bottleStage'), field = $('starField'), dialog = $('noteDialog');
+        const motion = $('motionToggle'), reset = $('resetBottle'), preference = matchMedia('(prefers-reduced-motion: reduce)');
+        const svgNS = 'http://www.w3.org/2000/svg';
+        let mode = 'bottled', paused = preference.matches, flights = [], bag = [], lastNote = -1, lastStar, needsLayout = false;
+        let skyFrame = 0, previousFrame = 0, width = 0, height = 0, dust = [];
+        const random = (min, max) => min + Math.random() * (max - min);
+        const sky = $('sky'), ctx = sky.getContext('2d');
+
+        for (let row = 0; row < 5; row++) {
+            for (let column = 0; column < 5; column++) {
+                const star = document.createElementNS(svgNS, 'use');
+                const size = random(31, 44), x = 92 + column * 31 + random(-5, 5), y = 188 + row * 32 + random(-6, 6);
+                star.setAttribute('href', '#paperStar');
+                star.setAttribute('x', x); star.setAttribute('y', y);
+                star.setAttribute('width', size); star.setAttribute('height', size);
+                star.setAttribute('transform', `rotate(${random(-32, 32)} ${x + size / 2} ${y + size / 2})`);
+                star.style.setProperty('--delay', `${random(-5, 0)}s`);
+                $('bottledStars').append(star);
+            }
+        }
+
+        function drawSky(time = 0) {
+            if (!ctx) return;
+            ctx.clearRect(0, 0, width, height);
+            for (const point of dust) {
+                const light = .28 + (Math.sin(time * .0006 + point.phase) + 1) * .23;
+                ctx.globalAlpha = light;
+                ctx.fillStyle = point.gold ? '#f9dfa1' : '#d0e5d7';
+                ctx.fillRect(point.x, point.y, point.size, point.size);
+                if (point.size > 1.4) {
+                    ctx.strokeStyle = '#f5e3b7'; ctx.lineWidth = .6;
+                    ctx.beginPath(); ctx.moveTo(point.x - 3, point.y); ctx.lineTo(point.x + 4, point.y);
+                    ctx.moveTo(point.x, point.y - 3); ctx.lineTo(point.x, point.y + 4); ctx.stroke();
+                }
+            }
+            ctx.globalAlpha = .13; ctx.strokeStyle = '#e0d9a7'; ctx.lineWidth = .65;
+            const constellation = [[.07,.38],[.13,.29],[.18,.37],[.24,.25],[.28,.31]];
+            ctx.beginPath();
+            constellation.forEach(([x,y], index) => index ? ctx.lineTo(x * width, y * height) : ctx.moveTo(x * width, y * height));
+            ctx.stroke(); ctx.globalAlpha = 1;
+        }
+        function tick(time) {
+            if (time - previousFrame > 45) { drawSky(time); previousFrame = time; }
+            skyFrame = requestAnimationFrame(tick);
+        }
+        function syncMotion() {
+            cancelAnimationFrame(skyFrame);
+            document.body.classList.toggle('still', paused);
+            document.body.classList.toggle('dormant', document.hidden);
+            motion.setAttribute('aria-pressed', String(paused));
+            motion.title = motion.ariaLabel = paused ? '继续动画' : '暂停动画';
+            flights.forEach(animation => paused ? animation.finish() : document.hidden ? animation.pause() : animation.play());
+            if (!paused && !document.hidden) skyFrame = requestAnimationFrame(tick);
+            else drawSky();
+        }
+        function starPositions() {
+            const top = Math.max(136, document.querySelector('.intro').getBoundingClientRect().bottom + 25);
+            const bottom = Math.min(height - 38, document.querySelector('.closing').getBoundingClientRect().top - 25);
+            const cols = Math.min(10, Math.max(4, Math.floor((width - 28) / 65)));
+            const rows = Math.min(7, Math.max(2, Math.floor((bottom - top) / 62)));
+            const count = Math.min(50, cols * rows);
+            return Array.from({ length: count }, (_, index) => {
+                const row = Math.floor(index / cols), column = index % cols;
+                const rowCount = Math.min(cols, count - row * cols);
+                const cellWidth = (width - 52) / rowCount, cellHeight = Math.max(50, bottom - top) / Math.ceil(count / cols);
+                return {
+                    x: 26 + (column + .5) * cellWidth + random(-1, 1) * Math.max(0, (cellWidth - 54) / 2),
+                    y: top + (row + .5) * cellHeight + random(-1, 1) * Math.max(0, (cellHeight - 54) / 2)
+                };
+            });
+        }
+        function scatter(origin) {
+            const previous = [...field.children];
+            const focused = previous.indexOf(document.activeElement);
+            const selected = previous.indexOf(lastStar);
+            const points = starPositions();
+            flights = [];
+            points.forEach((point, index) => {
+                const star = previous[index] || document.createElement('button');
+                if (!previous[index]) {
+                    star.className = 'wish-star'; star.type = 'button';
+                    star.ariaLabel = `打开第${index + 1}颗星星的字条`; star.title = '打开一张字条';
+                    star.style.cssText = `--size:${random(29, 42)}px;--duration:${random(3.5, 6)}s;--delay:${random(-6, 0)}s`;
+                    star.innerHTML = '<span class="star-inner"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#paperStar"/></svg><span class="star-glint"></span></span>';
+                    field.append(star);
+                }
+                star.style.left = `${point.x}px`; star.style.top = `${point.y}px`;
+                star.disabled = mode === 'opening';
+                if (origin && !paused) {
+                    const dx = origin.x - point.x, dy = origin.y - point.y;
+                    flights.push(star.animate([
+                        { transform: `translate(${dx}px, ${dy}px) rotate(${random(-50, 50)}deg) scale(.22)`, opacity: 0 },
+                        { transform: `translate(${dx * .65}px, ${dy - 95}px) rotate(${random(-90, 90)}deg) scale(.7)`, opacity: 1, offset: .35 },
+                        { transform: 'translate(0, 0) rotate(0) scale(1)', opacity: 1 }
+                    ], { duration: random(1100, 1450), delay: 320 + index * 5, easing: 'cubic-bezier(.16,.65,.28,1)', fill: 'backwards' }));
+                }
+            });
+            previous.slice(points.length).forEach(star => star.remove());
+            if (selected >= points.length) lastStar = field.lastElementChild;
+            if (focused >= points.length) field.lastElementChild?.focus({ preventScroll: true });
+        }
+        async function openBottle() {
+            if (mode !== 'bottled') return;
+            mode = 'opening'; bottle.disabled = true;
+            const rect = $('bottleArt').getBoundingClientRect();
+            const origin = { x: rect.left + rect.width / 2, y: rect.top + rect.height * .24 };
+            document.body.classList.add('opening', 'released');
+            $('sceneTitle').textContent = '一整片星光，都给宝宝';
+            $('sceneSubtitle').textContent = '每一颗，都是藏不住的偏爱。';
+            $('closingText').textContent = '愿每一颗星，都落在宝宝的心上。';
+            field.hidden = false;
+            scatter(origin);
+            await Promise.all(flights.map(animation => animation.finished.catch(() => {})));
+            flights = [];
+            mode = 'released';
+            document.body.classList.remove('opening');
+            stage.hidden = true; reset.hidden = false;
+            if (needsLayout) { scatter(); needsLayout = false; }
+            field.querySelectorAll('button').forEach(star => star.disabled = false);
+            $('status').textContent = '星星已经洒满天空。选择一颗星星，打开给宝宝的字条。';
+            field.querySelector('button')?.focus({ preventScroll: true });
+        }
+        function openNote(star) {
+            if (mode !== 'released' || dialog.open) return;
+            if (!bag.length) {
+                bag = notes.map((_, index) => index);
+                for (let index = bag.length - 1; index > 0; index--) {
+                    const next = Math.floor(Math.random() * (index + 1));
+                    [bag[index], bag[next]] = [bag[next], bag[index]];
+                }
+                if (bag.at(-1) === lastNote && bag.length > 1) [bag[0], bag[bag.length - 1]] = [bag.at(-1), bag[0]];
+            }
+            lastNote = bag.pop(); lastStar = star;
+            star.dataset.opened = 'true';
+            $('noteText').textContent = notes[lastNote];
+            $('noteNumber').textContent = `NO. ${String(lastNote + 1).padStart(2, '0')} / ${notes.length}`;
+            dialog.showModal();
+        }
+        bottle.addEventListener('click', openBottle);
+        field.addEventListener('click', event => {
+            const star = event.target.closest('.wish-star');
+            if (star) openNote(star);
+        });
+        $('closeNote').addEventListener('click', () => dialog.close());
+        $('moreNotes').addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+        dialog.addEventListener('close', () => lastStar?.isConnected && lastStar.focus({ preventScroll: true }));
+        reset.addEventListener('click', () => {
+            mode = 'bottled'; field.hidden = true; field.replaceChildren();
+            document.body.classList.remove('released', 'opening');
+            stage.hidden = false; bottle.disabled = false; reset.hidden = true;
+            $('sceneTitle').textContent = '星星许愿瓶';
+            $('sceneSubtitle').textContent = '攒了一整瓶星光，等宝宝来拆。';
+            $('closingText').textContent = '星星很小，喜欢你这件事很大。';
+            $('status').textContent = '星星已装回瓶子。';
+            bottle.focus({ preventScroll: true });
+        });
+        motion.addEventListener('click', () => { paused = !paused; syncMotion(); });
+        preference.addEventListener('change', event => { paused = event.matches; syncMotion(); });
+        document.addEventListener('visibilitychange', syncMotion);
+        window.addEventListener('pagehide', () => cancelAnimationFrame(skyFrame));
+        window.addEventListener('pageshow', syncMotion);
+        function resize() {
+            width = innerWidth; height = innerHeight;
+            const ratio = Math.min(devicePixelRatio || 1, 2);
+            sky.width = width * ratio; sky.height = height * ratio;
+            ctx?.setTransform(ratio, 0, 0, ratio, 0, 0);
+            dust = Array.from({ length: Math.min(140, Math.floor(width * height / 6500)) }, () => ({
+                x: Math.random() * width, y: Math.random() * height, size: random(.6, 1.7), phase: Math.random() * Math.PI * 2, gold: Math.random() > .55
+            }));
+            drawSky();
+            if (mode === 'released') scatter();
+            if (mode === 'opening') { needsLayout = true; flights.forEach(animation => animation.finish()); }
+        }
+        window.addEventListener('resize', resize);
+        resize(); syncMotion();
+        async function cachePage() {
+            if (location.protocol === 'file:' || !('serviceWorker' in navigator) || !navigator.onLine) return;
+            try {
+                await navigator.serviceWorker.register('../sw.js');
+                const { active } = await navigator.serviceWorker.ready;
+                active?.postMessage({ type: 'warm', loaded: performance.getEntriesByType('resource').map(entry => entry.name), previews: [] });
+            } catch { /* 下次联网时再补齐缓存。 */ }
+        }
+        cachePage();
+        window.addEventListener('online', cachePage);
+    })();
+    </script>
+</body>
+</html>
