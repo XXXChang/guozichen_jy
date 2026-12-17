@@ -33,7 +33,6 @@
         .edition::before, .edition::after { content: ""; width: 30px; height: 1px; background: #fff4df40; }
         h1 { font: 700 112px/1.2 Caveat, Georgia, serif; margin: 8px 0 0; text-shadow: 0 2px 20px #171921c4; }
         h1 span { color: var(--gold); }
-        .for-you { margin: 3px 0 26px; font: 700 22px/1.6 WenKai, KaiTi, serif; color: #e8d9d7; }
         .count-label { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
         .countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: min(480px, 100%); font-variant-numeric: tabular-nums; }
         .digit { position: relative; display: grid; justify-items: center; gap: 8px; }
@@ -50,7 +49,6 @@
         .rehearse svg { width: 15px; height: 15px; }
         .rehearse:hover { color: var(--gold); }
         .closing { margin-top: auto; padding-top: 72px; text-shadow: 0 1px 8px #171921; }
-        .closing p { margin: 0 0 7px; font: 700 21px/1.6 WenKai, KaiTi, serif; }
         .sign { display: flex; align-items: center; justify-content: center; gap: 10px; font: 700 23px/1.3 Caveat, Georgia, serif; color: var(--muted); }
         .sign svg { color: var(--rose); width: 12px; fill: currentColor; stroke: none; }
         .new-year .countdown { display: none; }
@@ -73,21 +71,18 @@
             .tool { width: 38px; height: 38px; }
             .scene { min-height: calc(100svh - 73px); padding-top: 7svh; }
             h1 { font-size: 76px; margin-top: 14px; }
-            .for-you { font-size: 19px; margin-bottom: 26px; }
             .digit strong { font-size: 43px; }
             .digit + .digit::before { top: 5px; height: 33px; }
             .countdown { max-width: 340px; }
             .edition { font-size: 11px; gap: 9px; }
             .edition::before, .edition::after { width: 18px; }
             .closing { padding-top: 100px; }
-            .closing p { font-size: 18px; }
             .actions { gap: 18px; }
         }
         @media (max-width: 359px) {
             .night-nav { padding-inline: 16px; }
             .scene { padding-inline: 18px; padding-top: 4svh; }
             h1 { font-size: 65px; }
-            .for-you { font-size: 17px; margin-bottom: 20px; }
             .digit strong { font-size: 37px; }
             .celebrate { padding-inline: 15px; }
             .actions { gap: 15px; }
@@ -95,7 +90,6 @@
         @media (max-height: 650px) {
             .scene { padding-top: 0; }
             h1 { font-size: 68px; }
-            .for-you { margin-bottom: 14px; }
             .date { margin-block: 12px 16px; }
             .closing { padding-top: 50px; }
         }
@@ -104,7 +98,6 @@
             .scene { min-height: calc(100svh - 60px); padding-bottom: 12px; }
             .edition, .closing { display: none; }
             h1 { font-size: 50px; margin-top: 0; }
-            .for-you { margin-block: 0 8px; font-size: 16px; }
             .count-label { margin-bottom: 5px; font-size: 11px; }
             .digit strong { font-size: 32px; }
             .digit { gap: 2px; }
@@ -138,7 +131,6 @@
     <main class="scene">
         <div class="edition">2026.12.31 <span aria-hidden="true">—</span> 2027.01.01</div>
         <h1 id="yearTitle">Hello, <span>2027</span></h1>
-        <p class="for-you">和宝宝，一起跨年。</p>
         <p class="count-label" id="countLabel">距离新的一年，还有</p>
         <div id="countdown" class="countdown" role="timer" aria-label="距离北京时间 2027 年 1 月 1 日零点">
             <div class="digit"><strong id="days">00</strong><span>天</span></div>
@@ -157,7 +149,6 @@
             </button>
         </div>
         <div class="closing">
-            <p>新的一年，也要一起走。</p>
             <div class="sign">JY <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22C-10 7 5-4 12 6C20-5 33 8 12 22Z"/></svg> GZC</div>
         </div>
     </main>
