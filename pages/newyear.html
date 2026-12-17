@@ -54,13 +54,28 @@
         .new-year .countdown { display: none; }
         .new-year .count-label { color: var(--gold); font: 700 29px/1.5 WenKai, KaiTi, serif; margin: 6px 0 0; }
         .new-year .date { margin-top: 4px; }
-        .rehearsal { position: fixed; inset: 0; z-index: 4; display: grid; align-content: center; justify-items: center; background: #171921ed; text-align: center; padding: 24px; }
-        .rehearsal p { color: var(--muted); margin: 0; font-size: 13px; }
-        .rehearsal strong { font: 400 164px/1.3 Georgia, serif; color: var(--gold); width: 100%; min-height: 213px; }
-        .rehearsal .rehearse { position: absolute; right: 5%; top: max(24px, env(safe-area-inset-top)); border: 0; }
-        .rehearsal .greeting { font: 700 70px/1.5 Caveat, WenKai, KaiTi, serif; }
-        .rehearsal.finishing { background: #171921a3; pointer-events: none; }
-        .rehearsal.finishing .rehearse { display: none; }
+        .rehearsal { position: fixed; inset: 0; z-index: 4; display: grid; place-items: center; background: #17192118; text-align: center; padding: 24px; }
+        .rehearsal-number {
+            display: grid; place-items: center; width: min(72vw, 340px); aspect-ratio: 1; padding: 0;
+            color: var(--gold); border: 0; background: transparent; font: 400 164px/1 Georgia, serif;
+            text-shadow: 0 0 34px #efc78880, 0 2px 18px #171921;
+            user-select: none; -webkit-tap-highlight-color: transparent;
+            transition: color .2s, transform .2s, text-shadow .2s;
+        }
+        .rehearsal-number:hover { color: #fff2ce; text-shadow: 0 0 42px #efc788b8, 0 2px 18px #171921; }
+        .rehearsal-number:active { transform: scale(.92); }
+        .rehearsal-number:focus-visible { outline: 2px solid var(--gold); outline-offset: 12px; border-radius: 50%; }
+        .rehearsal-return {
+            position: absolute; left: 50%; bottom: max(28px, env(safe-area-inset-bottom));
+            min-height: 44px; padding: 4px 7px; color: var(--paper); font-size: 17px;
+            text-decoration: underline; text-decoration-color: #fff4df70; text-underline-offset: 7px;
+            opacity: 0; transform: translate(-50%, 8px); transition: color .2s, opacity .35s, transform .35s;
+        }
+        .rehearsal-return:hover { color: var(--gold); text-decoration-color: currentColor; }
+        .rehearsal.finishing { background: #17192110; pointer-events: none; }
+        .rehearsal.finishing .rehearsal-number { display: none; }
+        .rehearsal.finished { background: #17192110; }
+        .rehearsal.finished .rehearsal-return { opacity: 1; transform: translate(-50%, 0); }
         .scene[inert], .night-nav[inert] { visibility: hidden; }
         .sr-only { position: absolute; top: 0; left: 0; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
         @media (max-width: 600px) {
@@ -105,8 +120,7 @@
             .countdown { width: 330px; }
             .date { margin-block: 6px 9px; }
             .celebrate { min-height: 40px; padding-block: 6px; }
-            .rehearsal strong { font-size: 100px; min-height: 130px; }
-            .rehearsal .greeting { font-size: 56px; }
+            .rehearsal-number { font-size: 100px; }
         }
     </style>
 </head>
@@ -153,12 +167,8 @@
         </div>
     </main>
     <section id="rehearsal" class="rehearsal" role="dialog" aria-modal="true" aria-label="跨年预演" tabindex="-1" hidden>
-        <button class="rehearse" id="cancelRehearsal" type="button">返回
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg>
-        </button>
-        <p id="rehearsalLabel">提前和宝宝，倒数十秒</p>
-        <strong id="rehearsalNumber" role="timer" aria-live="off">10</strong>
-        <p id="rehearsalNote">把第一场烟花，送给我们。</p>
+        <button class="rehearsal-number" id="rehearsalNumber" type="button" role="timer" aria-live="polite" aria-label="倒计时 10">10</button>
+        <button class="rehearsal-return" id="cancelRehearsal" type="button" hidden>返回</button>
     </section>
     <p class="sr-only" id="announcement" role="status"></p>
     <noscript><p style="position:relative;text-align:center">开启 JavaScript 后即可查看倒计时和烟花。</p></noscript>
@@ -175,7 +185,7 @@
         let width, height, horizon, ratio, stars = [];
         let particles = [], rockets = [], frame = 0, last = 0, nextRocket = 0;
         let paused = reduced.matches, sound = false, audio, noise, previousSound = 0;
-        let celebrated = false, rehearsalUntil = 0, finishUntil = 0, ticker;
+        let celebrated = false, rehearsalActive = false, rehearsalCount = 10, finishUntil = 0, ticker;
         const burstQueue = [];
 
         function night() {
@@ -312,7 +322,7 @@
             ctx.fillStyle = `rgba(0,0,0,${1 - Math.exp(-dt * 7)})`;
             ctx.fillRect(0, 0, width, height);
             ctx.globalCompositeOperation = 'lighter';
-            if (now >= nextRocket && !rehearsalUntil) {
+            if (now >= nextRocket && !rehearsalActive && !finishUntil) {
                 const side = Math.random() > .5;
                 launch(width * rand(side ? .72 : .08, side ? .94 : .28), height * rand(.14, .46), Math.random() > .65);
                 nextRocket = now + rand(1000, 1800);
@@ -379,16 +389,37 @@
         }
 
         function closeRehearsal() {
-            rehearsalUntil = finishUntil = 0;
+            rehearsalActive = false;
+            finishUntil = 0;
             $('rehearsal').hidden = true;
-            $('rehearsal').classList.remove('finishing');
-            $('rehearsalNumber').classList.remove('greeting');
+            $('rehearsal').classList.remove('finishing', 'finished');
+            $('rehearsalNumber').hidden = false;
+            $('rehearsalNumber').textContent = '10';
+            $('rehearsalNumber').setAttribute('aria-label', '倒计时 10');
+            rehearsalCount = 10;
+            $('cancelRehearsal').hidden = true;
             document.querySelector('.scene').inert = false;
             document.querySelector('.night-nav').inert = false;
             $('rehearse').focus({ preventScroll: true });
         }
-        function finale(real) {
-            $('announcement').textContent = real ? '新年快乐！宝宝，2027 年也要在一起。' : '跨年预演结束，新年快乐！';
+        function finishRehearsal() {
+            rehearsalActive = false;
+            finishUntil = Date.now() + 5200;
+            $('rehearsal').classList.add('finishing');
+            $('rehearsalNumber').hidden = true;
+            $('rehearsal').focus({ preventScroll: true });
+            finale();
+        }
+        function finishFireworks() {
+            finishUntil = 0;
+            stop();
+            if (!paused) stillFireworks();
+            $('rehearsal').classList.remove('finishing');
+            $('rehearsal').classList.add('finished');
+            $('cancelRehearsal').hidden = false;
+            $('cancelRehearsal').focus({ preventScroll: true });
+        }
+        function finale() {
             show();
         }
         function update() {
@@ -399,28 +430,14 @@
             })) $(id).textContent = String(value).padStart(2, '0');
             if (now >= target && !celebrated) {
                 celebrated = true;
-                if (rehearsalUntil || finishUntil) closeRehearsal();
+                if (rehearsalActive || finishUntil) closeRehearsal();
                 document.body.classList.add('new-year');
                 $('countLabel').textContent = '宝宝，新年快乐！';
                 $('targetDate').textContent = '2027 的第一场烟花，和你一起看。';
                 $('rehearse').firstChild.textContent = '再倒数一次 ';
                 finale(true);
             }
-            if (rehearsalUntil) {
-                const left = Math.ceil((rehearsalUntil - now) / 1000);
-                if (left > 0) $('rehearsalNumber').textContent = left;
-                else {
-                    rehearsalUntil = 0; finishUntil = now + 2600;
-                    $('rehearsal').classList.add('finishing');
-                    $('rehearsalNumber').classList.add('greeting');
-                    $('rehearsalNumber').textContent = 'Hello, 2027';
-                    $('rehearsalLabel').textContent = '宝宝，新年快乐！';
-                    $('rehearsalNote').textContent = '预演结束，真正的新年还在向我们走来。';
-                    if (celebrated) $('rehearsalNote').textContent = '新的一年，也要一起走。';
-                    finale(false);
-                }
-            }
-            if (finishUntil && now >= finishUntil) closeRehearsal();
+            if (finishUntil && now >= finishUntil) finishFireworks();
         }
 
         $('celebrate').addEventListener('click', show);
@@ -450,23 +467,37 @@
             } catch { $('announcement').textContent = '当前浏览器暂时无法开启声音，仍可以欣赏烟花。'; }
         });
         $('rehearse').addEventListener('click', () => {
-            if (rehearsalUntil || finishUntil) return;
-            rehearsalUntil = Date.now() + 10000;
-            $('rehearsalLabel').textContent = celebrated ? '再和宝宝，倒数十秒' : '提前和宝宝，倒数十秒';
-            $('rehearsalNote').textContent = '把第一场烟花，送给我们。';
+            if (rehearsalActive || finishUntil) return;
+            rehearsalActive = true;
+            rehearsalCount = 10;
             $('rehearsalNumber').textContent = '10';
+            $('rehearsalNumber').setAttribute('aria-label', '倒计时 10');
+            $('rehearsalNumber').hidden = false;
+            $('cancelRehearsal').hidden = true;
             $('rehearsal').hidden = false;
+            $('rehearsal').classList.remove('finishing', 'finished');
             document.querySelector('.scene').inert = true;
             document.querySelector('.night-nav').inert = true;
-            $('cancelRehearsal').focus();
+            $('rehearsalNumber').focus();
+        });
+        $('rehearsalNumber').addEventListener('click', () => {
+            if (!rehearsalActive) return;
+            rehearsalCount -= 1;
+            if (rehearsalCount > 0) {
+                $('rehearsalNumber').textContent = rehearsalCount;
+                $('rehearsalNumber').setAttribute('aria-label', `倒计时 ${rehearsalCount}`);
+            } else finishRehearsal();
         });
         $('cancelRehearsal').addEventListener('click', closeRehearsal);
         $('rehearsal').addEventListener('keydown', event => {
             if (event.key === 'Escape') closeRehearsal();
-            if (event.key === 'Tab') { event.preventDefault(); $('cancelRehearsal').focus(); }
+            if (event.key === 'Tab') {
+                event.preventDefault();
+                ($('cancelRehearsal').hidden ? $('rehearsalNumber') : $('cancelRehearsal')).focus();
+            }
         });
         document.addEventListener('pointerdown', event => {
-            if (event.target.closest('button,a,.rehearsal') || paused || rehearsalUntil || finishUntil) return;
+            if (event.target.closest('button,a,.rehearsal') || paused || rehearsalActive || finishUntil) return;
             launch(Math.max(24, Math.min(width - 24, event.clientX)), Math.min(horizon - 30, Math.max(65, event.clientY)), true, palette[1]);
         });
         reduced.addEventListener('change', event => {
