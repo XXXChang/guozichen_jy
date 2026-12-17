@@ -4,10 +4,488 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JY &amp; GZC | 我们的手记</title>
-    <link rel="stylesheet" href="assets/css/journal.css">
-    <link rel="stylesheet" href="assets/css/home.css">
+    <style>
+        /* 封面与控制脚本随 HTML 一起到达，首帧不依赖站点资源。 */
+        html:has(#welcome[open]) { overflow: hidden; }
+        #welcome:not([open]) { display: none; }
+        #welcome {
+            position: fixed; inset: 0; margin: 0; padding: 0; border: 0; overflow: hidden;
+            width: 100vw; height: 100%; height: 100dvh; max-width: none; max-height: none; color: #fffefa;
+            background: #559fd6; text-align: center; user-select: none; touch-action: manipulation; outline: none;
+        }
+        #welcome::backdrop { background: transparent; backdrop-filter: none; }
+        #welcome canvas, .sea-cover { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        #welcome .sea-cover { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 76%; outline: none; }
+        .signature {
+            width: min(86%, 72svh, 660px); overflow: visible; display: block; translate: -3% 0;
+            filter: drop-shadow(0 3px 2px #22557a38);
+        }
+        .ink path { stroke-dasharray: 1; animation: writeIn .72s ease-out both; }
+        .ink path:nth-child(2) { animation-delay: .34s; }
+        .ink path:nth-child(3) { animation-delay: .51s; }
+        .ink path:nth-child(4) { animation-delay: .67s; }
+        .ink path:nth-child(5) { animation-delay: .96s; }
+        @keyframes writeIn { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+        #welcome:not(.leaving) #paperPlane { animation: drift 3.6s 2s ease-in-out infinite; }
+        @keyframes drift { 50% { translate: 5px -7px; } }
+        .initials {
+            margin: 0; display: flex; align-items: center; gap: 13px; color: #174c70;
+            font: italic bold 26px/1.3 Georgia, "Times New Roman", serif; animation: surface .7s .6s backwards;
+        }
+        .initials::before, .initials::after { content: ""; height: 1px; width: 46px; background: #265b7b85; }
+        .initials svg { width: .78em; fill: #f66b68; transform: rotate(-10deg); }
+        #enterDiary {
+            pointer-events: auto; position: relative; display: flex; justify-content: center; align-items: center;
+            margin-top: min(4.5svh, 42px); gap: 17px; width: 194px; height: 56px; flex: none; padding: 0;
+            font: 600 18px/1.4 "Kaiti SC", KaiTi, "Microsoft YaHei", sans-serif; cursor: pointer;
+            color: #fff; background: #df5258; border: 2px solid #fff7eb; border-radius: 36px;
+            box-shadow: inset 0 2px #ffada480, 0 4px #b84c50, 0 10px 20px #294d7138;
+            transition: background .25s, box-shadow .25s; animation: surface .6s .55s backwards;
+        }
+        #enterDiary svg { width: 23px; transition: transform .35s; }
+        #enterDiary:hover { background: #eb6063; box-shadow: inset 0 2px #ffada480, 0 4px #b84c50, 0 12px 22px #294d7154; }
+        #enterDiary:hover svg { transform: translateX(5px); }
+        #enterDiary:focus-visible { outline: 3px solid white; outline-offset: 5px; }
+        #enterDiary:active { translate: 0 3px; }
+        @keyframes surface { from { opacity: 0; transform: translateY(14px); } }
+        #welcome.leaving { background: transparent; }
+        #welcome.leaving #breeze { z-index: 1; }
+        #welcome.leaving .sea-cover { opacity: 0; transform: translateY(-6%); transition: .42s ease-in; }
+        #welcome.leaving #paperPlane { translate: 520px -260px; transition: translate .45s ease-in; }
+        #homeTitle:focus { outline: none; }
+        .entering .print, .entering .dedication, .entering .entry { animation: surface .55s .38s backwards; }
+        .entering .entry:nth-child(2) { animation-delay: .32s; }
+        .entering .entry:nth-child(3) { animation-delay: .26s; }
+        .entering .entry:nth-child(4) { animation-delay: .2s; }
+        @media (max-width: 620px) {
+            .signature { width: min(91%, 65svh); }
+            .initials { font-size: 21px; margin-top: 7px; }
+            #enterDiary { width: min(49vw, 174px); height: 52px; margin-top: min(4svh, 32px); }
+        }
+        @media (max-height: 540px) {
+            .signature { width: min(85%, 67svh); }
+            .initials { font-size: 17px; margin-top: 0; }
+            #enterDiary { height: 42px; width: 154px; margin-top: 13px; font-size: 16px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #welcome * { animation: none !important; transition: none !important; }
+        }
+
+        /* 只收到 HTML 时仍能打开四个栏目。 */
+        body.lite { margin: 0; background: #fffdf7; color: #293649; font: 17px/1.6 KaiTi, sans-serif; }
+        .lite .home-stage { width: min(88%, 480px); margin: 12vh auto; text-align: center; }
+        .lite .cover { display: block; min-height: auto; padding: 0; }
+        .lite h1 { font: italic bold 46px Georgia, serif; margin-bottom: 0; }
+        .lite em { color: #ce4f52; }
+        .lite .entries { display: grid; gap: 14px; margin-top: 38px; }
+        .lite .entry { padding: 13px; background: #e2effb; color: #174c70; text-decoration: none; }
+        .lite .entry:nth-child(even) { background: #ffe6df; color: #a93242; }
+        .lite :is(.page-nav, .print, .portrait-pair, .together, .entry-art, .entry span, footer),
+        .cover:has(.print img.missing) .print, .portrait-pair:has(.missing), .entry-art:has(.missing), img.missing,
+        .together:has(#daysCount:empty), footer:has(#relationshipDate:empty) { display: none; }
+        body:not(.lite) .cover:has(.print img.missing) { grid-template-columns: 1fr; min-height: 32svh; }
+    </style>
 </head>
 <body data-page="home">
+    <dialog id="welcome" aria-label="Our Diary，JY 和 GZC 的手记">
+        <canvas id="seaside" aria-hidden="true"></canvas>
+        <canvas id="breeze" aria-hidden="true"></canvas>
+        <div class="sea-cover" tabindex="-1" autofocus>
+            <svg class="signature" viewBox="0 0 580 300" aria-label="Our Diary" role="img" fill="none">
+                <path id="flight" d="M68 88C130 20 217 72 284 91C383 119 350 -14 294 47C255 -9 205 60 284 91C357 120 434 76 480 44"
+                    stroke="#fffefa" stroke-width="2.8" stroke-dasharray="6 9" stroke-linecap="round"/>
+                <g id="paperPlane" transform="translate(480 44) rotate(-32)">
+                    <path d="M-32 -22L49 0L-32 22L-18 1Z" fill="#fffef4"/>
+                    <path d="M-18 1L49 0L-19 13L-27 29Z" fill="#88b5d7"/>
+                    <path d="M-27 29L-9 16L-19 13Z" fill="#4b789e"/>
+                    <path d="M-19 13L49 0L-32 22Z" fill="#daeefa"/>
+                </g>
+                <g class="ink" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-5 290 200)">
+                    <path pathLength="1" d="M106 119C75 100 21 182 38 223C53 261 108 208 121 154C136 92 76 119 90 150Q105 180 145 154"/>
+                    <path pathLength="1" d="M144 164C92 260 147 230 178 167C143 249 181 227 208 173C226 137 189 156 210 170Q221 176 239 162C203 229 216 234 251 210"/>
+                    <path pathLength="1" d="M319 144Q285 211 284 242M257 166C249 133 362 88 380 147C395 201 296 263 266 227Q253 207 309 209"/>
+                    <path pathLength="1" d="M405 144L409 137M399 170C350 258 412 217 434 181M467 178C455 141 402 199 417 221C427 237 455 194 468 169C435 250 481 222 499 174C508 148 481 161 497 173Q507 181 528 165C493 233 508 239 542 193"/>
+                    <path pathLength="1" d="M542 170C497 259 550 223 575 173Q525 323 470 277C445 246 549 220 588 205"/>
+                </g>
+            </svg>
+            <p class="initials">JY <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22C-10 7 5 -4 12 6C20 -5 33 8 12 22Z"/></svg> GZC</p>
+            <button id="enterDiary" type="button">进入手记
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+    </dialog>
+    <script>
+    document.body.classList.add('lite');
+    let sheetsReady = 0;
+    document.addEventListener('load', event => {
+        if (event.target.rel === 'stylesheet' && ++sheetsReady === 2) document.body.classList.remove('lite');
+    }, true);
+    document.addEventListener('error', event => {
+        if (event.target instanceof HTMLImageElement) event.target.classList.add('missing');
+    }, true);
+
+    (() => {
+        const cover = document.getElementById('welcome');
+        const key = 'jy-gzc-entered';
+        const replay = new URLSearchParams(location.search).get('intro') === '1';
+        let entered = false;
+        try { entered = sessionStorage.getItem(key) === '1'; } catch {}
+        if ((!replay && entered) || !cover.showModal) return cover.remove();
+        cover.showModal();
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let frame, turning = 0, last = 0;
+        function closeCover() {
+            cancelAnimationFrame(frame);
+            window.removeEventListener('resize', resize);
+            document.body.classList.remove('entering');
+            cover.close();
+            cover.remove();
+            document.getElementById('homeTitle')?.focus({ preventScroll: true });
+        }
+        function enter(event) {
+            event.preventDefault();
+            if (turning) return;
+            try { sessionStorage.setItem(key, '1'); } catch {}
+            if (reduced) return closeCover();
+            turning = performance.now();
+            cover.classList.add('leaving');
+            document.body.classList.add('entering');
+            setTimeout(closeCover, 1050);
+        }
+        document.getElementById('enterDiary').addEventListener('click', enter);
+        cover.addEventListener('cancel', enter);
+        cover.addEventListener('click', event => event.stopPropagation());
+        cover.addEventListener('keydown', event => {
+            if (event.key === 'Enter' && !event.target.closest('button')) enter(event);
+        });
+
+        const still = document.getElementById('seaside').getContext('2d');
+        const live = document.getElementById('breeze').getContext('2d');
+        const flight = document.getElementById('flight');
+        const plane = document.getElementById('paperPlane');
+        const distance = flight.getTotalLength();
+        const start = performance.now();
+        const { sin, cos, PI } = Math;
+        let w, size, seed, landed = false;
+        const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+        function wash(c, y, end, ...colors) {
+            const g = c.createLinearGradient(0, y, 0, end);
+            colors.forEach((color, i) => g.addColorStop(i / (colors.length - 1), color));
+            return g;
+        }
+        function shape(c, color, path) {
+            c.fillStyle = color;
+            c.fill(new Path2D(path));
+        }
+        function oval(c, color, x, y, rx, ry, angle = 0) {
+            c.fillStyle = color;
+            c.beginPath();
+            c.ellipse(x, y, rx, ry, angle, 0, 2 * PI);
+            c.fill();
+        }
+
+        // 轮廓、受光面和阴影共用同一组云峰。
+        function cloud(x, y, width, height) {
+            const c = still;
+            c.save();
+            c.translate(x, y);
+            c.scale(width / 500, height / 220);
+            const peaks = [[30,60,98],[117,104,82],[181,155,62],[253,111,65],[320,58,71],[397,36,38],[437,14,35]];
+            const edge = [];
+            for (const [px,py,r] of peaks) {
+                edge.push([px,py,r]);
+                for (let i = 0; i < 18; i++) {
+                    const a = random() * PI;
+                    edge.push([px + r * cos(a), py + r * sin(a), r * (.05 + random() * .19)]);
+                }
+            }
+            c.beginPath();
+            c.rect(-150, -300, 700, 300);
+            c.clip();
+            for (const [offset,color] of [[0,'#fffdf0'],[10,'#ffefd9'],[26,'#d4e4f6'],[56,'#b4d5ed']]) {
+                oval(c, color, 200, -38 + offset * .45, 230, 54);
+                for (const [px,py,r] of edge) {
+                    oval(c, color, px - offset * .45, -py + offset, r * 1.1, r);
+                }
+            }
+            c.restore();
+            for (let i = 0; i < 52; i++) {
+                const dx = random(), dy = random() * .16 * (1 - dx);
+                oval(c, i % 3 ? '#c6e2f6ca' : '#fff4dcaa', x + width * dx, y - dy * height,
+                    Math.abs(width) * (.025 + random() * .13), .6 + random() * height * .014);
+            }
+        }
+
+        function lighthouse() {
+            const c = still;
+            c.save();
+            c.translate(w * .855, 558);
+            c.scale(size, size);
+            shape(c, '#497d87', 'M-252 49l38-12 39-5 25-14 25 1 27-17 73-6 66-8 69 12 37-12 150-2V49Z');
+            shape(c, '#255575', 'M-244 49l65-8 32-15 10 3 29-15 41 4L-9 1 36 0l10 19 32-20 46 9 150-13v54Z');
+            for (let i = 0; i < 115; i++) {
+                const x = random() * 340 - 158;
+                const y = Math.max(0, -x - 46) * .27 - 7;
+                oval(c, i < 60 ? '#96b86f' : '#40877b', x, y + random() * 8, 3 + random() * 16, 3 + random() * 8);
+            }
+            shape(c, '#fff2cd', 'M-66 -34H45V-4H-66Z');
+            shape(c, '#b3d6dd', 'M-66 -34H15V-7H-66Z');
+            shape(c, '#d7634c', 'M-73 -30l14-18h91l21 18Z');
+            shape(c, '#215775', 'M-57 -23h9v16h-9ZM-40 -23h8v9h-8ZM26 -24h9v10h-9Z');
+            shape(c, '#fff9e1', 'M-12 -101H12L20 -4H-20Z');
+            shape(c, '#b0cee2', 'M4 -101H12L20 -4H6Z');
+            shape(c, '#e25845', 'M-14 -79H14L16 -57H-16ZM-21 -107H21L15 -98H-15Z');
+            shape(c, '#a44343', 'M5 -79H14L16 -57H5Z');
+            shape(c, '#234d69', 'M-14 -131H14V-107H-14ZM-4 -93h6v9h-6ZM-4 -48h6v9h-6ZM-5 -22h10V-4H-5ZM-1 -155h2v17h-2Z');
+            shape(c, '#ffe593', 'M-11 -127h7v16h-7ZM-1 -127h7v16h-7Z');
+            shape(c, '#db5549', 'M-19 -130L-3 -144H3L19 -130Z');
+            c.strokeStyle = '#244969';
+            c.lineWidth = 1.8;
+            c.strokeRect(-21, -114, 42, 7);
+            c.restore();
+        }
+
+        function flower(c, x, y, r, pink) {
+            c.save();
+            c.translate(x, y);
+            c.rotate(random() * 1.4 - .7);
+            c.scale(r, r * (.48 + random() * .5));
+            for (let i = 0; i < 10; i++) {
+                c.rotate(PI / 5);
+                shape(c, pink ? (i % 2 ? '#ffa4a1' : '#ff8187') : (i % 2 ? '#fffcde' : '#fffef9'),
+                    'M0 0Q-.45 -.76 -.17 -.95Q.16 -1.12 .26 -.88Q.34 -.57 0 0');
+                shape(c, pink ? '#dc4e64' : '#ffd599', 'M0 0L-.1 -.65L.08 -.29Z');
+            }
+            oval(c, '#db8240', 0, 0, .28, .26);
+            oval(c, '#ffcf42', 0, -.06, .25, .2);
+            oval(c, '#fff4a0', -.06, -.12, .1, .08);
+            c.restore();
+        }
+
+        function meadow(side) {
+            const c = still;
+            c.save();
+            c.translate(side === 1 ? 0 : w, 900);
+            c.scale(side, 1);
+            const width = w * (side === 1 ? .46 : .37);
+            const height = (side === 1 ? 224 : 180) * (.5 + size * .5);
+            for (let i = 0; i < width * 1.5; i++) {
+                const x = random() * width, spread = (random() - .39) * 98 * size;
+                const y = -height * (1 - x / width) ** 1.6 * (.55 + random() * .65) - random() * 24;
+                const color = ['#164f58','#326953','#4c9259','#75a743','#b2c856','#247267'][i % 6];
+                c.fillStyle = color;
+                c.beginPath();
+                c.moveTo(x - 12, 10);
+                c.quadraticCurveTo(x, y * .8, x + spread, y);
+                c.quadraticCurveTo(x + 7, y * .65, x + 10, 12);
+                c.fill();
+                if (i % 6 === 0) oval(c, i % 12 ? '#ffca56' : '#fcf6d1', x + spread, y, 3, 2);
+            }
+            for (let i = 0; i < 60; i++) {
+                const x = random() * width * .92;
+                const y = -height * (1 - x / width) ** 1.15 * (.1 + random() * 1.1);
+                const r = (i < 42 ? random() * 7 + 3 : 10 + random() * 18) * size;
+                c.strokeStyle = i % 2 ? '#32693e' : '#7aaf50';
+                c.lineWidth = 2;
+                c.beginPath();
+                c.moveTo(x - 24, 0);
+                c.quadraticCurveTo(x, y * .8, x, y);
+                c.stroke();
+                oval(c, '#90bb51', x + 6, y + 23, 13 * size, 3 * size, -.8);
+                flower(c, x, y, r, i % 3 === 0);
+            }
+            c.restore();
+        }
+
+        function landscape() {
+            const c = still;
+            seed = 912;
+            c.fillStyle = wash(c, 0, 595, '#2682c8', '#55b4e4', '#96daef', '#ffefce');
+            c.fillRect(0, 0, w, 600);
+            for (let i = 0; i < 76; i++) {
+                oval(c, '#ffffff16', random() * w, random() * 530, random() * w * .18, random() * 1.8, -.09);
+            }
+            const k = Math.min(1, w / 1270);
+            cloud(-w * .19, 102 + 125 * k, w * .43, 48 + 111 * k);
+            cloud(w * 1.23, 64 + 92 * k, -w * .42, 53 + 109 * k);
+            cloud(-w * .09, 546, w * .51, 56 + 140 * k);
+            cloud(w * 1.13, 528, -w * .5, 36 + 197 * k);
+            cloud(-w * .06, 592, w * .58, 43 + 46 * k);
+            cloud(w * 1.03, 606, -w * .59, 46 + 44 * k);
+            for (let layer = 0; layer < 3; layer++) {
+                c.beginPath();
+                c.moveTo(0, 600);
+                for (let x = 0; x < w + 4; x += 3) {
+                    const u = x / w, edge = Math.abs(u - .5) * 2;
+                    const ridge = 70 + 20 * sin(16 * u + layer) + 9 * cos(47 * u) + 3 * sin(x * .07) + 4 * random();
+                    c.lineTo(x, 585 + 17 * layer - ridge * (edge ** (1 + layer) + .1));
+                }
+                c.lineTo(w, 605);
+                c.fillStyle = ['#93b6c6', '#69a1b5', '#43849b'][layer];
+                c.fill();
+            }
+            c.fillStyle = wash(c, 595, 900, '#459fbd', '#54ced4', '#2ab6be', '#17799b');
+            c.fillRect(0, 595, w, 305);
+            for (let i = 0; i < w * 3; i++) {
+                const x = random() * w, t = random();
+                const sun = Math.abs(x / w - .46) < (t * .21 + .055) * random();
+                oval(c, sun ? '#fff7d98c' : (i % 2 ? '#097ba247' : '#ebfff552'),
+                    x, 595 + 305 * t * t, (random() * 24 + 3) * (.3 + t), .42 + random() * t * 2.1, .02 * sin(x));
+            }
+            lighthouse();
+            meadow(1);
+            meadow(-1);
+        }
+
+        // 飞机沿虚线的切线转向，盘旋时向远处收小。
+        function fly(t) {
+            const p = Math.min(1, t / 2);
+            const d = distance * (p < .8 ? p * 1.1 : 1 - 3 * (1 - p) ** 2);
+            const a = flight.getPointAtLength(d - 6), b = flight.getPointAtLength(d + 6);
+            const { x, y } = flight.getPointAtLength(d);
+            const angle = Math.atan2(b.y - a.y, b.x - a.x) * 180 / PI;
+            const scale = 1 - .5 * sin(p * PI) ** 2;
+            flight.style.strokeDasharray = '6 9 '.repeat(Math.floor(d / 15)) + `${Math.min(6, d % 15)} 1000`;
+            plane.setAttribute('transform', `translate(${x} ${y}) rotate(${angle}) scale(${scale})`);
+        }
+
+        let ripple;
+        cover.addEventListener('pointerdown', event => {
+            const y = 900 * event.clientY / cover.clientHeight;
+            if (!turning && !reduced && y > 618) ripple = { x: w * event.clientX / cover.clientWidth, y, time: performance.now() };
+        });
+
+        const glint = new Path2D('M0 -1Q.08 -.09 .75 0Q.08 .09 0 1Q-.08 .09 -.75 0Q-.08 -.09 0 -1');
+        function gull(x, y, scale, t) {
+            const c = live;
+            c.save();
+            c.translate(x, y + 8 * sin(t));
+            c.scale(scale, scale);
+            c.rotate(.14 * sin(t * .7));
+            shape(c, '#fffef1', 'M-15 3L-7 -1L5 -2Q13 -9 14 -2L20 0Q10 0 4 4L-7 3Z');
+            c.scale(1, .8 + .34 * cos(t * 2.6));
+            shape(c, '#d0e6f3', 'M0 0Q10 -19 32 -16Q13 -12 5 0Z');
+            shape(c, '#fffcf2', 'M-4 2Q-14 -11 -33 -13Q-13 -17 4 1Z');
+            shape(c, '#31587d', 'M-33 -13L-22 -14L-25 -12ZM32 -16L23 -15L24 -13Z');
+            c.restore();
+        }
+
+        function breeze(t) {
+            const c = live;
+            const x = w * ((.32 + .026 * t) % 1.34 - .13);
+            gull(x - 68 * size, 96, size * .5, t + 1);
+            gull(x, 72, size * .8, t);
+            seed = 371;
+            for (let i = 0; i < 136; i++) {
+                const u = random(), phase = i + t * (1 + random() * 2);
+                const x = (.46 + (random() - .5) * (.25 + .45 * u)) * w + 7 * sin(phase);
+                const y = 602 + 245 * u + 3 * cos(phase);
+                const shine = (.5 + .5 * sin(phase)) ** 4;
+                oval(c, '#fffaddcb', x, y, shine * (6 + 19 * u), 1.6 * shine);
+                if (i % 6 || shine < .25) continue;
+                c.save();
+                c.translate(x, y);
+                const r = size * (6 + 8 * u) * shine;
+                c.scale(r, r);
+                c.fillStyle = '#fffefa';
+                c.fill(glint);
+                c.restore();
+            }
+            c.save();
+            c.translate(w * (.22 + .055 * sin(t * .16)), 652 + 2 * sin(t * 2.4));
+            c.scale(size, size);
+            oval(c, '#176b8e66', 2, 5, 46, 3);
+            oval(c, '#eafff5bd', -10, 11, 28, 1.5);
+            c.rotate(.055 * sin(t * 2));
+            shape(c, '#214865', 'M-36 -7L38 -9L24 1H-26ZM-4 -8V-78H-2V-8Z');
+            shape(c, '#eb5d56', 'M-4 -78L-23 -74L-4 -70ZM-32 -5H30L24 -2H-30Z');
+            shape(c, '#fffbea', 'M-6 -68Q-34 -43 -32 -12L-6 -13ZM0 -61L32 -15L0 -13Z');
+            shape(c, '#b1daf0', 'M0 -61L11 -17L32 -15L0 -13ZM-6 -68Q-29 -41 -24 -14L-32 -12Q-34 -43 -6 -68');
+            c.restore();
+
+            if (ripple) {
+                const age = t - (ripple.time - start) / 1000;
+                for (const p of [age, age - .16, age - .32]) {
+                    if (p < 0 || p > 1) continue;
+                    c.beginPath();
+                    c.ellipse(ripple.x, ripple.y, 100 * p, 24 * p, 0, 0, 2 * PI);
+                    c.strokeStyle = `rgba(255,255,240,${1 - p})`;
+                    c.lineWidth = 2.5 - p;
+                    c.stroke();
+                }
+                if (age > 1.32) ripple = null;
+            }
+        }
+
+        // 沿右下角到左上角的折线揭开封面，纸背和投影跟随折痕。
+        function turn(p) {
+            const c = live;
+            const a = .3 + .54 * Math.atan2(900, w), x = cos(a), y = sin(a);
+            const span = w * x + 900 * y;
+            const d = span * (.5 - .5 * cos(PI * p));
+            const fold = Math.min(d, size * 148);
+            still.canvas.style.clipPath = `polygon(0 0, ${100 * (span - d) / (w * x)}% 0, 0 ${100 * (span - d) / (900 * y)}%)`;
+            c.save();
+            c.translate(w - d * x, 900 - d * y);
+            c.rotate(a);
+            const shadow = c.createLinearGradient(0, 0, 75, 0);
+            shadow.addColorStop(0, '#172c4d45');
+            shadow.addColorStop(1, '#172c4d00');
+            c.fillStyle = shadow;
+            c.fillRect(0, -span, 75, span * 2);
+            const paper = c.createLinearGradient(-fold, 0, 0, 0);
+            paper.addColorStop(0, '#cbdde7');
+            paper.addColorStop(.5, '#fffdf4');
+            paper.addColorStop(.87, '#f3f0e5');
+            paper.addColorStop(1, '#c1c7cb');
+            c.fillStyle = paper;
+            c.shadowBlur = 18;
+            c.shadowColor = '#11385552';
+            c.beginPath();
+            const top = -d * x / y, bottom = d * y / x;
+            c.moveTo(0, top);
+            c.quadraticCurveTo(-fold * .84, top * .52, -fold, 0);
+            c.quadraticCurveTo(-fold * .84, bottom * .52, 0, bottom);
+            c.fill();
+            c.restore();
+        }
+
+        function animate(now) {
+            const t = Math.max(0, (now - start) / 1000);
+            if (!reduced) frame = requestAnimationFrame(animate);
+            if (!turning && t > 2.1 && now - last < 32) return;
+            last = now;
+            live.clearRect(0, 0, w, 900);
+            if (turning) {
+                if (now > turning + 150) turn(Math.min(1, (now - turning - 150) / 900));
+                return;
+            }
+            if (!reduced && !landed) {
+                fly(t);
+                landed = t >= 2;
+            }
+            breeze(t);
+        }
+
+        function resize() {
+            const { clientWidth: width, clientHeight: height } = cover;
+            if (!width || !height) return;
+            const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(2200000 / (width * height)));
+            w = 900 * width / height;
+            size = Math.min(1.15, .42 + w / 1880);
+            for (const c of [still, live]) {
+                c.canvas.width = width * ratio;
+                c.canvas.height = height * ratio;
+                c.setTransform(c.canvas.width / w, 0, 0, c.canvas.height / 900, 0, 0);
+            }
+            landscape();
+            if (reduced) animate(start);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+        if (!reduced) animate(start);
+    })();
+    </script>
     <nav class="page-nav" aria-label="页面导航"></nav>
     <main class="home-stage">
         <section class="cover" aria-labelledby="homeTitle">
@@ -22,7 +500,7 @@
                     <i data-icon="Heart"></i>
                     <img src="assets/gzc_jy_Img/AvatarImg/HeadIcon2.jpg?v=1" alt="GZC 的头像">
                 </div>
-                <h1 id="homeTitle">JY <em>&amp;</em> GZC</h1>
+                <h1 id="homeTitle" tabindex="-1">JY <em>&amp;</em> GZC</h1>
                 <p class="subtitle" id="subtitle">和宝宝在一起的第一年！</p>
                 <a class="together" href="pages/days.html">在一起的第 <strong class="underline" id="daysCount"></strong> 天</a>
             </div>
@@ -60,6 +538,8 @@
         </nav>
         <footer>Since <span id="relationshipDate"></span><i data-icon="Heart"></i></footer>
     </main>
+    <link rel="stylesheet" href="assets/css/journal.css">
+    <link rel="stylesheet" href="assets/css/home.css">
     <script src="assets/js/icons.js"></script>
     <script src="assets/js/journal.js"></script>
     <script src="assets/data/memories.js"></script>
@@ -69,10 +549,9 @@
         // 初始化
         const memoryData = window.MEMORY_DATA || {};
         const relationshipStart = memoryData.meta?.relationshipStart || '2026-09-12';
-        const daysSince = calculateDaysSince(relationshipStart);
-        document.getElementById('daysCount').textContent = daysSince;
+        document.getElementById('daysCount').textContent = window.calculateDaysSince?.(relationshipStart) ?? '';
         document.getElementById('relationshipDate').textContent = relationshipStart.replaceAll('-', '.');
-        document.getElementById('albumEntryMeta').textContent = `${memoryData.photos?.length || 0} 张照片`;
+        if (memoryData.photos) document.getElementById('albumEntryMeta').textContent = `${memoryData.photos.length} 张照片`;
         const toast = memoryData.introImages?.find(photo => photo.src.includes('20261114.2.'));
         document.getElementById('toastPhoto').src = toast?.src || memoryData.introImages?.at(-1)?.src || 'assets/gzc_jy_Img/HeadIcon1.jpg';
         const latestAlbumPhotos = (memoryData.photos || [])
@@ -83,8 +562,8 @@
             const photo = latestAlbumPhotos[index];
             if (photo) image.src = photo.thumbnailSrc || photo.src;
         });
-        document.getElementById('storyEntryMeta').textContent =
-            `${window.STORY_DATA?.nodes.length || 0} 段回忆`;
+        if (window.STORY_DATA) document.getElementById('storyEntryMeta').textContent =
+            `${window.STORY_DATA.nodes.length} 段回忆`;
 
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
             const subtitle = document.getElementById('subtitle');
@@ -97,7 +576,7 @@
         }
 
         const reminderWindow = memoryData.meta?.reminderWindowDays ?? 30;
-        const upcoming = (memoryData.events || [])
+        const upcoming = (window.nextYearlyOccurrence && memoryData.events || [])
             .filter(event => event.recurring === 'yearly' && event.date)
             .map(event => {
                 const nextDate = nextYearlyOccurrence(event.date);
@@ -107,7 +586,9 @@
             .sort((a, b) => a.remaining - b.remaining)[0];
 
         const reminder = document.getElementById('anniversaryReminder');
-        reminder.textContent = `相识 ${calculateDaysSince(memoryData.meta.firstMet)} 天`;
+        if (memoryData.meta?.firstMet && window.calculateDaysSince) {
+            reminder.textContent = `相识 ${calculateDaysSince(memoryData.meta.firstMet)} 天`;
+        }
         if (upcoming && upcoming.remaining <= reminderWindow) {
             reminder.textContent = upcoming.remaining === 0
                 ? `今天 · ${upcoming.event.title}`
