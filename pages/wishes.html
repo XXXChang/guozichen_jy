@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#172424">
-    <title>星星许愿瓶 | JY &amp; GZC</title>
+    <title>星星瓶 | JY &amp; GZC</title>
     <style>
         @font-face { font-family: Caveat; src: url("../assets/fonts/caveat-latin-700-normal.woff2"); font-weight: 700; font-display: swap; }
         @font-face { font-family: WenKai; src: url("../assets/fonts/wenkai-subset.woff2"); font-weight: 700; font-display: swap; }
@@ -49,7 +49,6 @@
         .bottle-stars > use { transform-box: fill-box; transform-origin: center; animation: glimmer 3.5s ease-in-out infinite alternate; animation-delay: var(--delay); }
         .bottle-stars > use:nth-child(3n) { animation-direction: alternate-reverse; }
         .closing { position: relative; z-index: 2; margin-top: auto; pointer-events: none; }
-        .closing p { margin: 0 0 6px; color: #cad3c9; font: 700 17px/1.7 WenKai, KaiTi, serif; }
         .signature { display: flex; justify-content: center; align-items: center; gap: 10px; color: var(--muted); font: 700 23px/1.3 Caveat, Georgia, serif; }
         .signature .heart { width: 10px; height: 10px; }
         .star-field { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
@@ -97,7 +96,6 @@
             h1 { font-size: 31px; margin-top: 13px; }
             .intro p { font-size: 16px; }
             .bottle-stage { width: min(326px, 100%); margin-block: 8px 20px; }
-            .closing p { font-size: 15px; }
             .released h1 { font-size: 26px; }
             .released .intro p { font-size: 14px; }
         }
@@ -107,20 +105,18 @@
             .bottle-label { font-size: 16px; padding-block: 5px; }
             h1 { margin-block: 6px 2px; font-size: 29px; }
             .intro p { font-size: 15px; }
-            .closing p { font-size: 14px; }
         }
         @media (max-height: 590px) {
             .bottle-stage { width: min(225px, 100%); }
             .scene { padding-bottom: 15px; }
             .intro .edition { display: none; }
-            .closing p { margin-bottom: 2px; }
         }
         @media (max-height: 460px) and (min-width: 460px) {
             .sky-nav { padding-block: 8px; }
             .scene { padding-top: 0; }
             .bottle-stage { width: 170px; margin-block: -14px 0; }
             .intro h1 { font-size: 23px; }
-            .intro p, .closing p, .bottle-label { display: none; }
+            .intro p, .bottle-label { display: none; }
         }
         @media (max-width: 359px) {
             .sky-nav { padding-inline: 14px; gap: 8px; }
@@ -169,7 +165,7 @@
     <main class="scene">
         <div class="intro">
             <div class="edition">A BOTTLE OF LITTLE WISHES</div>
-            <h1 id="sceneTitle">星星许愿瓶</h1>
+            <h1 id="sceneTitle">星星瓶</h1>
             <p id="sceneSubtitle">攒了一整瓶星光，等宝宝来拆。</p>
         </div>
         <div class="bottle-stage" id="bottleStage">
@@ -221,7 +217,6 @@
             </button>
         </div>
         <footer class="closing">
-            <p id="closingText">星星很小，喜欢你这件事很大。</p>
             <div class="signature">JY <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg> GZC</div>
         </footer>
     </main>
@@ -347,7 +342,6 @@
             document.body.classList.add('opening', 'released');
             $('sceneTitle').textContent = '一整片星光，都给宝宝';
             $('sceneSubtitle').textContent = '每一颗，都是藏不住的偏爱。';
-            $('closingText').textContent = '愿每一颗星，都落在宝宝的心上。';
             field.hidden = false;
             scatter(origin);
             await Promise.all(flights.map(animation => animation.finished.catch(() => {})));
@@ -389,9 +383,8 @@
             mode = 'bottled'; field.hidden = true; field.replaceChildren();
             document.body.classList.remove('released', 'opening');
             stage.hidden = false; bottle.disabled = false; reset.hidden = true;
-            $('sceneTitle').textContent = '星星许愿瓶';
+            $('sceneTitle').textContent = '星星瓶';
             $('sceneSubtitle').textContent = '攒了一整瓶星光，等宝宝来拆。';
-            $('closingText').textContent = '星星很小，喜欢你这件事很大。';
             $('status').textContent = '星星已装回瓶子。';
             bottle.focus({ preventScroll: true });
         });
