@@ -206,7 +206,7 @@ window.MEMORY_DATA = Object.freeze({
             "startDate": "2026-12-05",
             "endDate": "2026-12-06",
             "title": "武汉",
-            "tag": "在一起",
+            "tag": "手机诞生之日",
             "type": "together",
             "description": "",
             "location": "武汉",
@@ -218,7 +218,7 @@ window.MEMORY_DATA = Object.freeze({
             "startDate": "2026-12-19",
             "endDate": "2026-12-20",
             "title": "武汉",
-            "tag": "在一起",
+            "tag": "100天纪念",
             "type": "together",
             "description": "",
             "location": "武汉",
@@ -230,7 +230,7 @@ window.MEMORY_DATA = Object.freeze({
             "startDate": "2026-12-31",
             "endDate": "2027-01-02",
             "title": "武汉",
-            "tag": "在一起",
+            "tag": "跨年",
             "type": "together",
             "description": "",
             "location": "武汉",
@@ -267,7 +267,7 @@ window.MEMORY_DATA = Object.freeze({
             "id": "eat-together",
             "title": "一起吃过的饭",
             "subtitle": "爱就是一起吃好多顿饭",
-            "coverPhotoId": "meal-20261206-1",
+            "coverPhotoId": "meal-20261220-1",
             "photoIds": [
                 "meal-20251220-1",
                 "meal-20260711-1",
@@ -299,7 +299,9 @@ window.MEMORY_DATA = Object.freeze({
                 "meal-20261114-1",
                 "meal-20261121-1",
                 "meal-20261122-1",
-                "meal-20261206-1"
+                "meal-20261206-1",
+                "meal-20261219-1",
+                "meal-20261220-1"
             ]
         }
     ],
@@ -610,6 +612,26 @@ window.MEMORY_DATA = Object.freeze({
             "thumbnailSrc": "assets/gzc_jy_Img/AlbumImg/EatTog/Thumbnails/20261206.1.jpg",
             "alt": "一起吃过的饭 · 2026.12.06（1）",
             "date": "2026-12-06",
+            "albumIds": [
+                "eat-together"
+            ]
+        },
+        {
+            "id": "meal-20261219-1",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/20261219.1.jpg",
+            "thumbnailSrc": "assets/gzc_jy_Img/AlbumImg/EatTog/Thumbnails/20261219.1.jpg",
+            "alt": "一起吃过的饭 · 2026.12.19（1）",
+            "date": "2026-12-19",
+            "albumIds": [
+                "eat-together"
+            ]
+        },
+        {
+            "id": "meal-20261220-1",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/20261220.1.jpg",
+            "thumbnailSrc": "assets/gzc_jy_Img/AlbumImg/EatTog/Thumbnails/20261220.1.jpg",
+            "alt": "一起吃过的饭 · 2026.12.20（1）",
+            "date": "2026-12-20",
             "albumIds": [
                 "eat-together"
             ]
