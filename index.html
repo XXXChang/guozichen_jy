@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Our Diary</title>
+    <script src="assets/js/access.js?v=heart-1" defer></script>
     <style>
         /* 封面与控制脚本随 HTML 一起到达，首帧不依赖站点资源。 */
         html:has(#welcome[open]) { overflow: hidden; }
@@ -76,10 +77,16 @@
         .lite .entries { display: grid; gap: 14px; margin-top: 38px; }
         .lite .entry { padding: 13px; background: #e2effb; color: #174c70; text-decoration: none; }
         .lite .entry:nth-child(even) { background: #ffe6df; color: #a93242; }
-        .lite :is(.page-nav, .print, .portrait-pair, .together, .entry-art, .entry span, footer),
-        .cover:has(.print img.missing) .print, .portrait-pair:has(.missing), .entry-art:has(.missing), img.missing,
+        .lite :is(.page-nav, .print, .portrait-pair img, .together, .entry-art, .entry span, footer),
+        .cover:has(.print img.missing) .print, .entry-art:has(.missing), img.missing,
         .together:has(#daysCount:empty), footer:has(#relationshipDate:empty) { display: none; }
         body:not(.lite) .cover:has(.print img.missing) { grid-template-columns: 1fr; min-height: 32svh; }
+        .identity-heart { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #ed6867; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+        .identity-heart svg { width: 31px; height: 31px; fill: currentColor; rotate: -9deg; transition: scale .2s; }
+        .identity-heart:hover svg { scale: 1.12; }
+        .lite .portrait-pair { display: flex; justify-content: center; }
+        #identityDialog { width: min(360px, calc(100% - 36px)); padding: 36px 30px 30px; border: 1px solid #e6c9ca; border-radius: 6px; color: #293649; background: #fffefa; }
+        #identityDialog:not([open]) { display: none; }
     </style>
 </head>
 <body data-page="home">
@@ -547,7 +554,9 @@
             <div class="dedication">
                 <div class="portrait-pair">
                     <img src="assets/gzc_jy_Img/AvatarImg/HeadIcon1.jpg?v=1" alt="JY 的头像">
-                    <i data-icon="Heart"></i>
+                    <button id="identityTrigger" class="identity-heart" type="button" aria-label="身份校验" aria-haspopup="dialog" aria-controls="identityDialog" title="Only us">
+                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></svg>
+                    </button>
                     <img src="assets/gzc_jy_Img/AvatarImg/HeadIcon2.jpg?v=1" alt="GZC 的头像">
                 </div>
                 <h1 id="homeTitle" tabindex="-1">JY <em>&amp;</em> GZC</h1>
@@ -596,6 +605,27 @@
         </nav>
         <footer>Since <span id="relationshipDate"></span><i data-icon="Heart"></i></footer>
     </main>
+    <dialog id="identityDialog" class="identity-dialog" aria-labelledby="identityTitle">
+        <button id="identityClose" class="identity-close icon-button" type="button" aria-label="关闭校验" title="关闭">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <p class="identity-initials">JY <i data-icon="Heart"></i> GZC</p>
+        <h2 id="identityTitle">Only Us</h2>
+        <form id="identityForm">
+            <label for="identityCode">我们的暗号</label>
+            <div class="identity-field">
+                <input id="identityCode" name="code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="请输入暗号" aria-describedby="identityError" required>
+                <button class="identity-submit icon-button" type="submit" aria-label="验证暗号" title="验证">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                </button>
+            </div>
+            <p id="identityError" class="identity-error" role="status" aria-live="polite"></p>
+        </form>
+        <div id="identityVerified" class="identity-verified" hidden>
+            <p>是你呀，宝宝。</p>
+            <button id="identityLock" type="button">重新上锁</button>
+        </div>
+    </dialog>
     <link rel="stylesheet" href="assets/css/journal.css">
     <link rel="stylesheet" href="assets/css/home.css">
     <script src="assets/js/icons.js"></script>

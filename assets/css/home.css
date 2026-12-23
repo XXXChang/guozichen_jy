@@ -19,6 +19,7 @@
 .toast img { object-position: center 60%; }
 .print:hover { rotate: 0deg; scale: 1.04; }
 .dedication { text-align: center; }
+.dedication .portrait-pair { gap: 5px; }
 .dedication h1 { font-size: 100px; rotate: -4deg; white-space: nowrap; line-height: 1.24; margin: 3px 0 10px; }
 .dedication em { color: var(--rose); font-size: .8em; font-style: normal; }
 .subtitle { color: #4b5767; }
@@ -66,6 +67,22 @@
 footer { display: flex; align-items: center; justify-content: center; padding: 38px 0; color: var(--muted); gap: 7px; font-size: 20px; }
 footer .icon { width: .7em; color: var(--rose); fill: currentColor; }
 footer::before, footer::after { background: var(--line); width: 62px; }
+.identity-dialog { max-height: calc(100dvh - 36px); text-align: center; box-shadow: 0 22px 80px #5f344532; }
+.identity-dialog::backdrop { background: #28334270; backdrop-filter: blur(7px); }
+.identity-close { position: absolute; top: 8px; right: 8px; color: #9b7c82; }
+.identity-initials { display: flex; align-items: center; justify-content: center; gap: 12px; color: #927077; font: 700 21px/1.4 var(--hand); }
+.identity-initials .icon { width: 13px; height: 13px; fill: #df8993; color: #df8993; }
+.identity-dialog h2 { margin: 6px 0 26px; color: #a94c5c; font-size: 43px; }
+.identity-dialog label { display: block; margin-bottom: 10px; text-align: left; color: #6d737d; font-size: 13px; }
+.identity-field { display: flex; align-items: center; border-bottom: 1px solid #c6c5bf; transition: border-color .2s; }
+.identity-field:focus-within { border-color: var(--teal); }
+.identity-field input { width: 0; flex: 1; min-height: 48px; padding: 8px 4px; border: 0; outline: none; background: transparent; color: var(--ink); font: 16px/1.5 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+.identity-field input::placeholder { color: #a5a2a4; font-size: 14px; }
+.identity-field input[aria-invalid] { color: #a94453; }
+.identity-submit { flex: none; color: var(--teal); }
+.identity-error { min-height: 28px; margin-top: 10px; text-align: left; color: #a94453; font-size: 12px; }
+.identity-verified > p { color: #377b78; font: 700 23px/1.5 var(--hand); }
+.identity-verified button { margin-top: 20px; padding: 6px 0; border-bottom: 1px solid #c4b6b8; color: #927077; font-size: 12px; }
 @media (min-width: 821px) and (max-height: 740px) {
     .cover { min-height: 414px; }
     .print { max-width: 240px; }

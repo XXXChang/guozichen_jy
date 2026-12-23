@@ -31,6 +31,7 @@ h1, h2 { font: 700 40px/1.3 var(--hand); }
 .icon { width: 1.2em; height: 1.2em; flex: none; vertical-align: middle; }
 .petal { pointer-events: none; position: fixed; z-index: 10000; line-height: 1; margin: -9px; }
 .petal svg, .brand svg { fill: currentColor; }
+.access-notice { position: fixed; z-index: 10001; pointer-events: none; padding: 10px 12px; border: 1px solid #dec8c970; border-radius: 4px; background: #fffefaed; color: #a94453; box-shadow: 0 6px 22px #5f34451c; text-align: center; overflow-wrap: anywhere; font: 13px/1.6 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
 .page-nav, .chapters, .page-nav a, .page-nav time, .portrait-pair, .inline-link { display: flex; align-items: center; }
 .page-nav {
     position: relative;
