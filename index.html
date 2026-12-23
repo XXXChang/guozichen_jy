@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Our Diary</title>
-    <script src="assets/js/access.js?v=heart-1" defer></script>
+    <script src="assets/js/access.js?v=heart-3" defer></script>
     <style>
         /* 封面与控制脚本随 HTML 一起到达，首帧不依赖站点资源。 */
         html:has(#welcome[open]) { overflow: hidden; }
@@ -85,7 +85,7 @@
         .identity-heart svg { width: 31px; height: 31px; fill: currentColor; rotate: -9deg; transition: scale .2s; }
         .identity-heart:hover svg { scale: 1.12; }
         .lite .portrait-pair { display: flex; justify-content: center; }
-        #identityDialog { width: min(360px, calc(100% - 36px)); padding: 36px 30px 30px; border: 1px solid #e6c9ca; border-radius: 6px; color: #293649; background: #fffefa; }
+        #identityDialog { box-sizing: border-box; width: min(410px, calc(100% - 32px)); padding: 32px 24px 24px; border: 1px solid #e6d1d7; border-radius: 8px; color: #293649; background: #fffafb; }
         #identityDialog:not([open]) { display: none; }
     </style>
 </head>
@@ -612,16 +612,18 @@
         <p class="identity-initials">JY <i data-icon="Heart"></i> GZC</p>
         <h2 id="identityTitle">Only Us</h2>
         <form id="identityForm">
-            <label for="identityCode">我们的暗号</label>
-            <div class="identity-field">
-                <input id="identityCode" name="code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="请输入暗号" aria-describedby="identityError" required>
-                <button class="identity-submit icon-button" type="submit" aria-label="验证暗号" title="验证">
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
-                </button>
+            <div class="identity-lock">
+                <p id="identityCodeLabel" class="identity-code-label">我们的暗号</p>
+                <div id="identityWheels" class="identity-wheels" role="group" aria-labelledby="identityCodeLabel" aria-describedby="identityError"></div>
+                <span class="identity-lock-signature" aria-hidden="true">JY &amp; GZC</span>
             </div>
             <p id="identityError" class="identity-error" role="status" aria-live="polite"></p>
+            <button class="identity-submit" type="submit">
+                <i data-icon="LockKeyholeOpen"></i><span>解锁</span><i data-icon="ArrowRight"></i>
+            </button>
         </form>
         <div id="identityVerified" class="identity-verified" hidden>
+            <span class="identity-seal" aria-hidden="true"><i data-icon="LockKeyholeOpen"></i></span>
             <p>是你呀，宝宝。</p>
             <button id="identityLock" type="button">重新上锁</button>
         </div>

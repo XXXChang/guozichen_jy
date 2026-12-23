@@ -1,9 +1,9 @@
 (() => {
-    // 修改暗号时，也更新 storageKey 的版本，让旧的验证状态失效。
-    const authCode = '20260912';
+    const authCode = '726388';
+    // 授权独立于资源版本，升级界面不清除已解锁设备的状态。
     const storageKey = 'our-diary:identity:v1';
     const root = new URL('../../', document.currentScript.src);
-    const privatePages = new Set(['photos', 'story', 'birthday'].map(page =>
+    const privatePages = new Set(['photos', 'story', 'birthday', 'wishes'].map(page =>
         new URL(`pages/${page}.html`, root).pathname));
     const storageNames = ['localStorage', 'sessionStorage'];
 
@@ -25,8 +25,8 @@
         if (event.key === storageKey || event.key === null) guardPage();
     });
 
-    let notice, noticeTimer;
-    function notify(text, anchor) {
+    let notice, noticeTitle, noticeText, noticeMark, noticeTimer;
+    function notify(text, anchor, success = false) {
         if (!notice) {
             notice = document.createElement('div');
             notice.id = 'accessNotice';
@@ -34,28 +34,41 @@
             notice.setAttribute('role', 'status');
             notice.setAttribute('aria-live', 'polite');
             notice.setAttribute('aria-atomic', 'true');
+            noticeMark = document.createElement('span');
+            noticeMark.className = 'access-notice-mark';
+            noticeMark.setAttribute('aria-hidden', 'true');
+            const copy = document.createElement('span');
+            copy.className = 'access-notice-copy';
+            noticeTitle = document.createElement('strong');
+            noticeText = document.createElement('span');
+            copy.append(noticeTitle, noticeText);
+            notice.append(noticeMark, copy);
             document.body.append(notice);
         }
         clearTimeout(noticeTimer);
         notice.getAnimations?.().forEach(animation => animation.cancel());
-        notice.textContent = text;
+        notice.dataset.kind = success ? 'success' : 'denied';
+        noticeTitle.textContent = success ? 'Welcome home' : 'Access denied';
+        noticeText.textContent = text;
+        noticeMark.innerHTML = typeof icon === 'function' ? icon(success ? 'Heart' : 'LockKeyhole') : '';
         notice.hidden = false;
         const rect = anchor?.getBoundingClientRect();
-        const width = Math.min(308, window.innerWidth - 32);
+        const width = Math.min(332, window.innerWidth - 32);
         notice.style.width = width + 'px';
+        const height = notice.offsetHeight || 78;
         notice.style.left = Math.max(16, Math.min(window.innerWidth - width - 16,
             rect ? rect.left + rect.width / 2 - width / 2 : (window.innerWidth - width) / 2)) + 'px';
-        notice.style.top = Math.max(16, Math.min(window.innerHeight - 76,
-            rect ? (rect.top > 70 ? rect.top - 58 : rect.bottom + 12) : window.innerHeight - 100)) + 'px';
+        notice.style.top = Math.max(16, Math.min(window.innerHeight - height - 16,
+            rect ? (rect.top > height + 28 ? rect.top - height - 14 : rect.bottom + 12) : window.innerHeight - height - 32)) + 'px';
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
             notice.animate?.([
                 { opacity: 0, transform: 'translateY(9px)' },
                 { opacity: 1, transform: 'translateY(0)', offset: .12 },
                 { opacity: 1, transform: 'translateY(-4px)', offset: .82 },
                 { opacity: 0, transform: 'translateY(-14px)' }
-            ], { duration: 2800, easing: 'ease-out' });
+            ], { duration: 3000, easing: 'ease-out' });
         }
-        noticeTimer = setTimeout(() => { notice.hidden = true; }, 2800);
+        noticeTimer = setTimeout(() => { notice.hidden = true; }, 3000);
     }
 
     function guardLink(event) {
@@ -75,19 +88,99 @@
         const $ = id => document.getElementById(id);
         const trigger = $('identityTrigger'), dialog = $('identityDialog');
         if (trigger && dialog) {
-            const form = $('identityForm'), code = $('identityCode'), error = $('identityError');
+            const form = $('identityForm'), group = $('identityWheels'), error = $('identityError');
+            const digits = Array(6).fill(0);
+            function setDigit(index, value, animate = true) {
+                const previous = digits[index];
+                digits[index] = (value % 10 + 10) % 10;
+                const wheel = wheels[index];
+                wheel.setAttribute('aria-valuenow', digits[index]);
+                [...wheel.children].forEach((digit, row) => {
+                    digit.textContent = (digits[index] + row + 9) % 10;
+                    digit.getAnimations?.().forEach(animation => animation.cancel());
+                    if (animate && digits[index] !== previous && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        digit.animate?.([{ transform: value > previous ? 'translateY(5px)' : 'translateY(-5px)', opacity: .2 }, {}],
+                            { duration: 140, easing: 'ease-out' });
+                    }
+                });
+                error.textContent = '';
+                group.removeAttribute('aria-invalid');
+            }
+            const wheels = digits.map((_, index) => {
+                const wheel = document.createElement('div');
+                wheel.className = 'identity-wheel';
+                wheel.tabIndex = 0;
+                wheel.setAttribute('role', 'spinbutton');
+                wheel.setAttribute('aria-label', `暗号第 ${index + 1} 位`);
+                wheel.setAttribute('aria-valuemin', '0');
+                wheel.setAttribute('aria-valuemax', '9');
+                wheel.setAttribute('aria-describedby', 'identityError');
+                for (let row = 0; row < 3; row++) {
+                    const digit = document.createElement('span');
+                    digit.setAttribute('aria-hidden', 'true');
+                    wheel.append(digit);
+                }
+                let drag = null, dragged = false, scroll = 0;
+                wheel.addEventListener('click', event => {
+                    event.stopPropagation();
+                    if (dragged) { dragged = false; return; }
+                    const rect = wheel.getBoundingClientRect();
+                    setDigit(index, digits[index] + (event.detail && event.clientY < rect.top + rect.height / 3 ? -1 : 1));
+                    wheel.focus({ preventScroll: true });
+                });
+                wheel.addEventListener('keydown', event => {
+                    if (/^[0-9]$/.test(event.key)) {
+                        event.preventDefault();
+                        setDigit(index, Number(event.key));
+                        wheels[Math.min(5, index + 1)].focus();
+                    } else if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
+                        event.preventDefault();
+                        setDigit(index, event.key === 'Home' ? 0 : event.key === 'End' ? 9 :
+                            digits[index] + (event.key === 'ArrowUp' ? 1 : -1));
+                    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+                        event.preventDefault();
+                        wheels[Math.max(0, Math.min(5, index + (event.key === 'ArrowRight' ? 1 : -1)))].focus();
+                    } else if (event.key === 'Enter') {
+                        event.preventDefault();
+                        form.requestSubmit();
+                    }
+                });
+                wheel.addEventListener('wheel', event => {
+                    event.preventDefault();
+                    scroll += event.deltaY * (event.deltaMode === 1 ? 24 : 1);
+                    if (Math.abs(scroll) < 26) return;
+                    setDigit(index, digits[index] + Math.sign(scroll));
+                    scroll = 0;
+                }, { passive: false });
+                wheel.addEventListener('pointerdown', event => {
+                    if (!event.isPrimary || event.button !== 0) return;
+                    drag = { id: event.pointerId, y: event.clientY, value: digits[index] };
+                    dragged = false;
+                    wheel.setPointerCapture(event.pointerId);
+                });
+                wheel.addEventListener('pointermove', event => {
+                    if (!drag || event.pointerId !== drag.id) return;
+                    const steps = Math.trunc((drag.y - event.clientY) / 22);
+                    if (!steps && !dragged) return;
+                    dragged = true;
+                    setDigit(index, drag.value + steps);
+                });
+                wheel.addEventListener('pointerup', () => { drag = null; });
+                wheel.addEventListener('pointercancel', () => { drag = null; dragged = false; });
+                wheel.addEventListener('lostpointercapture', () => { drag = null; });
+                group.append(wheel);
+                return wheel;
+            });
             function refreshDialog() {
                 const verified = isVerified();
                 form.hidden = verified;
                 $('identityVerified').hidden = !verified;
-                form.reset();
-                error.textContent = '';
-                code.removeAttribute('aria-invalid');
+                digits.forEach((_, index) => setDigit(index, 0, false));
             }
             trigger.addEventListener('click', () => {
                 refreshDialog();
                 dialog.showModal();
-                if (!form.hidden) code.focus();
+                if (!form.hidden) wheels[0].focus();
             });
             $('identityClose').addEventListener('click', () => dialog.close());
             dialog.addEventListener('click', event => {
@@ -100,17 +193,16 @@
                 refreshDialog();
                 trigger.focus({ preventScroll: true });
             });
-            code.addEventListener('input', () => {
-                error.textContent = '';
-                code.removeAttribute('aria-invalid');
-            });
             form.addEventListener('submit', event => {
                 event.preventDefault();
-                if (code.value.trim() !== authCode) {
+                if (digits.join('') !== authCode) {
                     error.textContent = '暗号不对，再想想。';
-                    code.setAttribute('aria-invalid', 'true');
-                    code.focus();
-                    code.select();
+                    group.setAttribute('aria-invalid', 'true');
+                    wheels[0].focus();
+                    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        group.animate?.([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' },
+                            { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 240 });
+                    }
                     return;
                 }
                 for (const name of storageNames) {
@@ -124,14 +216,14 @@
                     return;
                 }
                 dialog.close();
-                notify('Welcome to our little world.', trigger);
+                notify('Welcome to our little world.', trigger, true);
             });
             $('identityLock').addEventListener('click', () => {
                 for (const name of storageNames) {
                     try { window[name].removeItem(storageKey); } catch {}
                 }
                 refreshDialog();
-                code.focus();
+                wheels[0].focus();
             });
         }
 

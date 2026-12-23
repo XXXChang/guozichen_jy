@@ -31,7 +31,18 @@ h1, h2 { font: 700 40px/1.3 var(--hand); }
 .icon { width: 1.2em; height: 1.2em; flex: none; vertical-align: middle; }
 .petal { pointer-events: none; position: fixed; z-index: 10000; line-height: 1; margin: -9px; }
 .petal svg, .brand svg { fill: currentColor; }
-.access-notice { position: fixed; z-index: 10001; pointer-events: none; padding: 10px 12px; border: 1px solid #dec8c970; border-radius: 4px; background: #fffefaed; color: #a94453; box-shadow: 0 6px 22px #5f34451c; text-align: center; overflow-wrap: anywhere; font: 13px/1.6 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
+.access-notice {
+    position: fixed; z-index: 10001; display: flex; align-items: center; gap: 12px; pointer-events: none;
+    padding: 14px; border: 1px solid #e7d8df; border-radius: 8px; background: #fffcfdf5; color: #665963;
+    box-shadow: 0 14px 35px -10px #56354c38, 0 2px 6px #56354c0a, inset 0 1px 0 white; backdrop-filter: blur(12px);
+    overflow-wrap: anywhere; font: 12px/1.6 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.access-notice-mark { display: grid; place-items: center; flex: none; width: 38px; height: 42px; border: 1px solid #e8ccd7; border-radius: 6px; background: #f9eaf0; color: #ae5777; }
+.access-notice-mark .icon { width: 19px; height: 19px; }
+.access-notice-copy { min-width: 0; }
+.access-notice-copy strong { display: block; margin-bottom: 1px; color: #844760; font-size: 12px; font-weight: 650; }
+.access-notice[data-kind="success"] .access-notice-mark { border-color: #cce1d8; background: #eef7f1; color: #377b78; }
+.access-notice[data-kind="success"] strong { color: #377b78; }
 .page-nav, .chapters, .page-nav a, .page-nav time, .portrait-pair, .inline-link { display: flex; align-items: center; }
 .page-nav {
     position: relative;
