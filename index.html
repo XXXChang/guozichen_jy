@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Our Diary</title>
-    <script src="assets/js/access.js?v=heart-3" defer></script>
+    <script src="assets/js/access.js?v=heart-4" defer></script>
     <style>
         /* 封面与控制脚本随 HTML 一起到达，首帧不依赖站点资源。 */
         html:has(#welcome[open]) { overflow: hidden; }
@@ -613,8 +613,7 @@
         <h2 id="identityTitle">Only Us</h2>
         <form id="identityForm">
             <div class="identity-lock">
-                <p id="identityCodeLabel" class="identity-code-label">我们的暗号</p>
-                <div id="identityWheels" class="identity-wheels" role="group" aria-labelledby="identityCodeLabel" aria-describedby="identityError"></div>
+                <div id="identityWheels" class="identity-wheels" role="group" aria-label="四位身份密码轮盘" aria-describedby="identityError"></div>
                 <span class="identity-lock-signature" aria-hidden="true">JY &amp; GZC</span>
             </div>
             <p id="identityError" class="identity-error" role="status" aria-live="polite"></p>

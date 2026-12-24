@@ -1,5 +1,6 @@
 (() => {
-    const authCode = '726388';
+    const authCode = '7263';
+    const wheelCount = authCode.length;
     // 授权独立于资源版本，升级界面不清除已解锁设备的状态。
     const storageKey = 'our-diary:identity:v1';
     const root = new URL('../../', document.currentScript.src);
@@ -89,7 +90,7 @@
         const trigger = $('identityTrigger'), dialog = $('identityDialog');
         if (trigger && dialog) {
             const form = $('identityForm'), group = $('identityWheels'), error = $('identityError');
-            const digits = Array(6).fill(0);
+            const digits = Array(wheelCount).fill(0);
             function setDigit(index, value, animate = true) {
                 const previous = digits[index];
                 digits[index] = (value % 10 + 10) % 10;
@@ -99,7 +100,7 @@
                     digit.textContent = (digits[index] + row + 9) % 10;
                     digit.getAnimations?.().forEach(animation => animation.cancel());
                     if (animate && digits[index] !== previous && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                        digit.animate?.([{ transform: value > previous ? 'translateY(5px)' : 'translateY(-5px)', opacity: .2 }, {}],
+                        digit.animate?.([{ opacity: .2 }, {}],
                             { duration: 140, easing: 'ease-out' });
                     }
                 });
@@ -111,7 +112,7 @@
                 wheel.className = 'identity-wheel';
                 wheel.tabIndex = 0;
                 wheel.setAttribute('role', 'spinbutton');
-                wheel.setAttribute('aria-label', `暗号第 ${index + 1} 位`);
+                wheel.setAttribute('aria-label', `身份密码第 ${index + 1} 位`);
                 wheel.setAttribute('aria-valuemin', '0');
                 wheel.setAttribute('aria-valuemax', '9');
                 wheel.setAttribute('aria-describedby', 'identityError');
@@ -120,57 +121,103 @@
                     digit.setAttribute('aria-hidden', 'true');
                     wheel.append(digit);
                 }
-                let drag = null, dragged = false, scroll = 0;
+                let wheelDrag = null, wheelDragged = false, wheelScroll = 0;
                 wheel.addEventListener('click', event => {
                     event.stopPropagation();
-                    if (dragged) { dragged = false; return; }
+                    if (wheelDragged) { wheelDragged = false; return; }
                     const rect = wheel.getBoundingClientRect();
                     setDigit(index, digits[index] + (event.detail && event.clientY < rect.top + rect.height / 3 ? -1 : 1));
                     wheel.focus({ preventScroll: true });
                 });
+                wheel.addEventListener('wheel', event => {
+                    event.stopPropagation();
+                    event.preventDefault();
+                    wheelScroll += event.deltaY * (event.deltaMode === 1 ? 24 : 1);
+                    if (Math.abs(wheelScroll) < 26) return;
+                    setDigit(index, digits[index] + Math.sign(wheelScroll));
+                    wheelScroll = 0;
+                }, { passive: false });
+                wheel.addEventListener('pointerdown', event => {
+                    event.stopPropagation();
+                    if (!event.isPrimary || event.button !== 0) return;
+                    wheelDrag = { id: event.pointerId, y: event.clientY, value: digits[index] };
+                    wheelDragged = false;
+                    wheel.setPointerCapture(event.pointerId);
+                });
+                wheel.addEventListener('pointermove', event => {
+                    if (!wheelDrag || event.pointerId !== wheelDrag.id) return;
+                    const steps = Math.trunc((wheelDrag.y - event.clientY) / 22);
+                    if (!steps && !wheelDragged) return;
+                    wheelDragged = true;
+                    setDigit(index, wheelDrag.value + steps);
+                });
+                wheel.addEventListener('pointerup', () => { wheelDrag = null; });
+                wheel.addEventListener('pointercancel', () => { wheelDrag = null; wheelDragged = false; });
+                wheel.addEventListener('lostpointercapture', () => { wheelDrag = null; });
                 wheel.addEventListener('keydown', event => {
                     if (/^[0-9]$/.test(event.key)) {
                         event.preventDefault();
                         setDigit(index, Number(event.key));
-                        wheels[Math.min(5, index + 1)].focus();
+                        wheels[Math.min(wheelCount - 1, index + 1)].focus();
                     } else if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
                         event.preventDefault();
                         setDigit(index, event.key === 'Home' ? 0 : event.key === 'End' ? 9 :
                             digits[index] + (event.key === 'ArrowUp' ? 1 : -1));
                     } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
                         event.preventDefault();
-                        wheels[Math.max(0, Math.min(5, index + (event.key === 'ArrowRight' ? 1 : -1)))].focus();
+                        wheels[Math.max(0, Math.min(wheelCount - 1,
+                            index + (event.key === 'ArrowRight' ? 1 : -1)))].focus();
                     } else if (event.key === 'Enter') {
                         event.preventDefault();
                         form.requestSubmit();
                     }
                 });
-                wheel.addEventListener('wheel', event => {
-                    event.preventDefault();
-                    scroll += event.deltaY * (event.deltaMode === 1 ? 24 : 1);
-                    if (Math.abs(scroll) < 26) return;
-                    setDigit(index, digits[index] + Math.sign(scroll));
-                    scroll = 0;
-                }, { passive: false });
-                wheel.addEventListener('pointerdown', event => {
-                    if (!event.isPrimary || event.button !== 0) return;
-                    drag = { id: event.pointerId, y: event.clientY, value: digits[index] };
-                    dragged = false;
-                    wheel.setPointerCapture(event.pointerId);
-                });
-                wheel.addEventListener('pointermove', event => {
-                    if (!drag || event.pointerId !== drag.id) return;
-                    const steps = Math.trunc((drag.y - event.clientY) / 22);
-                    if (!steps && !dragged) return;
-                    dragged = true;
-                    setDigit(index, drag.value + steps);
-                });
-                wheel.addEventListener('pointerup', () => { drag = null; });
-                wheel.addEventListener('pointercancel', () => { drag = null; dragged = false; });
-                wheel.addEventListener('lostpointercapture', () => { drag = null; });
                 group.append(wheel);
                 return wheel;
             });
+            let drag = null, dragged = false, scroll = 0;
+            function wheelAtPoint(clientX, clientY) {
+                const rect = group.getBoundingClientRect();
+                const radius = Math.hypot(clientX - (rect.left + rect.width / 2),
+                    clientY - (rect.top + rect.height / 2));
+                return wheels.reduce((best, wheel, index) => {
+                    const distance = Math.abs(wheel.getBoundingClientRect().width / 2 - radius);
+                    return distance < best.distance ? { index, distance } : best;
+                }, { index: 0, distance: Infinity }).index;
+            }
+            group.addEventListener('click', event => {
+                if (dragged) { dragged = false; return; }
+                const index = wheelAtPoint(event.clientX, event.clientY);
+                const rect = group.getBoundingClientRect();
+                setDigit(index, digits[index] + (event.detail && event.clientY < rect.top + rect.height / 2 ? -1 : 1));
+                wheels[index].focus({ preventScroll: true });
+            });
+            group.addEventListener('wheel', event => {
+                event.preventDefault();
+                const index = wheelAtPoint(event.clientX, event.clientY);
+                scroll += event.deltaY * (event.deltaMode === 1 ? 24 : 1);
+                if (Math.abs(scroll) < 26) return;
+                setDigit(index, digits[index] + Math.sign(scroll));
+                scroll = 0;
+                wheels[index].focus({ preventScroll: true });
+            }, { passive: false });
+            group.addEventListener('pointerdown', event => {
+                if (!event.isPrimary || event.button !== 0) return;
+                const index = wheelAtPoint(event.clientX, event.clientY);
+                drag = { id: event.pointerId, y: event.clientY, value: digits[index], index };
+                dragged = false;
+                group.setPointerCapture(event.pointerId);
+            });
+            group.addEventListener('pointermove', event => {
+                if (!drag || event.pointerId !== drag.id) return;
+                const steps = Math.trunc((drag.y - event.clientY) / 22);
+                if (!steps && !dragged) return;
+                dragged = true;
+                setDigit(drag.index, drag.value + steps);
+            });
+            group.addEventListener('pointerup', () => { drag = null; });
+            group.addEventListener('pointercancel', () => { drag = null; dragged = false; });
+            group.addEventListener('lostpointercapture', () => { drag = null; });
             function refreshDialog() {
                 const verified = isVerified();
                 form.hidden = verified;

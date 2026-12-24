@@ -1,10 +1,10 @@
 const root = self.registration.scope;
-const cacheName = `jy-diary:${root}:identity-v3`;
+const cacheName = `jy-diary:${root}:identity-v4`;
 const pages = ['index.html', 'pages/days.html', 'pages/story.html', 'pages/photos.html', 'pages/birthday.html', 'pages/newyear.html', 'pages/wishes.html'];
 const essentials = [
     ...pages,
     ...['journal', 'home', 'days', 'story', 'photos', 'birthday', 'birthday-gifts'].map(name => `assets/css/${name}.css`),
-    'assets/js/icons.js', 'assets/js/journal.js', 'assets/js/utils.js', 'assets/js/access.js?v=heart-3',
+    'assets/js/icons.js', 'assets/js/journal.js', 'assets/js/utils.js', 'assets/js/access.js?v=heart-4',
     'assets/data/memories.js', 'assets/data/story.js',
     'assets/data/birthday-gifts.js?v=20261216-box', 'assets/js/birthday-gifts.js?v=20261216-box',
     'assets/js/birthday-gift-wheel.js?v=20261216-stars',

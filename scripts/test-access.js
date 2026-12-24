@@ -181,7 +181,7 @@ function boot({
         return event;
     }
     function setCode(code) {
-        assert.match(code, /^\d{6}$/);
+        assert.match(code, /^\d{4}$/);
         [...code].forEach((digit, index) => key(index, digit));
     }
     function submit(code) {
@@ -237,19 +237,19 @@ test('persisted verification permits direct page visits and protected links', ()
     }
 });
 
-test('the hidden heart opens six accessible wheels and wrong codes do not grant access', () => {
+test('the hidden heart opens four accessible wheels and wrong codes do not grant access', () => {
     const app = boot();
     app.ids.identityTrigger.dispatchEvent({ type: 'click' });
     assert.equal(app.ids.identityDialog.open, true);
-    assert.equal(app.values(), '000000');
-    assert.equal(app.wheels.length, 6);
+    assert.equal(app.values(), '0000');
+    assert.equal(app.wheels.length, 4);
     app.wheels.forEach((wheel, index) => {
         assert.equal(wheel.getAttribute('role'), 'spinbutton');
         assert.equal(wheel.getAttribute('aria-valuemin'), '0');
         assert.equal(wheel.getAttribute('aria-valuemax'), '9');
         assert.match(wheel.getAttribute('aria-label'), new RegExp(String(index + 1)));
     });
-    assert.equal(app.submit('202609').defaultPrevented, true);
+    assert.equal(app.submit('7264').defaultPrevented, true);
     assert.equal(app.local.getItem(storageKey), null);
     assert.equal(app.ids.identityDialog.open, true);
     assert.ok(app.ids.identityError.textContent.length > 0);
@@ -263,7 +263,7 @@ test('the hidden heart opens six accessible wheels and wrong codes do not grant 
 test('the correct code is persisted, permits navigation and can be locked again', () => {
     const app = boot();
     app.ids.identityTrigger.dispatchEvent({ type: 'click' });
-    assert.equal(app.submit('726388').defaultPrevented, true);
+    assert.equal(app.submit('7263').defaultPrevented, true);
     assert.equal(app.local.getItem(storageKey), 'verified');
     assert.equal(app.ids.identityDialog.open, false);
     assert.equal(app.notice().dataset.kind, 'success');
@@ -283,14 +283,14 @@ test('the correct code is persisted, permits navigation and can be locked again'
     assert.equal(app.session.getItem(storageKey), null);
     assert.equal(app.click('pages/story.html').defaultPrevented, true);
     assert.equal(app.click('pages/wishes.html').defaultPrevented, true);
-    assert.equal(app.values(), '000000');
+    assert.equal(app.values(), '0000');
 });
 
 test('blocked local storage falls back to session storage across page visits', () => {
     const local = storage(null, true);
     const session = storage();
     const app = boot({ local, session });
-    app.submit('726388');
+    app.submit('7263');
     assert.equal(session.getItem(storageKey), 'verified');
     assert.notEqual(app.click('pages/photos.html').defaultPrevented, true);
     const next = boot({ local, session, page: 'pages/photos.html' });
@@ -314,7 +314,7 @@ test('browser history restores and cross-tab locking recheck access', () => {
 test('blocked local and session storage fail closed', () => {
     const app = boot({ local: storage(null, true), session: storage(null, true) });
     app.ids.identityTrigger.dispatchEvent({ type: 'click' });
-    app.submit('726388');
+    app.submit('7263');
     assert.equal(app.ids.identityDialog.open, true);
     assert.ok(app.ids.identityError.textContent.length > 0);
     assert.equal(app.click('pages/photos.html').defaultPrevented, true);
@@ -331,23 +331,23 @@ test('wheel keyboard controls wrap, expose adjacent digits, move focus and submi
     const app = boot();
     app.ids.identityTrigger.dispatchEvent({ type: 'click' });
     assert.equal(app.key(0, 'ArrowDown').defaultPrevented, true);
-    assert.equal(app.values(), '900000');
+    assert.equal(app.values(), '9000');
     assert.deepEqual(app.wheels[0].children.map(child => child.textContent), ['8', '9', '0']);
     app.key(0, 'ArrowUp');
-    assert.equal(app.values(), '000000');
+    assert.equal(app.values(), '0000');
     app.key(0, 'End');
-    assert.equal(app.values(), '900000');
+    assert.equal(app.values(), '9000');
     app.key(0, 'Home');
-    assert.equal(app.values(), '000000');
+    assert.equal(app.values(), '0000');
     app.key(0, 'ArrowRight');
     assert.equal(app.wheels[1].focused, true);
     app.key(1, 'ArrowLeft');
     assert.equal(app.wheels[0].focused, true);
     assert.notEqual(app.key(0, 'Tab').defaultPrevented, true);
-    app.setCode('726388');
+    app.setCode('7263');
     assert.equal(app.local.getItem(storageKey), null, 'setting digits alone does not submit');
-    assert.equal(app.wheels[5].focused, true);
-    assert.equal(app.key(5, 'Enter').defaultPrevented, true);
+    assert.equal(app.wheels[3].focused, true);
+    assert.equal(app.key(3, 'Enter').defaultPrevented, true);
     assert.equal(app.local.getItem(storageKey), 'verified');
     assert.equal(app.ids.identityDialog.open, false);
 });
@@ -357,19 +357,19 @@ test('wheel clicks and scroll steps adjust only the selected digit', () => {
     app.ids.identityTrigger.dispatchEvent({ type: 'click' });
     const wheel = app.wheels[2];
     wheel.dispatchEvent({ type: 'click', detail: 1, clientY: 210 });
-    assert.equal(app.values(), '009000', 'upper adjacent digit decrements with wrap');
+    assert.equal(app.values(), '0090', 'upper adjacent digit decrements with wrap');
     wheel.dispatchEvent({ type: 'click', detail: 1, clientY: 300 });
-    assert.equal(app.values(), '000000');
+    assert.equal(app.values(), '0000');
     wheel.dispatchEvent({ type: 'click', detail: 0 });
-    assert.equal(app.values(), '001000', 'assistive click increments');
+    assert.equal(app.values(), '0010', 'assistive click increments');
     const scroll = { type: 'wheel', deltaY: 20, deltaMode: 0 };
     wheel.dispatchEvent(scroll);
     assert.equal(scroll.defaultPrevented, true);
-    assert.equal(app.values(), '001000', 'small scroll waits for threshold');
+    assert.equal(app.values(), '0010', 'small scroll waits for threshold');
     wheel.dispatchEvent({ type: 'wheel', deltaY: 10, deltaMode: 0 });
-    assert.equal(app.values(), '002000');
+    assert.equal(app.values(), '0020');
     wheel.dispatchEvent({ type: 'wheel', deltaY: -30, deltaMode: 0 });
-    assert.equal(app.values(), '001000');
+    assert.equal(app.values(), '0010');
 });
 
 test('dragging steps by distance, ignores secondary pointers and avoids an accidental extra click', () => {
@@ -378,18 +378,18 @@ test('dragging steps by distance, ignores secondary pointers and avoids an accid
     const wheel = app.wheels[1];
     wheel.dispatchEvent({ type: 'pointerdown', pointerId: 1, isPrimary: false, button: 0, clientY: 300 });
     wheel.dispatchEvent({ type: 'pointermove', pointerId: 1, clientY: 234 });
-    assert.equal(app.values(), '000000');
+    assert.equal(app.values(), '0000');
     wheel.dispatchEvent({ type: 'pointerdown', pointerId: 2, isPrimary: true, button: 0, clientY: 300 });
     assert.equal(wheel.capturedPointer, 2);
     wheel.dispatchEvent({ type: 'pointermove', pointerId: 3, clientY: 234 });
-    assert.equal(app.values(), '000000', 'another pointer cannot move the captured wheel');
+    assert.equal(app.values(), '0000', 'another pointer cannot move the captured wheel');
     wheel.dispatchEvent({ type: 'pointermove', pointerId: 2, clientY: 234 });
-    assert.equal(app.values(), '030000');
+    assert.equal(app.values(), '0300');
     wheel.dispatchEvent({ type: 'pointerup', pointerId: 2 });
     wheel.dispatchEvent({ type: 'click', detail: 1, clientY: 234 });
-    assert.equal(app.values(), '030000', 'drag release does not add a click step');
+    assert.equal(app.values(), '0300', 'drag release does not add a click step');
     wheel.dispatchEvent({ type: 'click', detail: 0 });
-    assert.equal(app.values(), '040000', 'a later click still works');
+    assert.equal(app.values(), '0400', 'a later click still works');
 });
 
 test('pointer cancellation clears drag state and leaves the next tap usable', () => {
@@ -398,26 +398,26 @@ test('pointer cancellation clears drag state and leaves the next tap usable', ()
     const wheel = app.wheels[0];
     wheel.dispatchEvent({ type: 'pointerdown', pointerId: 2, isPrimary: true, button: 0, clientY: 300 });
     wheel.dispatchEvent({ type: 'pointermove', pointerId: 2, clientY: 256 });
-    assert.equal(app.values(), '200000');
+    assert.equal(app.values(), '2000');
     wheel.dispatchEvent({ type: 'pointercancel', pointerId: 2 });
     wheel.dispatchEvent({ type: 'pointermove', pointerId: 2, clientY: 212 });
-    assert.equal(app.values(), '200000');
+    assert.equal(app.values(), '2000');
     wheel.dispatchEvent({ type: 'click', detail: 0 });
-    assert.equal(app.values(), '300000');
+    assert.equal(app.values(), '3000');
 });
 
 test('closing and reopening resets the wheel values and error state', () => {
     const app = boot();
     app.ids.identityTrigger.dispatchEvent({ type: 'click' });
-    app.submit('123456');
+    app.submit('1234');
     assert.equal(app.ids.identityWheels.hasAttribute('aria-invalid'), true);
     app.ids.identityClose.dispatchEvent({ type: 'click' });
     assert.equal(app.ids.identityDialog.open, false);
-    assert.equal(app.values(), '000000');
+    assert.equal(app.values(), '0000');
     assert.equal(app.ids.identityError.textContent, '');
     assert.equal(app.ids.identityWheels.hasAttribute('aria-invalid'), false);
     app.ids.identityTrigger.dispatchEvent({ type: 'click' });
     assert.equal(app.ids.identityDialog.open, true);
     assert.equal(app.ids.identityForm.hidden, false);
-    assert.equal(app.values(), '000000');
+    assert.equal(app.values(), '0000');
 });
