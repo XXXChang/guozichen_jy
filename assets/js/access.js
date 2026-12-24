@@ -1,8 +1,8 @@
 (() => {
-    const authCode = '7263';
-    const wheelCount = authCode.length;
+    const authCode = '726388';
+    const keypadDigits = '123456789';
     // 授权独立于资源版本，升级界面不清除已解锁设备的状态。
-    const storageKey = 'our-diary:identity:v1';
+    const storageKey = 'our-diary:identity:v2';
     const root = new URL('../../', document.currentScript.src);
     const privatePages = new Set(['photos', 'story', 'birthday', 'wishes'].map(page =>
         new URL(`pages/${page}.html`, root).pathname));
@@ -90,144 +90,96 @@
         const trigger = $('identityTrigger'), dialog = $('identityDialog');
         if (trigger && dialog) {
             const form = $('identityForm'), group = $('identityWheels'), error = $('identityError');
-            const digits = Array(wheelCount).fill(0);
-            function setDigit(index, value, animate = true) {
-                const previous = digits[index];
-                digits[index] = (value % 10 + 10) % 10;
-                const wheel = wheels[index];
-                wheel.setAttribute('aria-valuenow', digits[index]);
-                [...wheel.children].forEach((digit, row) => {
-                    digit.textContent = (digits[index] + row + 9) % 10;
-                    digit.getAnimations?.().forEach(animation => animation.cancel());
-                    if (animate && digits[index] !== previous && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                        digit.animate?.([{ opacity: .2 }, {}],
-                            { duration: 140, easing: 'ease-out' });
-                    }
+            const buttons = [];
+            let entered = '';
+
+            function clearAttempt(message = '') {
+                entered = '';
+                group.setAttribute('data-progress', '');
+                buttons.forEach(button => {
+                    button.classList.remove('is-active', 'is-wrong');
+                    button.setAttribute('aria-pressed', 'false');
                 });
+                error.textContent = message;
+                if (message) group.setAttribute('aria-invalid', 'true');
+                else group.removeAttribute('aria-invalid');
+            }
+
+            function persistVerification() {
+                for (const name of storageNames) {
+                    try {
+                        window[name].setItem(storageKey, 'verified');
+                        if (isVerified()) return true;
+                    } catch { /* 本地存储不可用时，尝试本次会话。 */ }
+                }
+                return isVerified();
+            }
+
+            function completeVerification() {
+                if (!persistVerification()) {
+                    error.textContent = '请允许浏览器保存网站数据后重试。';
+                    group.setAttribute('aria-invalid', 'true');
+                    return;
+                }
+                dialog.close();
+                notify('Welcome to our little world.', trigger, true);
+            }
+
+            function pressDigit(button) {
+                if (form.hidden) return;
+                const digit = button.dataset.digit;
+                if (digit !== authCode[entered.length]) {
+                    button.classList.add('is-wrong');
+                    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                        group.animate?.([
+                            { transform: 'translateX(0)' },
+                            { transform: 'translateX(-4px)' },
+                            { transform: 'translateX(4px)' },
+                            { transform: 'translateX(0)' }
+                        ], { duration: 240 });
+                    }
+                    clearAttempt('顺序不对，再试一次。');
+                    return;
+                }
+                entered += digit;
+                group.setAttribute('data-progress', entered);
+                button.classList.add('is-active');
+                button.setAttribute('aria-pressed', 'true');
                 error.textContent = '';
                 group.removeAttribute('aria-invalid');
+                if (entered.length === authCode.length) completeVerification();
             }
-            const wheels = digits.map((_, index) => {
-                const wheel = document.createElement('div');
-                wheel.className = 'identity-wheel';
-                wheel.tabIndex = 0;
-                wheel.setAttribute('role', 'spinbutton');
-                wheel.setAttribute('aria-label', `身份密码第 ${index + 1} 位`);
-                wheel.setAttribute('aria-valuemin', '0');
-                wheel.setAttribute('aria-valuemax', '9');
-                wheel.setAttribute('aria-describedby', 'identityError');
-                for (let row = 0; row < 3; row++) {
-                    const digit = document.createElement('span');
-                    digit.setAttribute('aria-hidden', 'true');
-                    wheel.append(digit);
-                }
-                let wheelDrag = null, wheelDragged = false, wheelScroll = 0;
-                wheel.addEventListener('click', event => {
-                    event.stopPropagation();
-                    if (wheelDragged) { wheelDragged = false; return; }
-                    const rect = wheel.getBoundingClientRect();
-                    setDigit(index, digits[index] + (event.detail && event.clientY < rect.top + rect.height / 3 ? -1 : 1));
-                    wheel.focus({ preventScroll: true });
-                });
-                wheel.addEventListener('wheel', event => {
-                    event.stopPropagation();
-                    event.preventDefault();
-                    wheelScroll += event.deltaY * (event.deltaMode === 1 ? 24 : 1);
-                    if (Math.abs(wheelScroll) < 26) return;
-                    setDigit(index, digits[index] + Math.sign(wheelScroll));
-                    wheelScroll = 0;
-                }, { passive: false });
-                wheel.addEventListener('pointerdown', event => {
-                    event.stopPropagation();
-                    if (!event.isPrimary || event.button !== 0) return;
-                    wheelDrag = { id: event.pointerId, y: event.clientY, value: digits[index] };
-                    wheelDragged = false;
-                    wheel.setPointerCapture(event.pointerId);
-                });
-                wheel.addEventListener('pointermove', event => {
-                    if (!wheelDrag || event.pointerId !== wheelDrag.id) return;
-                    const steps = Math.trunc((wheelDrag.y - event.clientY) / 22);
-                    if (!steps && !wheelDragged) return;
-                    wheelDragged = true;
-                    setDigit(index, wheelDrag.value + steps);
-                });
-                wheel.addEventListener('pointerup', () => { wheelDrag = null; });
-                wheel.addEventListener('pointercancel', () => { wheelDrag = null; wheelDragged = false; });
-                wheel.addEventListener('lostpointercapture', () => { wheelDrag = null; });
-                wheel.addEventListener('keydown', event => {
-                    if (/^[0-9]$/.test(event.key)) {
+
+            keypadDigits.split('').forEach(digit => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'identity-keypad-key identity-key';
+                button.dataset.digit = digit;
+                button.textContent = digit;
+                button.tabIndex = 0;
+                button.setAttribute('aria-label', `输入数字 ${digit}`);
+                button.setAttribute('aria-pressed', 'false');
+                button.addEventListener('click', () => pressDigit(button));
+                button.addEventListener('keydown', event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
                         event.preventDefault();
-                        setDigit(index, Number(event.key));
-                        wheels[Math.min(wheelCount - 1, index + 1)].focus();
-                    } else if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
-                        event.preventDefault();
-                        setDigit(index, event.key === 'Home' ? 0 : event.key === 'End' ? 9 :
-                            digits[index] + (event.key === 'ArrowUp' ? 1 : -1));
-                    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-                        event.preventDefault();
-                        wheels[Math.max(0, Math.min(wheelCount - 1,
-                            index + (event.key === 'ArrowRight' ? 1 : -1)))].focus();
-                    } else if (event.key === 'Enter') {
-                        event.preventDefault();
-                        form.requestSubmit();
+                        pressDigit(button);
                     }
                 });
-                group.append(wheel);
-                return wheel;
+                group.append(button);
+                buttons.push(button);
             });
-            let drag = null, dragged = false, scroll = 0;
-            function wheelAtPoint(clientX, clientY) {
-                const rect = group.getBoundingClientRect();
-                const radius = Math.hypot(clientX - (rect.left + rect.width / 2),
-                    clientY - (rect.top + rect.height / 2));
-                return wheels.reduce((best, wheel, index) => {
-                    const distance = Math.abs(wheel.getBoundingClientRect().width / 2 - radius);
-                    return distance < best.distance ? { index, distance } : best;
-                }, { index: 0, distance: Infinity }).index;
-            }
-            group.addEventListener('click', event => {
-                if (dragged) { dragged = false; return; }
-                const index = wheelAtPoint(event.clientX, event.clientY);
-                const rect = group.getBoundingClientRect();
-                setDigit(index, digits[index] + (event.detail && event.clientY < rect.top + rect.height / 2 ? -1 : 1));
-                wheels[index].focus({ preventScroll: true });
-            });
-            group.addEventListener('wheel', event => {
-                event.preventDefault();
-                const index = wheelAtPoint(event.clientX, event.clientY);
-                scroll += event.deltaY * (event.deltaMode === 1 ? 24 : 1);
-                if (Math.abs(scroll) < 26) return;
-                setDigit(index, digits[index] + Math.sign(scroll));
-                scroll = 0;
-                wheels[index].focus({ preventScroll: true });
-            }, { passive: false });
-            group.addEventListener('pointerdown', event => {
-                if (!event.isPrimary || event.button !== 0) return;
-                const index = wheelAtPoint(event.clientX, event.clientY);
-                drag = { id: event.pointerId, y: event.clientY, value: digits[index], index };
-                dragged = false;
-                group.setPointerCapture(event.pointerId);
-            });
-            group.addEventListener('pointermove', event => {
-                if (!drag || event.pointerId !== drag.id) return;
-                const steps = Math.trunc((drag.y - event.clientY) / 22);
-                if (!steps && !dragged) return;
-                dragged = true;
-                setDigit(drag.index, drag.value + steps);
-            });
-            group.addEventListener('pointerup', () => { drag = null; });
-            group.addEventListener('pointercancel', () => { drag = null; dragged = false; });
-            group.addEventListener('lostpointercapture', () => { drag = null; });
+
             function refreshDialog() {
                 const verified = isVerified();
                 form.hidden = verified;
                 $('identityVerified').hidden = !verified;
-                digits.forEach((_, index) => setDigit(index, 0, false));
+                clearAttempt();
             }
             trigger.addEventListener('click', () => {
                 refreshDialog();
                 dialog.showModal();
-                if (!form.hidden) wheels[0].focus();
+                if (!form.hidden) buttons[0].focus();
             });
             $('identityClose').addEventListener('click', () => dialog.close());
             dialog.addEventListener('click', event => {
@@ -240,37 +192,12 @@
                 refreshDialog();
                 trigger.focus({ preventScroll: true });
             });
-            form.addEventListener('submit', event => {
-                event.preventDefault();
-                if (digits.join('') !== authCode) {
-                    error.textContent = '暗号不对，再想想。';
-                    group.setAttribute('aria-invalid', 'true');
-                    wheels[0].focus();
-                    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                        group.animate?.([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' },
-                            { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 240 });
-                    }
-                    return;
-                }
-                for (const name of storageNames) {
-                    try {
-                        window[name].setItem(storageKey, 'verified');
-                        if (isVerified()) break;
-                    } catch { /* 本地存储不可用时，尝试本次会话。 */ }
-                }
-                if (!isVerified()) {
-                    error.textContent = '请允许浏览器保存网站数据后重试。';
-                    return;
-                }
-                dialog.close();
-                notify('Welcome to our little world.', trigger, true);
-            });
             $('identityLock').addEventListener('click', () => {
                 for (const name of storageNames) {
                     try { window[name].removeItem(storageKey); } catch {}
                 }
                 refreshDialog();
-                wheels[0].focus();
+                buttons[0].focus();
             });
         }
 

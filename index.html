@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Our Diary</title>
-    <script src="assets/js/access.js?v=heart-4" defer></script>
+    <script src="assets/js/access.js?v=heart-5" defer></script>
     <style>
         /* 封面与控制脚本随 HTML 一起到达，首帧不依赖站点资源。 */
         html:has(#welcome[open]) { overflow: hidden; }
@@ -611,16 +611,13 @@
         </button>
         <p class="identity-initials">JY <i data-icon="Heart"></i> GZC</p>
         <h2 id="identityTitle">Only Us</h2>
-        <form id="identityForm">
+        <div id="identityForm">
             <div class="identity-lock">
-                <div id="identityWheels" class="identity-wheels" role="group" aria-label="四位身份密码轮盘" aria-describedby="identityError"></div>
+                <div id="identityWheels" class="identity-wheels" role="group" aria-label="九宫格身份密码键盘，不含零" aria-describedby="identityError"></div>
                 <span class="identity-lock-signature" aria-hidden="true">JY &amp; GZC</span>
             </div>
             <p id="identityError" class="identity-error" role="status" aria-live="polite"></p>
-            <button class="identity-submit" type="submit">
-                <i data-icon="LockKeyholeOpen"></i><span>解锁</span><i data-icon="ArrowRight"></i>
-            </button>
-        </form>
+        </div>
         <div id="identityVerified" class="identity-verified" hidden>
             <span class="identity-seal" aria-hidden="true"><i data-icon="LockKeyholeOpen"></i></span>
             <p>是你呀，宝宝。</p>

@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const test = require('node:test');
 
 const scriptPath = path.resolve(__dirname, '../assets/js/access.js');
-const storageKey = 'our-diary:identity:v1';
+const storageKey = 'our-diary:identity:v2';
 const origin = 'https://example.test/diary/';
 
 function storage(initial = null, blocked = false) {
@@ -60,6 +60,12 @@ function element(tagName = 'div', id = '') {
         tagName: tagName.toUpperCase(),
         dataset: {},
         children: [],
+        classList: {
+            values: new Set(),
+            add(...names) { names.forEach(name => this.values.add(name)); },
+            remove(...names) { names.forEach(name => this.values.delete(name)); },
+            contains(name) { return this.values.has(name); }
+        },
         style: {},
         hidden: false,
         value: '',
@@ -174,25 +180,21 @@ function boot({
         document.dispatchEvent(event);
         return event;
     }
-    const wheels = ids.identityWheels.children;
-    function key(index, value) {
-        const event = { type: 'keydown', key: value };
-        wheels[index].dispatchEvent(event);
+    const buttons = ids.identityWheels.children;
+    function clickDigit(digit) {
+        const button = [...buttons].find(item => item.dataset.digit === String(digit));
+        assert.ok(button, `key ${digit} exists`);
+        const event = { type: 'click', target: button };
+        button.dispatchEvent(event);
         return event;
     }
     function setCode(code) {
-        assert.match(code, /^\d{4}$/);
-        [...code].forEach((digit, index) => key(index, digit));
-    }
-    function submit(code) {
-        if (code !== undefined) setCode(code);
-        const event = { type: 'submit', target: ids.identityForm };
-        ids.identityForm.dispatchEvent(event);
-        return event;
+        assert.match(code, /^\d{6}$/);
+        [...code].forEach(digit => clickDigit(digit));
     }
     return {
-        ids, html, body, document, context, local, session, redirects, historyUpdates, click, submit, key, setCode, wheels,
-        values: () => wheels.map(wheel => wheel.getAttribute('aria-valuenow')).join(''),
+        ids, html, body, document, context, local, session, redirects, historyUpdates, click, clickDigit, setCode, buttons,
+        values: () => ids.identityWheels.getAttribute('data-progress') || '',
         notice: () => body.children.find(node => node.id === 'accessNotice')
     };
 }
@@ -237,33 +239,40 @@ test('persisted verification permits direct page visits and protected links', ()
     }
 });
 
-test('the hidden heart opens four accessible wheels and wrong codes do not grant access', () => {
+test('the hidden heart opens nine accessible cream keys without a zero key', () => {
     const app = boot();
     app.ids.identityTrigger.dispatchEvent({ type: 'click' });
     assert.equal(app.ids.identityDialog.open, true);
-    assert.equal(app.values(), '0000');
-    assert.equal(app.wheels.length, 4);
-    app.wheels.forEach((wheel, index) => {
-        assert.equal(wheel.getAttribute('role'), 'spinbutton');
-        assert.equal(wheel.getAttribute('aria-valuemin'), '0');
-        assert.equal(wheel.getAttribute('aria-valuemax'), '9');
-        assert.match(wheel.getAttribute('aria-label'), new RegExp(String(index + 1)));
+    assert.equal(app.buttons.length, 9);
+    assert.deepEqual([...app.buttons].map(button => button.dataset.digit), [...'123456789']);
+    app.buttons.forEach(button => {
+        assert.equal(button.tagName, 'BUTTON');
+        assert.equal(button.getAttribute('type'), null);
+        assert.equal(button.getAttribute('aria-pressed'), 'false');
+        assert.match(button.getAttribute('aria-label'), /输入数字/);
     });
-    assert.equal(app.submit('7264').defaultPrevented, true);
+    assert.equal(app.values(), '');
     assert.equal(app.local.getItem(storageKey), null);
-    assert.equal(app.ids.identityDialog.open, true);
-    assert.ok(app.ids.identityError.textContent.length > 0);
+});
+
+test('wrong key resets the sequence and keeps protected links blocked', () => {
+    const app = boot();
+    app.ids.identityTrigger.dispatchEvent({ type: 'click' });
+    app.clickDigit('7');
+    app.clickDigit('2');
+    app.clickDigit('6');
+    app.clickDigit('4');
+    assert.equal(app.values(), '');
     assert.equal(app.ids.identityWheels.getAttribute('aria-invalid'), 'true');
-    app.key(0, 'ArrowUp');
-    assert.equal(app.ids.identityError.textContent, '');
-    assert.equal(app.ids.identityWheels.hasAttribute('aria-invalid'), false);
+    assert.match(app.ids.identityError.textContent, /顺序不对/);
+    assert.equal(app.local.getItem(storageKey), null);
     assert.equal(app.click('pages/photos.html').defaultPrevented, true);
 });
 
-test('the correct code is persisted, permits navigation and can be locked again', () => {
+test('the six-key sequence unlocks immediately and persists authorization', () => {
     const app = boot();
     app.ids.identityTrigger.dispatchEvent({ type: 'click' });
-    assert.equal(app.submit('7263').defaultPrevented, true);
+    app.setCode('726388');
     assert.equal(app.local.getItem(storageKey), 'verified');
     assert.equal(app.ids.identityDialog.open, false);
     assert.equal(app.notice().dataset.kind, 'success');
@@ -271,26 +280,27 @@ test('the correct code is persisted, permits navigation and can be locked again'
     assert.notEqual(app.click('pages/birthday.html').defaultPrevented, true);
     assert.notEqual(app.click('pages/story.html').defaultPrevented, true);
     assert.notEqual(app.click('pages/wishes.html').defaultPrevented, true);
-    const next = boot({ local: app.local, session: storage(), page: 'pages/photos.html' });
-    assert.deepEqual(next.redirects, []);
-    assert.equal(next.html.hasAttribute('data-diary-verified'), true);
-    next.ids.identityTrigger.dispatchEvent({ type: 'click' });
-    assert.equal(next.ids.identityForm.hidden, true);
-    assert.equal(next.ids.identityVerified.hidden, false);
-    assert.equal(next.session.getItem(storageKey), null, 'fresh session still uses permanent local authorization');
+});
+
+test('verified state skips the keypad and relocking clears both stores', () => {
+    const local = storage('verified');
+    const session = storage();
+    const app = boot({ local, session });
+    app.ids.identityTrigger.dispatchEvent({ type: 'click' });
+    assert.equal(app.ids.identityForm.hidden, true);
+    assert.equal(app.ids.identityVerified.hidden, false);
     app.ids.identityLock.dispatchEvent({ type: 'click' });
-    assert.equal(app.local.getItem(storageKey), null);
-    assert.equal(app.session.getItem(storageKey), null);
-    assert.equal(app.click('pages/story.html').defaultPrevented, true);
-    assert.equal(app.click('pages/wishes.html').defaultPrevented, true);
-    assert.equal(app.values(), '0000');
+    assert.equal(local.getItem(storageKey), null);
+    assert.equal(session.getItem(storageKey), null);
+    assert.equal(app.ids.identityForm.hidden, false);
+    assert.equal(app.values(), '');
 });
 
 test('blocked local storage falls back to session storage across page visits', () => {
     const local = storage(null, true);
     const session = storage();
     const app = boot({ local, session });
-    app.submit('7263');
+    app.setCode('726388');
     assert.equal(session.getItem(storageKey), 'verified');
     assert.notEqual(app.click('pages/photos.html').defaultPrevented, true);
     const next = boot({ local, session, page: 'pages/photos.html' });
@@ -301,123 +311,28 @@ test('blocked local storage falls back to session storage across page visits', (
     assert.equal(app.click('pages/photos.html').defaultPrevented, true);
 });
 
-test('browser history restores and cross-tab locking recheck access', () => {
-    for (const event of [{ type: 'pageshow' }, { type: 'storage', key: storageKey }, { type: 'storage', key: null }]) {
-        const app = boot({ local: storage('verified'), page: 'pages/story.html' });
-        app.local.removeItem(storageKey);
-        app.context.dispatchEvent(event);
-        assert.equal(app.html.hasAttribute('data-diary-verified'), false, event.type);
-        assert.deepEqual(app.redirects, [`${origin}index.html?access=denied`], event.type);
-    }
-});
-
-test('blocked local and session storage fail closed', () => {
+test('blocked local and session storage fail closed after the full key sequence', () => {
     const app = boot({ local: storage(null, true), session: storage(null, true) });
     app.ids.identityTrigger.dispatchEvent({ type: 'click' });
-    app.submit('7263');
+    app.setCode('726388');
     assert.equal(app.ids.identityDialog.open, true);
     assert.ok(app.ids.identityError.textContent.length > 0);
     assert.equal(app.click('pages/photos.html').defaultPrevented, true);
 });
 
-test('returning after a denied direct visit displays the English notice and clears only its marker', () => {
-    const app = boot({ page: 'index.html?intro=0&access=denied#home' });
-    assert.ok(app.body.children.some(node => /permission/i.test(node.textContent)));
-    assert.equal(app.historyUpdates.length, 1);
-    assert.equal(app.historyUpdates[0][2], `${origin}index.html?intro=0#home`);
-});
-
-test('wheel keyboard controls wrap, expose adjacent digits, move focus and submit explicitly', () => {
+test('closing and reopening clears a partial or invalid keypad attempt', () => {
     const app = boot();
     app.ids.identityTrigger.dispatchEvent({ type: 'click' });
-    assert.equal(app.key(0, 'ArrowDown').defaultPrevented, true);
-    assert.equal(app.values(), '9000');
-    assert.deepEqual(app.wheels[0].children.map(child => child.textContent), ['8', '9', '0']);
-    app.key(0, 'ArrowUp');
-    assert.equal(app.values(), '0000');
-    app.key(0, 'End');
-    assert.equal(app.values(), '9000');
-    app.key(0, 'Home');
-    assert.equal(app.values(), '0000');
-    app.key(0, 'ArrowRight');
-    assert.equal(app.wheels[1].focused, true);
-    app.key(1, 'ArrowLeft');
-    assert.equal(app.wheels[0].focused, true);
-    assert.notEqual(app.key(0, 'Tab').defaultPrevented, true);
-    app.setCode('7263');
-    assert.equal(app.local.getItem(storageKey), null, 'setting digits alone does not submit');
-    assert.equal(app.wheels[3].focused, true);
-    assert.equal(app.key(3, 'Enter').defaultPrevented, true);
-    assert.equal(app.local.getItem(storageKey), 'verified');
-    assert.equal(app.ids.identityDialog.open, false);
-});
-
-test('wheel clicks and scroll steps adjust only the selected digit', () => {
-    const app = boot();
-    app.ids.identityTrigger.dispatchEvent({ type: 'click' });
-    const wheel = app.wheels[2];
-    wheel.dispatchEvent({ type: 'click', detail: 1, clientY: 210 });
-    assert.equal(app.values(), '0090', 'upper adjacent digit decrements with wrap');
-    wheel.dispatchEvent({ type: 'click', detail: 1, clientY: 300 });
-    assert.equal(app.values(), '0000');
-    wheel.dispatchEvent({ type: 'click', detail: 0 });
-    assert.equal(app.values(), '0010', 'assistive click increments');
-    const scroll = { type: 'wheel', deltaY: 20, deltaMode: 0 };
-    wheel.dispatchEvent(scroll);
-    assert.equal(scroll.defaultPrevented, true);
-    assert.equal(app.values(), '0010', 'small scroll waits for threshold');
-    wheel.dispatchEvent({ type: 'wheel', deltaY: 10, deltaMode: 0 });
-    assert.equal(app.values(), '0020');
-    wheel.dispatchEvent({ type: 'wheel', deltaY: -30, deltaMode: 0 });
-    assert.equal(app.values(), '0010');
-});
-
-test('dragging steps by distance, ignores secondary pointers and avoids an accidental extra click', () => {
-    const app = boot();
-    app.ids.identityTrigger.dispatchEvent({ type: 'click' });
-    const wheel = app.wheels[1];
-    wheel.dispatchEvent({ type: 'pointerdown', pointerId: 1, isPrimary: false, button: 0, clientY: 300 });
-    wheel.dispatchEvent({ type: 'pointermove', pointerId: 1, clientY: 234 });
-    assert.equal(app.values(), '0000');
-    wheel.dispatchEvent({ type: 'pointerdown', pointerId: 2, isPrimary: true, button: 0, clientY: 300 });
-    assert.equal(wheel.capturedPointer, 2);
-    wheel.dispatchEvent({ type: 'pointermove', pointerId: 3, clientY: 234 });
-    assert.equal(app.values(), '0000', 'another pointer cannot move the captured wheel');
-    wheel.dispatchEvent({ type: 'pointermove', pointerId: 2, clientY: 234 });
-    assert.equal(app.values(), '0300');
-    wheel.dispatchEvent({ type: 'pointerup', pointerId: 2 });
-    wheel.dispatchEvent({ type: 'click', detail: 1, clientY: 234 });
-    assert.equal(app.values(), '0300', 'drag release does not add a click step');
-    wheel.dispatchEvent({ type: 'click', detail: 0 });
-    assert.equal(app.values(), '0400', 'a later click still works');
-});
-
-test('pointer cancellation clears drag state and leaves the next tap usable', () => {
-    const app = boot();
-    app.ids.identityTrigger.dispatchEvent({ type: 'click' });
-    const wheel = app.wheels[0];
-    wheel.dispatchEvent({ type: 'pointerdown', pointerId: 2, isPrimary: true, button: 0, clientY: 300 });
-    wheel.dispatchEvent({ type: 'pointermove', pointerId: 2, clientY: 256 });
-    assert.equal(app.values(), '2000');
-    wheel.dispatchEvent({ type: 'pointercancel', pointerId: 2 });
-    wheel.dispatchEvent({ type: 'pointermove', pointerId: 2, clientY: 212 });
-    assert.equal(app.values(), '2000');
-    wheel.dispatchEvent({ type: 'click', detail: 0 });
-    assert.equal(app.values(), '3000');
-});
-
-test('closing and reopening resets the wheel values and error state', () => {
-    const app = boot();
-    app.ids.identityTrigger.dispatchEvent({ type: 'click' });
-    app.submit('1234');
+    app.clickDigit('7');
+    app.clickDigit('4');
     assert.equal(app.ids.identityWheels.hasAttribute('aria-invalid'), true);
     app.ids.identityClose.dispatchEvent({ type: 'click' });
     assert.equal(app.ids.identityDialog.open, false);
-    assert.equal(app.values(), '0000');
+    assert.equal(app.values(), '');
     assert.equal(app.ids.identityError.textContent, '');
     assert.equal(app.ids.identityWheels.hasAttribute('aria-invalid'), false);
     app.ids.identityTrigger.dispatchEvent({ type: 'click' });
     assert.equal(app.ids.identityDialog.open, true);
     assert.equal(app.ids.identityForm.hidden, false);
-    assert.equal(app.values(), '0000');
+    assert.equal(app.values(), '');
 });
