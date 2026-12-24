@@ -73,11 +73,12 @@
         .close-note:hover { color: #b04f59; }
         .note-star { display: block; width: 49px; height: 49px; margin: 0 auto 13px; rotate: -10deg; }
         .note-edition { margin: 0; color: #927e55; font: 10px/1.6 Georgia, serif; letter-spacing: .16em; }
-        .note-date { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 31px; margin: 15px auto 0; padding: 4px 14px; border: 1px solid #dcc790; border-radius: 999px; color: #896d43; background: linear-gradient(180deg, #fffdf5, #fff1c8); box-shadow: inset 0 1px 0 #fff, 0 3px 9px #b59b6524; font: 700 12px/1.5 Georgia, serif; letter-spacing: .08em; }
+        .note-date { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; margin: 0; padding: 6px 13px; border: 1px solid #d6ae55; border-radius: 12px 4px 12px 4px; color: #805b27; background: linear-gradient(180deg, #fffbe5, #ffe7a2); box-shadow: inset 0 1px 0 #fff, 0 4px 10px #b59b6540; font: 700 14px/1.4 Georgia, serif; letter-spacing: .07em; white-space: nowrap; }
         .note-date::before { content: "WRITTEN ON"; color: #b49a6e; font-size: 9px; letter-spacing: .12em; }
-        .note-number { display: block; margin: 8px 0 0; color: #b09a70; font: 11px/1.5 Georgia, serif; letter-spacing: .08em; }
+        .note-number { display: block; margin: 13px 0 0; color: #b09a70; font: 11px/1.5 Georgia, serif; letter-spacing: .08em; }
         .note-text { display: grid; place-items: center; min-height: 116px; margin: 17px 0 0; padding: 21px 10px 18px; border-block: 1px dashed #c4ad7c55; overflow-wrap: anywhere; font: 700 26px/1.78 WenKai, KaiTi, serif; background: repeating-linear-gradient(transparent 0 35px, #c4ad7c22 35px 36px); }
-        .note-paper .signature { margin-top: 19px; color: #8b785d; font-size: 22px; }
+        .note-footer { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-top: 17px; }
+        .note-paper .signature { margin: 0; color: #8b785d; font-size: 22px; }
         .more-notes { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 14px; padding: 3px 9px; color: #8d6641; font: 700 15px/1.6 WenKai, KaiTi, serif; border-bottom: 1px solid #a88c5c70; }
         .more-notes .icon { width: 15px; }
         .sr-only { position: absolute; top: 0; left: 0; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -100,9 +101,11 @@
             .intro p { font-size: 16px; }
             .bottle-stage { width: min(326px, 100%); margin-block: 8px 20px; }
             .note-paper { padding: 31px 22px 24px; }
-            .note-date { font-size: 11px; letter-spacing: .05em; }
+            .note-date { min-height: 35px; padding: 5px 10px; font-size: 12px; letter-spacing: .04em; }
             .note-date::before { font-size: 8px; }
             .note-text { padding-inline: 6px; font-size: 23px; line-height: 1.75; }
+            .note-footer { gap: 8px; }
+            .note-footer .signature { font-size: 20px; }
         }
         @media (max-height: 740px) {
             .scene { padding-top: 2px; }
@@ -231,10 +234,12 @@
             <button class="close-note" id="closeNote" aria-label="收好字条" title="收好字条" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
             <svg class="note-star" aria-hidden="true"><use href="#lightStar"/></svg>
             <p class="note-edition">A LITTLE NOTE, JUST FOR YOU</p>
-            <time class="note-date" id="noteDate" datetime=""></time>
             <span class="note-number" id="noteNumber"></span>
             <p class="note-text" id="noteText"></p>
-            <div class="signature">JY <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg> GZC</div>
+            <div class="note-footer">
+                <div class="signature">JY <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg> GZC</div>
+                <time class="note-date" id="noteDate" datetime=""></time>
+            </div>
             <button class="more-notes" id="moreNotes">再选一颗 <svg class="icon" aria-hidden="true"><use href="#sparkles"/></svg></button>
         </div>
     </dialog>
@@ -387,7 +392,7 @@
             $('noteDate').textContent = displayDate;
             $('noteDate').dateTime = note.date;
             $('noteText').textContent = note.text;
-            $('noteNumber').textContent = `NO. ${String(lastNote + 1).padStart(2, '0')} / ${notes.length}`;
+            $('noteNumber').textContent = `NO. ${String(lastNote + 1).padStart(2, '0')}`;
             dialog.showModal();
         }
         bottle.addEventListener('click', openBottle);
