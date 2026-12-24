@@ -67,14 +67,16 @@
         .released :is(#sceneTitle, #sceneSubtitle) { display: none; }
         dialog { position: fixed; width: min(354px, calc(100% - 44px)); max-height: calc(100dvh - 44px); padding: 0; border: 0; background: none; color: #4e493e; overflow: auto; overscroll-behavior: contain; touch-action: pan-y; color-scheme: light; }
         dialog::backdrop { background: #0b171b99; backdrop-filter: blur(5px); }
-        .note-paper { position: relative; padding: 37px 29px 28px; background: #fff9e9; box-shadow: inset 0 0 0 1px #e6d9bd; clip-path: polygon(0 0, 100% 0, 100% 98%, 96% 100%, 92% 98%, 88% 100%, 84% 98%, 80% 100%, 76% 98%, 72% 100%, 68% 98%, 64% 100%, 60% 98%, 56% 100%, 52% 98%, 48% 100%, 44% 98%, 40% 100%, 36% 98%, 32% 100%, 28% 98%, 24% 100%, 20% 98%, 16% 100%, 12% 98%, 8% 100%, 4% 98%, 0 100%); text-align: center; }
+        .note-paper { position: relative; padding: 37px 29px 28px; border: 1px solid #ead9b7; background: linear-gradient(165deg, #fffdf4, #fff7df 72%, #fff3d2); box-shadow: inset 0 0 0 1px #fffdf5, 0 18px 42px #06111455; clip-path: polygon(0 0, 100% 0, 100% 98%, 96% 100%, 92% 98%, 88% 100%, 84% 98%, 80% 100%, 76% 98%, 72% 100%, 68% 98%, 64% 100%, 60% 98%, 56% 100%, 52% 98%, 48% 100%, 44% 98%, 40% 100%, 36% 98%, 32% 100%, 28% 98%, 24% 100%, 20% 98%, 16% 100%, 12% 98%, 8% 100%, 4% 98%, 0 100%); text-align: center; }
         dialog[open] .note-paper { animation: unfold .4s ease-out both; }
         .close-note { position: absolute; top: 9px; right: 9px; display: grid; place-items: center; width: 40px; height: 40px; color: #83765c; }
         .close-note:hover { color: #b04f59; }
         .note-star { display: block; width: 49px; height: 49px; margin: 0 auto 13px; rotate: -10deg; }
-        .note-edition { margin: 0; color: #927e55; font: 10px/1.6 Georgia, serif; }
-        .note-number { display: block; margin: 13px 0 0; color: #a3885a; font: 12px/1.5 Georgia, serif; }
-        .note-text { display: grid; place-items: center; min-height: 116px; margin: 0; padding: 18px 0; overflow-wrap: anywhere; font: 700 29px/1.8 WenKai, KaiTi, serif; background: repeating-linear-gradient(transparent 0 35px, #c4ad7c22 35px 36px); }
+        .note-edition { margin: 0; color: #927e55; font: 10px/1.6 Georgia, serif; letter-spacing: .16em; }
+        .note-date { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 31px; margin: 15px auto 0; padding: 4px 14px; border: 1px solid #dcc790; border-radius: 999px; color: #896d43; background: linear-gradient(180deg, #fffdf5, #fff1c8); box-shadow: inset 0 1px 0 #fff, 0 3px 9px #b59b6524; font: 700 12px/1.5 Georgia, serif; letter-spacing: .08em; }
+        .note-date::before { content: "WRITTEN ON"; color: #b49a6e; font-size: 9px; letter-spacing: .12em; }
+        .note-number { display: block; margin: 8px 0 0; color: #b09a70; font: 11px/1.5 Georgia, serif; letter-spacing: .08em; }
+        .note-text { display: grid; place-items: center; min-height: 116px; margin: 17px 0 0; padding: 21px 10px 18px; border-block: 1px dashed #c4ad7c55; overflow-wrap: anywhere; font: 700 26px/1.78 WenKai, KaiTi, serif; background: repeating-linear-gradient(transparent 0 35px, #c4ad7c22 35px 36px); }
         .note-paper .signature { margin-top: 19px; color: #8b785d; font-size: 22px; }
         .more-notes { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 14px; padding: 3px 9px; color: #8d6641; font: 700 15px/1.6 WenKai, KaiTi, serif; border-bottom: 1px solid #a88c5c70; }
         .more-notes .icon { width: 15px; }
@@ -97,6 +99,10 @@
             h1 { font-size: 31px; margin-top: 13px; }
             .intro p { font-size: 16px; }
             .bottle-stage { width: min(326px, 100%); margin-block: 8px 20px; }
+            .note-paper { padding: 31px 22px 24px; }
+            .note-date { font-size: 11px; letter-spacing: .05em; }
+            .note-date::before { font-size: 8px; }
+            .note-text { padding-inline: 6px; font-size: 23px; line-height: 1.75; }
         }
         @media (max-height: 740px) {
             .scene { padding-top: 2px; }
@@ -220,11 +226,12 @@
     </main>
     <div class="star-field" id="starField" role="group" aria-label="给宝宝的星光字条" hidden></div>
     <p class="sr-only" id="status" role="status"></p>
-    <dialog id="noteDialog" aria-labelledby="noteText" aria-describedby="noteNumber">
+    <dialog id="noteDialog" aria-labelledby="noteText" aria-describedby="noteDate noteNumber">
         <div class="note-paper">
             <button class="close-note" id="closeNote" aria-label="收好字条" title="收好字条" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m18 6-12 12M6 6l12 12"/></svg></button>
             <svg class="note-star" aria-hidden="true"><use href="#lightStar"/></svg>
             <p class="note-edition">A LITTLE NOTE, JUST FOR YOU</p>
+            <time class="note-date" id="noteDate" datetime=""></time>
             <span class="note-number" id="noteNumber"></span>
             <p class="note-text" id="noteText"></p>
             <div class="signature">JY <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg> GZC</div>
@@ -233,8 +240,21 @@
     </dialog>
     <script>
     (() => {
-        // 将这里的占位内容替换成正式字条，每个字符串是一张。
-        const notes = Array.from({ length: 50 }, (_, index) => `字条${index + 1}`);
+        const notes = [
+            { date: '2026-12-16', text: '宝宝问拍立得买了没，此时此刻手里的快递就是拍立得，大吃一惊!' },
+            { date: '2026-12-17', text: '明天就要去找宝宝啦，睡不着睡不着翻个身给宝宝发条消息' },
+            { date: '2026-12-13', text: '好可爱的宝宝，换上壁纸已经不知道点开多少次锁屏键看屏保了' },
+            { date: '2026-12-17', text: '今天下班时候听见宝宝说很顺利，看起来很开心，嘿嘿虽然今天好累，但是看见宝宝开心我也好开心' },
+            { date: '2026-09-11', text: '怎么表白还能被揭穿!那我顶风作案不是表上预制白啦' },
+            { date: '2026-12-21', text: '好困好困，上班一直在磕头，脑子里面全是宝宝，想抱着宝宝一起睡觉' },
+            { date: '2026-08-16', text: '“我很幸福宝宝”，好像是第一次听见宝宝，那我们一直幸福下去吧～' },
+            { date: '2026-12-21', text: '今天姐姐打了43条，好棒好棒，谁家的宝宝这么棒!' },
+            { date: '2026-08-31', text: '宝宝跟我说人还是要有点爱好，我就只爱点你，不止一点' },
+            { date: '2026-09-03', text: '姐姐居然把电脑踢息屏啦，真棒真棒，以后也踢我' },
+            { date: '2026-12-24', text: '看啦好多自助，通通标记，等拿到年前最后一笔工资一定请宝宝爽吃' },
+            { date: '2026-12-22', text: '做梦梦见你把我身份证偷走了然后偷偷和我结婚了，睡醒还开心呢，这你得对我负责' },
+            { date: '2026-10-22', text: '昨天惹宝宝不开心了，都怪我不好，但是现在和宝宝好好哒感觉更喜欢宝宝啦，好害怕和宝宝吵架，永远不离开我好不好' }
+        ];
         const $ = id => document.getElementById(id);
         const bottle = $('bottle'), stage = $('bottleStage'), field = $('starField'), dialog = $('noteDialog');
         const motion = $('motionToggle'), reset = $('resetBottle'), preference = matchMedia('(prefers-reduced-motion: reduce)');
@@ -362,7 +382,11 @@
             }
             lastNote = bag.pop(); lastStar = star;
             star.dataset.opened = 'true';
-            $('noteText').textContent = notes[lastNote];
+            const note = notes[lastNote];
+            const displayDate = note.date.replaceAll('-', '.');
+            $('noteDate').textContent = displayDate;
+            $('noteDate').dateTime = note.date;
+            $('noteText').textContent = note.text;
             $('noteNumber').textContent = `NO. ${String(lastNote + 1).padStart(2, '0')} / ${notes.length}`;
             dialog.showModal();
         }

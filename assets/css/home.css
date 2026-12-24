@@ -158,7 +158,10 @@ footer::before, footer::after { background: var(--line); width: 62px; }
 .identity-verified { margin-top: -40px; padding: 8px 0; }
 .identity-seal { display: grid; place-items: center; width: 66px; height: 66px; margin: 0 auto 18px; border: 1px solid #e6bd67; border-radius: 50%; background: #fff3cf; color: #c94f61; box-shadow: 0 0 0 6px #ffe6a080; }
 .identity-seal .icon { width: 27px; height: 27px; }
-.identity-verified > p { color: #b75763; font: 700 25px/1.5 var(--hand); }
+.identity-verified > p {
+    color: #b75763;
+    font: 700 25px/1.5 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
 .identity-verified button { margin-top: 20px; min-height: 40px; padding: 6px 0; border-bottom: 1px solid #e2b895; color: #aa6a69; font-size: 12px; }
 @keyframes identity-arrive { from { opacity: 0; transform: translateY(8px) scale(.98); } }
 @keyframes identity-keypad-shake {
