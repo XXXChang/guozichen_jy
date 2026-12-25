@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#172424">
-    <title>星星瓶 | JY &amp; GZC</title>
+    <title>Our Diary</title>
     <style>html:not([data-diary-verified]) body { display: none; }</style>
     <script src="../assets/js/access.js?v=heart-5"></script>
     <style>
@@ -73,10 +73,9 @@
         .close-note:hover { color: #b04f59; }
         .note-star { display: block; width: 49px; height: 49px; margin: 0 auto 13px; rotate: -10deg; }
         .note-edition { margin: 0; color: #927e55; font: 10px/1.6 Georgia, serif; letter-spacing: .16em; }
-        .note-date { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; margin: 0; padding: 6px 13px; border: 1px solid #d6ae55; border-radius: 12px 4px 12px 4px; color: #805b27; background: linear-gradient(180deg, #fffbe5, #ffe7a2); box-shadow: inset 0 1px 0 #fff, 0 4px 10px #b59b6540; font: 700 14px/1.4 Georgia, serif; letter-spacing: .07em; white-space: nowrap; }
-        .note-date::before { content: "WRITTEN ON"; color: #b49a6e; font-size: 9px; letter-spacing: .12em; }
+        .note-date { display: block; min-height: 0; margin: 0; padding: 0; color: #805b27; font: 700 14px/1.4 Georgia, serif; letter-spacing: .07em; text-align: right; white-space: nowrap; }
         .note-number { display: block; margin: 13px 0 0; color: #b09a70; font: 11px/1.5 Georgia, serif; letter-spacing: .08em; }
-        .note-text { display: grid; place-items: center; min-height: 116px; margin: 17px 0 0; padding: 21px 10px 18px; border-block: 1px dashed #c4ad7c55; overflow-wrap: anywhere; font: 700 26px/1.78 WenKai, KaiTi, serif; background: repeating-linear-gradient(transparent 0 35px, #c4ad7c22 35px 36px); }
+        .note-text { display: grid; place-items: center; min-height: 116px; margin: 17px 0 0; padding: 21px 10px 18px; border-block: 1px dashed #c4ad7c55; overflow-wrap: anywhere; font: 600 26px/1.78 "KaiTi", "STKaiti", "Microsoft YaHei", "PingFang SC", sans-serif; background: repeating-linear-gradient(transparent 0 35px, #c4ad7c22 35px 36px); }
         .note-footer { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-top: 17px; }
         .note-paper .signature { margin: 0; color: #8b785d; font-size: 22px; }
         .more-notes { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; margin-top: 14px; padding: 3px 9px; color: #8d6641; font: 700 15px/1.6 WenKai, KaiTi, serif; border-bottom: 1px solid #a88c5c70; }
@@ -101,8 +100,7 @@
             .intro p { font-size: 16px; }
             .bottle-stage { width: min(326px, 100%); margin-block: 8px 20px; }
             .note-paper { padding: 31px 22px 24px; }
-            .note-date { min-height: 35px; padding: 5px 10px; font-size: 12px; letter-spacing: .04em; }
-            .note-date::before { font-size: 8px; }
+            .note-date { font-size: 12px; letter-spacing: .04em; }
             .note-text { padding-inline: 6px; font-size: 23px; line-height: 1.75; }
             .note-footer { gap: 8px; }
             .note-footer .signature { font-size: 20px; }
