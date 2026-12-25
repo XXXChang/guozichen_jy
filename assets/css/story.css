@@ -37,6 +37,14 @@ button.event-copy:hover { rotate: -1deg; translate: 0 -4px; }
 #storyDialog .sheet { text-align: center; }
 #detailMark { display: block; color: var(--rose); font-size: 28px; margin-bottom: 12px; }
 #detailTitle { margin: 6px 0 12px; }
+.detail-description {
+    margin: 18px 0 0;
+    color: var(--ink);
+    text-align: left;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 600 16px/2 "KaiTi", "STKaiti", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
 .detail-photos { display: grid; gap: 12px; }
 .detail-photos img { width: 100%; }
 .detail-albums { display: grid; color: var(--teal); }
@@ -49,4 +57,5 @@ button.event-copy:hover { rotate: -1deg; translate: 0 -4px; }
     .event-copy { width: 100%; padding: 12px 32px 14px 16px; }
     .event-copy .icon { top: 16px; right: 12px; }
     .event-copy strong { font-size: 22px; }
+    .detail-description { font-size: 15px; line-height: 1.9; }
 }
