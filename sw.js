@@ -1,11 +1,11 @@
 const root = self.registration.scope;
-const cacheName = `jy-diary:${root}:identity-v11`;
+const cacheName = `jy-diary:${root}:identity-v12`;
 const pages = ['index.html', 'pages/days.html', 'pages/story.html', 'pages/photos.html', 'pages/birthday.html', 'pages/newyear.html', 'pages/wishes.html'];
 const essentials = [
     ...pages,
     ...['journal', 'home', 'days', 'story', 'photos', 'birthday', 'birthday-gifts'].map(name => `assets/css/${name}.css`),
     'assets/js/icons.js', 'assets/js/journal.js', 'assets/js/utils.js', 'assets/js/access.js?v=heart-5',
-    'assets/data/memories.js', 'assets/data/story.js',
+    'assets/data/memories.js', 'assets/data/story.js', 'assets/data/birthday-letters.js',
     'assets/data/birthday-gifts.js?v=20261216-box', 'assets/js/birthday-gifts.js?v=20261216-box',
     'assets/js/birthday-gift-wheel.js?v=20261216-stars',
     'assets/fonts/caveat-latin-700-normal.woff2', 'assets/fonts/wenkai-subset.woff2',

@@ -82,16 +82,28 @@
 
     <div id="letterDialog" class="letter-dialog overlay" role="dialog" aria-modal="true" aria-labelledby="letterTitle" hidden>
         <article class="letter-paper sheet">
-            <button id="letterClose" class="icon-button" data-icon="X" type="button" aria-label="关闭信件" title="关闭"></button>
-            <section>
-                <span class="kicker">For you <i data-icon="Heart"></i></span>
-                <h2 id="letterTitle" class="letter-title">给宝宝的一封信</h2>
-                <p class="letter-body">这是一封信，这是一封信，这是一封信……
-
-这是一封信，这是一封信，这是一封信，这是一封信……
-
-这是一封信，这是一封信，这是一封信……</p>
-            </section>
+            <header class="letter-toolbar">
+                <span id="letterPostmark" class="letter-postmark"><i data-icon="Heart"></i> BIRTHDAY POST</span>
+                <button id="letterBack" class="letter-back" type="button" hidden><i data-icon="ArrowLeft"></i> 返回信件</button>
+                <button id="letterClose" class="icon-button" data-icon="X" type="button" aria-label="关闭信件" title="关闭"></button>
+            </header>
+            <div id="letterScroll" class="letter-scroll" tabindex="0" role="region" aria-label="信件内容">
+                <section id="letterCollection" class="letter-collection">
+                    <p class="letter-eyebrow">FOR YOU, WITH LOVE</p>
+                    <h2 id="letterTitle" class="letter-title">生日来信</h2>
+                    <div id="letterChoices" class="letter-choices"></div>
+                    <i class="letter-flourish" data-icon="Sparkles" aria-hidden="true"></i>
+                </section>
+                <section id="letterReader" class="letter-reader" hidden>
+                    <header class="letter-heading">
+                        <p id="letterFrom" class="letter-from"></p>
+                        <h2 id="letterSubject" tabindex="-1"></h2>
+                        <p id="letterDate" class="letter-date" hidden></p>
+                    </header>
+                    <div id="letterBody" class="letter-body"></div>
+                    <div class="letter-end" aria-hidden="true"><i data-icon="Heart"></i></div>
+                </section>
+            </div>
         </article>
     </div>
 
@@ -162,6 +174,7 @@
 
     <script src="../assets/js/icons.js"></script>
     <script src="../assets/js/journal.js"></script>
+    <script src="../assets/data/birthday-letters.js"></script>
     <script src="../assets/data/birthday-gifts.js?v=20261216-box"></script>
     <script src="../assets/js/birthday-gifts.js?v=20261216-box"></script>
     <script src="../assets/js/birthday-gift-wheel.js?v=20261216-stars"></script>
@@ -173,6 +186,13 @@
         const letterTrigger = document.getElementById('letterTrigger');
         const letterDialog = document.getElementById('letterDialog');
         const letterClose = document.getElementById('letterClose');
+        const letterCollection = document.getElementById('letterCollection');
+        const letterReader = document.getElementById('letterReader');
+        const letterScroll = document.getElementById('letterScroll');
+        const letterBack = document.getElementById('letterBack');
+        const letterPostmark = document.getElementById('letterPostmark');
+        const letters = window.BIRTHDAY_LETTERS || [];
+        let selectedLetter = null;
         const nav = document.querySelector('.page-nav');
         const giftTrigger = document.getElementById('giftTrigger');
         const giftDialog = document.getElementById('giftDialog');
@@ -251,8 +271,56 @@
             lastFocused?.focus({ preventScroll: true });
         }
 
+        function showLetterCollection() {
+            letterCollection.hidden = false;
+            letterReader.hidden = true;
+            letterBack.hidden = true;
+            letterPostmark.hidden = false;
+            letterDialog.setAttribute('aria-labelledby', 'letterTitle');
+            letterScroll.scrollTop = 0;
+        }
+
+        letters.forEach((letter, index) => {
+            const choice = document.createElement('button');
+            choice.type = 'button';
+            choice.className = 'letter-choice';
+            choice.dataset.letterId = letter.id;
+            choice.innerHTML = `<span class="letter-choice-number" aria-hidden="true">0${index + 1}</span>
+                <img src="../assets/gzc_jy_Img/birthday-letter.svg" alt="" width="104" height="96">
+                <span class="letter-choice-copy"><small></small><strong></strong><span>TO YOU ${icon('Heart')}</span></span>
+                ${icon('ArrowUpRight')}`;
+            choice.querySelector('small').textContent = `来自 ${letter.from}`;
+            choice.querySelector('strong').textContent = letter.title;
+            choice.addEventListener('click', () => {
+                selectedLetter = choice;
+                document.getElementById('letterFrom').textContent = `来自 ${letter.from}`;
+                document.getElementById('letterSubject').textContent = letter.title;
+                const date = document.getElementById('letterDate');
+                date.textContent = letter.date;
+                date.hidden = !letter.date;
+                document.getElementById('letterBody').replaceChildren(...letter.body.split(/\r?\n+/)
+                    .filter(line => line.trim()).map(line => {
+                        const paragraph = document.createElement(/^[一二三四五六七八九十]+\s*[:：]/.test(line.trim()) ? 'h3' : 'p');
+                        paragraph.textContent = line.trim();
+                        return paragraph;
+                    }));
+                letterCollection.hidden = true;
+                letterReader.hidden = false;
+                letterBack.hidden = false;
+                letterPostmark.hidden = true;
+                letterDialog.setAttribute('aria-labelledby', 'letterSubject');
+                letterScroll.scrollTop = 0;
+                document.getElementById('letterSubject').focus({ preventScroll: true });
+            });
+            document.getElementById('letterChoices').append(choice);
+        });
+        letterBack.addEventListener('click', () => {
+            showLetterCollection();
+            selectedLetter?.focus({ preventScroll: true });
+        });
         letterTrigger.addEventListener('click', event => {
             event.stopPropagation();
+            showLetterCollection();
             openDialog(letterDialog, letterClose);
         });
         letterClose.addEventListener('click', event => {
@@ -285,10 +353,15 @@
                 else closeDialog(letterDialog);
             }
             if (event.key === 'Tab') {
-                const buttons = Array.from(dialog.querySelectorAll('button:not(:disabled), a[href]'));
+                const buttons = Array.from(dialog.querySelectorAll('button:not(:disabled), a[href], [tabindex="0"]'))
+                    .filter(element => element.getClientRects().length > 0);
                 const first = buttons[0];
                 const last = buttons[buttons.length - 1];
-                if (event.shiftKey && document.activeElement === first) {
+                if (!first) return;
+                if (!buttons.includes(document.activeElement)) {
+                    event.preventDefault();
+                    (event.shiftKey ? last : first).focus();
+                } else if (event.shiftKey && document.activeElement === first) {
                     event.preventDefault();
                     last.focus();
                 } else if (!event.shiftKey && document.activeElement === last) {
