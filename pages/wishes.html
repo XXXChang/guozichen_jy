@@ -277,7 +277,8 @@
             { date: '2026-10-02', text: '今天又和宝宝讲啦七八月份的心情，好梦幻，已经和宝宝在一起二十天啦，比二十天前更喜欢你～' },
             { date: '2026-08-29', text: '姐姐对我真好，怕我不开心和我讲，嘿嘿好开心好开心，有你真好' },
             { date: '2026-10-31', text: '五十天啦～打卡打卡，还要爱你无数个五十天' },
-            { date: '2026-09-30', text: '好想你好想你真的好想你，还有什么时候可以到国庆啊' }
+            { date: '2026-09-30', text: '好想你好想你真的好想你，还有什么时候可以到国庆啊' },
+            { dateRange: ['2026-08-20', '2026-12-28'], text: '每日一想宝宝' }
         ];
         const $ = id => document.getElementById(id);
         const bottle = $('bottle'), stage = $('bottleStage'), field = $('starField'), dialog = $('noteDialog');
@@ -286,6 +287,14 @@
         let mode = 'bottled', paused = preference.matches, flights = [], bag = [], lastNote = -1, lastStar, needsLayout = false;
         let skyFrame = 0, previousFrame = 0, width = 0, height = 0, dust = [];
         const random = (min, max) => min + Math.random() * (max - min);
+        function randomDate(start, end) {
+            const day = 86400000;
+            const first = Date.parse(`${start}T00:00:00Z`);
+            const last = Date.parse(`${end}T00:00:00Z`);
+            const days = Math.floor((last - first) / day);
+            return new Date(first + Math.floor(Math.random() * (days + 1)) * day)
+                .toISOString().slice(0, 10);
+        }
         const sky = $('sky'), ctx = sky.getContext('2d');
 
         for (let index = 0; index < 28; index++) {
@@ -407,9 +416,10 @@
             lastNote = bag.pop(); lastStar = star;
             star.dataset.opened = 'true';
             const note = notes[lastNote];
-            const displayDate = note.date.replaceAll('-', '.');
+            const date = note.dateRange ? randomDate(note.dateRange[0], note.dateRange[1]) : note.date;
+            const displayDate = date.replaceAll('-', '.');
             $('noteDate').textContent = displayDate;
-            $('noteDate').dateTime = note.date;
+            $('noteDate').dateTime = date;
             $('noteText').textContent = note.text;
             $('noteNumber').textContent = `NO. ${String(lastNote + 1).padStart(2, '0')}`;
             dialog.showModal();
