@@ -207,7 +207,7 @@
                 $('identityVerified').hidden = !level;
                 const verifiedText = $('identityVerifiedText');
                 if (verifiedText) {
-                    verifiedText.textContent = level === 'limited' ? '相册和生日已解锁。' : '是你呀，宝宝。';
+                    verifiedText.textContent = level === 'limited' ? '相册和生日已解锁。' : 'Unlock~';
                 }
                 clearAttempt();
             }
