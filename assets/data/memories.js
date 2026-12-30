@@ -299,6 +299,7 @@ window.MEMORY_DATA = Object.freeze({
                 "meal-20261114-1",
                 "meal-20261121-1",
                 "meal-20261122-1",
+                "meal-20261205-1",
                 "meal-20261206-1",
                 "meal-20261219-1",
                 "meal-20261220-1"
@@ -602,6 +603,16 @@ window.MEMORY_DATA = Object.freeze({
             "thumbnailSrc": "assets/gzc_jy_Img/AlbumImg/EatTog/Thumbnails/20261122.1.jpg",
             "alt": "一起吃过的饭 · 2026.11.22（1）",
             "date": "2026-11-22",
+            "albumIds": [
+                "eat-together"
+            ]
+        },
+        {
+            "id": "meal-20261205-1",
+            "src": "assets/gzc_jy_Img/AlbumImg/EatTog/20261205.1.jpg",
+            "thumbnailSrc": "assets/gzc_jy_Img/AlbumImg/EatTog/Thumbnails/20261205.1.jpg",
+            "alt": "一起吃过的饭 · 2026.12.05（1）",
+            "date": "2026-12-05",
             "albumIds": [
                 "eat-together"
             ]

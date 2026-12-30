@@ -67,7 +67,7 @@
                 <p class="birthday-date">2005.01.05</p>
             </div>
             <div class="birthday-actions">
-                <button id="letterTrigger" class="letter-trigger" type="button" aria-label="打开给宝宝的一封信" title="给宝宝的一封信">
+                <button id="letterTrigger" class="letter-trigger" type="button" aria-label="打开生日来信" title="生日来信">
                     <img src="../assets/gzc_jy_Img/birthday-letter.svg" alt="">
                     <span>一封信 <i data-icon="ArrowUpRight"></i></span>
                 </button>
@@ -287,13 +287,12 @@
             choice.dataset.letterId = letter.id;
             choice.innerHTML = `<span class="letter-choice-number" aria-hidden="true">0${index + 1}</span>
                 <img src="../assets/gzc_jy_Img/birthday-letter.svg" alt="" width="104" height="96">
-                <span class="letter-choice-copy"><small></small><strong></strong><span>TO YOU ${icon('Heart')}</span></span>
+                <span class="letter-choice-copy"><small></small></span>
                 ${icon('ArrowUpRight')}`;
-            choice.querySelector('small').textContent = `来自 ${letter.from}`;
-            choice.querySelector('strong').textContent = letter.title;
+            choice.querySelector('small').textContent = `来自${letter.from}`;
             choice.addEventListener('click', () => {
                 selectedLetter = choice;
-                document.getElementById('letterFrom').textContent = `来自 ${letter.from}`;
+                document.getElementById('letterFrom').textContent = `来自${letter.from}`;
                 document.getElementById('letterSubject').textContent = letter.title;
                 const date = document.getElementById('letterDate');
                 date.textContent = letter.date;

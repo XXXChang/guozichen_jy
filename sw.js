@@ -1,5 +1,5 @@
 const root = self.registration.scope;
-const cacheName = `jy-diary:${root}:identity-v12`;
+const cacheName = `jy-diary:${root}:identity-v13`;
 const pages = ['index.html', 'pages/days.html', 'pages/story.html', 'pages/photos.html', 'pages/birthday.html', 'pages/newyear.html', 'pages/wishes.html'];
 const essentials = [
     ...pages,
