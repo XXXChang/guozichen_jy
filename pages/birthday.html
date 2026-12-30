@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Our Diary</title>
     <style>html:not([data-diary-verified]) body { display: none; }</style>
-    <script src="../assets/js/access.js?v=heart-5"></script>
+    <script src="../assets/js/access.js?v=heart-6"></script>
     <link rel="stylesheet" href="../assets/css/journal.css">
     <link rel="stylesheet" href="../assets/css/birthday.css">
     <link rel="stylesheet" href="../assets/css/birthday-gifts.css">
@@ -190,7 +190,8 @@
         const letterScroll = document.getElementById('letterScroll');
         const letterBack = document.getElementById('letterBack');
         const letterPostmark = document.getElementById('letterPostmark');
-        const letters = window.BIRTHDAY_LETTERS || [];
+        const letters = (window.BIRTHDAY_LETTERS || [])
+            .filter(letter => window.DiaryAccess?.canOpenLetter?.(letter.id) ?? true);
         let selectedLetter = null;
         const nav = document.querySelector('.page-nav');
         const giftTrigger = document.getElementById('giftTrigger');

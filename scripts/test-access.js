@@ -239,12 +239,12 @@ test('persisted verification permits direct page visits and protected links', ()
     }
 });
 
-test('the hidden heart opens nine accessible cream keys without a zero key', () => {
+test('the hidden heart opens ten accessible cream keys including zero', () => {
     const app = boot();
     app.ids.identityTrigger.dispatchEvent({ type: 'click' });
     assert.equal(app.ids.identityDialog.open, true);
-    assert.equal(app.buttons.length, 9);
-    assert.deepEqual([...app.buttons].map(button => button.dataset.digit), [...'123456789']);
+    assert.equal(app.buttons.length, 10);
+    assert.deepEqual([...app.buttons].map(button => button.dataset.digit), [...'1234567890']);
     app.buttons.forEach(button => {
         assert.equal(button.tagName, 'BUTTON');
         assert.equal(button.getAttribute('type'), null);
@@ -280,6 +280,32 @@ test('the six-key sequence unlocks immediately and persists authorization', () =
     assert.notEqual(app.click('pages/birthday.html').defaultPrevented, true);
     assert.notEqual(app.click('pages/story.html').defaultPrevented, true);
     assert.notEqual(app.click('pages/wishes.html').defaultPrevented, true);
+});
+
+test('the limited six-key sequence unlocks only photos and birthday', () => {
+    const app = boot();
+    app.ids.identityTrigger.dispatchEvent({ type: 'click' });
+    app.setCode('258000');
+    assert.equal(app.local.getItem(storageKey), 'limited');
+    assert.equal(app.context.DiaryAccess.getLevel(), 'limited');
+    assert.notEqual(app.click('pages/photos.html').defaultPrevented, true);
+    assert.notEqual(app.click('pages/birthday.html').defaultPrevented, true);
+    assert.equal(app.click('pages/story.html').defaultPrevented, true);
+    assert.equal(app.click('pages/wishes.html').defaultPrevented, true);
+});
+
+test('limited authorization redirects direct story and wishes visits', () => {
+    const local = storage('limited');
+    for (const page of ['photos', 'birthday']) {
+        const allowed = boot({ local, page: `pages/${page}.html` });
+        assert.deepEqual(allowed.redirects, [], page);
+        assert.equal(allowed.html.hasAttribute('data-diary-verified'), true, page);
+    }
+    for (const page of ['story', 'wishes']) {
+        const blocked = boot({ local, page: `pages/${page}.html` });
+        assert.deepEqual(blocked.redirects, [`${origin}index.html?access=denied`], page);
+        assert.equal(blocked.html.hasAttribute('data-diary-verified'), false, page);
+    }
 });
 
 test('verified state skips the keypad and relocking clears both stores', () => {

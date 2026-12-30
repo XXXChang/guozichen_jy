@@ -1,24 +1,51 @@
 (() => {
-    const authCode = '726388';
-    const keypadDigits = '123456789';
+    const authCodes = Object.freeze({
+        full: '726388',
+        limited: '258000'
+    });
+    const keypadDigits = '1234567890';
     // 授权独立于资源版本，升级界面不清除已解锁设备的状态。
     const storageKey = 'our-diary:identity:v2';
     const root = new URL('../../', document.currentScript.src);
-    const privatePages = new Set(['photos', 'story', 'birthday', 'wishes'].map(page =>
-        new URL(`pages/${page}.html`, root).pathname));
+    const pagePaths = new Map(['photos', 'story', 'birthday', 'wishes'].map(page => [
+        new URL(`pages/${page}.html`, root).pathname, page
+    ]));
+    const privatePages = new Set(pagePaths.keys());
     const storageNames = ['localStorage', 'sessionStorage'];
 
-    function isVerified() {
-        return storageNames.some(name => {
-            try { return window[name].getItem(storageKey) === 'verified'; } catch { return false; }
-        });
+    function normalizeLevel(value) {
+        if (value === 'verified' || value === 'full') return 'full';
+        if (value === 'limited') return 'limited';
+        return '';
+    }
+
+    function getAccessLevel() {
+        let level = '';
+        for (const name of storageNames) {
+            try {
+                const stored = normalizeLevel(window[name].getItem(storageKey));
+                if (stored === 'full') return 'full';
+                if (stored === 'limited') level = 'limited';
+            } catch { /* 继续检查另一个存储。 */ }
+        }
+        return level;
+    }
+
+    function canAccessPath(pathname, level = getAccessLevel()) {
+        const page = pagePaths.get(pathname);
+        if (!page) return true;
+        return level === 'full' || (level === 'limited' && ['photos', 'birthday'].includes(page));
+    }
+
+    function canOpenLetter(letterId, level = getAccessLevel()) {
+        return level === 'full' || (level === 'limited' && letterId === 'lizheng');
     }
 
     function guardPage() {
         if (!privatePages.has(location.pathname)) return;
-        const verified = isVerified();
-        document.documentElement.toggleAttribute('data-diary-verified', verified);
-        if (!verified) location.replace(new URL('index.html?access=denied', root).href);
+        const level = getAccessLevel();
+        document.documentElement.toggleAttribute('data-diary-verified', canAccessPath(location.pathname, level));
+        if (!canAccessPath(location.pathname, level)) location.replace(new URL('index.html?access=denied', root).href);
     }
     guardPage();
     window.addEventListener('pageshow', guardPage);
@@ -77,7 +104,7 @@
         const link = event.target.closest?.('a[href]');
         if (!link) return;
         const url = new URL(link.href, location.href);
-        if (url.origin !== root.origin || !privatePages.has(url.pathname) || isVerified()) return;
+        if (url.origin !== root.origin || !privatePages.has(url.pathname) || canAccessPath(url.pathname)) return;
         event.preventDefault();
         event.stopImmediatePropagation();
         notify("You don't have permission to enter.", link);
@@ -105,30 +132,33 @@
                 else group.removeAttribute('aria-invalid');
             }
 
-            function persistVerification() {
+            function persistVerification(level) {
+                const value = level === 'full' ? 'verified' : level;
                 for (const name of storageNames) {
                     try {
-                        window[name].setItem(storageKey, 'verified');
-                        if (isVerified()) return true;
+                        window[name].setItem(storageKey, value);
+                        if (getAccessLevel() === level) return true;
                     } catch { /* 本地存储不可用时，尝试本次会话。 */ }
                 }
-                return isVerified();
+                return getAccessLevel() === level;
             }
 
-            function completeVerification() {
-                if (!persistVerification()) {
+            function completeVerification(level) {
+                if (!persistVerification(level)) {
                     error.textContent = '请允许浏览器保存网站数据后重试。';
                     group.setAttribute('aria-invalid', 'true');
                     return;
                 }
                 dialog.close();
-                notify('Welcome to our little world.', trigger, true);
+                notify(level === 'limited' ? 'Album and birthday are unlocked.' : 'Welcome to our little world.', trigger, true);
             }
 
             function pressDigit(button) {
                 if (form.hidden) return;
                 const digit = button.dataset.digit;
-                if (digit !== authCode[entered.length]) {
+                const next = entered + digit;
+                const matchingLevel = Object.entries(authCodes).find(([, code]) => code.startsWith(next));
+                if (!matchingLevel) {
                     button.classList.add('is-wrong');
                     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
                         group.animate?.([
@@ -147,7 +177,8 @@
                 button.setAttribute('aria-pressed', 'true');
                 error.textContent = '';
                 group.removeAttribute('aria-invalid');
-                if (entered.length === authCode.length) completeVerification();
+                const completed = Object.entries(authCodes).find(([, code]) => code === entered);
+                if (completed) completeVerification(completed[0]);
             }
 
             keypadDigits.split('').forEach(digit => {
@@ -171,9 +202,13 @@
             });
 
             function refreshDialog() {
-                const verified = isVerified();
-                form.hidden = verified;
-                $('identityVerified').hidden = !verified;
+                const level = getAccessLevel();
+                form.hidden = Boolean(level);
+                $('identityVerified').hidden = !level;
+                const verifiedText = $('identityVerifiedText');
+                if (verifiedText) {
+                    verifiedText.textContent = level === 'limited' ? '相册和生日已解锁。' : '是你呀，宝宝。';
+                }
                 clearAttempt();
             }
             trigger.addEventListener('click', () => {
@@ -209,5 +244,11 @@
         const welcome = $('welcome');
         if (welcome?.open) welcome.addEventListener('close', showNotice, { once: true });
         else showNotice();
+    });
+
+    window.DiaryAccess = Object.freeze({
+        getLevel: getAccessLevel,
+        canAccessPath,
+        canOpenLetter
     });
 })();
