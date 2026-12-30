@@ -24,10 +24,6 @@ body:has(.overlay:not([hidden])) { overflow: hidden; }
     paint-order: stroke fill; -webkit-text-stroke: .105em #fffdf6;
     filter: drop-shadow(1px 4px #ffc854) drop-shadow(0 3px 1px #85503415);
 }
-.wish {
-    display: inline-block; position: relative; padding: 2px 28px; rotate: -1deg;
-    background: var(--grain), #ffe690; clip-path: polygon(0 0,100% 3%,97% 49%,100% 100%,0 96%,3% 51%);
-}
 .cake-scene { display: grid; justify-items: center; margin: 16px auto 0; width: min(90vw, 50svh, 458px); }
 .cake-scene:disabled { opacity: 1; }
 .birthday-cake-art { width: 100%; overflow: visible; }
@@ -178,8 +174,7 @@ body:has(.overlay:not([hidden])) { overflow: hidden; }
         display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 0 10px; max-width: 760px;
     }
     .birthday-stage :is(h1,h2) { font-size: 37px; }
-    .wish, .birthday-emblem { grid-column: 1; align-self: start; margin: 0 auto; }
-    .wish { padding-inline: 14px; }
+    .birthday-emblem { grid-column: 1; align-self: start; margin: 0 auto; }
     .birthday-emblem { width: min(52svh, 32vw); }
     .cake-scene, .birthday-actions { grid-column: 2; grid-row: 1 / 3; align-self: center; margin: auto; }
     .birthday-actions { gap: 8px; }
